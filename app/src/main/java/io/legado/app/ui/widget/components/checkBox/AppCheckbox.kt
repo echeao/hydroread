@@ -1,0 +1,87 @@
+package io.legado.app.ui.widget.components.checkBox
+
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.TriStateCheckbox
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import io.legado.app.ui.theme.HyperHaptics
+import io.legado.app.ui.theme.LocalHyperColors
+
+/**
+ * 纯原生 HyperOS 4 风格复选框组件。
+ */
+@Composable
+fun AppCheckbox(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    includeStateSemantics: Boolean = true,
+) {
+    val hyperColors = LocalHyperColors.current
+    val view = LocalView.current
+    val state = if (checked) ToggleableState.On else ToggleableState.Off
+    val semanticModifier = if (includeStateSemantics) {
+        modifier.semantics {
+            toggleableState = state
+        }
+    } else {
+        modifier
+    }
+
+    Checkbox(
+        checked = checked,
+        onCheckedChange = onCheckedChange?.let { callback ->
+            { next ->
+                HyperHaptics.tick(view)
+                callback(next)
+            }
+        },
+        modifier = semanticModifier,
+        enabled = enabled,
+        colors = CheckboxDefaults.colors(
+            checkedColor = hyperColors.brand,
+            checkmarkColor = hyperColors.onBrand,
+            uncheckedColor = hyperColors.textTertiary,
+            disabledCheckedColor = hyperColors.brand.copy(alpha = 0.38f),
+            disabledUncheckedColor = hyperColors.textTertiary.copy(alpha = 0.38f),
+        ),
+    )
+}
+
+/**
+ * 纯原生 HyperOS 4 风格三态复选框组件。
+ */
+@Composable
+fun AppTriStateCheckbox(
+    state: ToggleableState,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val hyperColors = LocalHyperColors.current
+    val view = LocalView.current
+    TriStateCheckbox(
+        state = state,
+        onClick = onClick?.let { callback ->
+            {
+                HyperHaptics.tick(view)
+                callback()
+            }
+        },
+        modifier = modifier,
+        enabled = enabled,
+        colors = CheckboxDefaults.colors(
+            checkedColor = hyperColors.brand,
+            checkmarkColor = hyperColors.onBrand,
+            uncheckedColor = hyperColors.textTertiary,
+            disabledCheckedColor = hyperColors.brand.copy(alpha = 0.38f),
+            disabledUncheckedColor = hyperColors.textTertiary.copy(alpha = 0.38f),
+        ),
+    )
+}
