@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -34,15 +43,15 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.constant.AppConst.appInfo
 import io.legado.app.ui.theme.LegadoTheme
+import io.legado.app.ui.theme.tabularNums
 import io.legado.app.ui.widget.components.AppScaffold
-import io.legado.app.ui.widget.components.SettingItemWithDivider
 import io.legado.app.ui.widget.components.SplicedColumnGroup
 import io.legado.app.ui.widget.components.alert.AppAlertDialog
 import io.legado.app.ui.widget.components.card.TextCard
 import io.legado.app.ui.widget.components.log.CrashLogSheet
 import io.legado.app.ui.widget.components.modalBottomSheet.MarkdownSheet
 import io.legado.app.ui.widget.components.progressIndicator.AppCircularProgressIndicator
-import io.legado.app.ui.widget.components.settingItem.SettingItem
+import io.legado.app.ui.widget.components.settingItem.ClickableSettingItem
 import io.legado.app.ui.widget.components.text.AppText
 import io.legado.app.ui.widget.components.topbar.GlassMediumFlexibleTopAppBar
 import io.legado.app.ui.widget.components.topbar.GlassTopAppBarDefaults
@@ -123,6 +132,7 @@ private fun MaterialAboutScreen(
             )
             TextCard(
                 text = versionName,
+                textStyle = LegadoTheme.typography.labelMedium.tabularNums(),
                 cornerRadius = 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -136,18 +146,13 @@ private fun MaterialAboutScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentWidth(Alignment.CenterHorizontally)
-                    .padding(bottom = 4.dp)
+                    .padding(bottom = 8.dp)
             )
+            // 顶部快捷按钮：去重同链接网页图标，仅保留 GitHub 仓库与检查更新
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
             ) {
-                FilledTonalIconButton(onClick = { onIntent(AboutIntent.OpenUrl("https://github.com/echeao/hydroread")) }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_web_outline),
-                        contentDescription = stringResource(R.string.about_open_project_homepage)
-                    )
-                }
                 FilledTonalIconButton(onClick = { onIntent(AboutIntent.OpenUrl("https://github.com/echeao/hydroread")) }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_github),
@@ -162,66 +167,58 @@ private fun MaterialAboutScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // 统一使用带线性图标与右侧箭头的 ClickableSettingItem，并移除普通用户易误触的「创建堆转储」
             SplicedColumnGroup(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 title = ""
             ) {
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.contributors),
-                        onClick = { onIntent(AboutIntent.OpenUrl("https://github.com/echeao/hydroread")) }
-                    )
-                }
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.privacy_policy),
-                        onClick = {
-                            onIntent(
-                                AboutIntent.ShowMdFile(
-                                    privacyPolicyTitle,
-                                    "privacyPolicy.md"
-                                )
+                ClickableSettingItem(
+                    title = stringResource(R.string.contributors),
+                    imageVector = Icons.Outlined.Groups,
+                    onClick = { onIntent(AboutIntent.OpenUrl("https://github.com/echeao/hydroread")) }
+                )
+                ClickableSettingItem(
+                    title = stringResource(R.string.privacy_policy),
+                    imageVector = Icons.Outlined.Shield,
+                    onClick = {
+                        onIntent(
+                            AboutIntent.ShowMdFile(
+                                privacyPolicyTitle,
+                                "privacyPolicy.md"
                             )
-                        }
-                    )
-                }
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.license),
-                        onClick = { onIntent(AboutIntent.ShowMdFile(licenseTitle, "LICENSE.md")) }
-                    )
-                }
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.about_third_party_licenses),
-                        onClick = onOpenLicenses,
-                    )
-                }
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.disclaimer),
-                        onClick = { onIntent(AboutIntent.ShowMdFile(disclaimerTitle, "disclaimer.md")) }
-                    )
-                }
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.crash_log),
-                        onClick = { onIntent(AboutIntent.ShowCrashLogs) }
-                    )
-                }
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.save_log),
-                        onClick = { onIntent(AboutIntent.SaveLog) }
-                    )
-                }
-                SettingItemWithDivider {
-                    SettingItem(
-                        title = stringResource(R.string.create_heap_dump),
-                        onClick = { onIntent(AboutIntent.CreateHeapDump) }
-                    )
-                }
+                        )
+                    }
+                )
+                ClickableSettingItem(
+                    title = stringResource(R.string.license),
+                    imageVector = Icons.Outlined.Gavel,
+                    onClick = { onIntent(AboutIntent.ShowMdFile(licenseTitle, "LICENSE.md")) }
+                )
+                ClickableSettingItem(
+                    title = stringResource(R.string.about_third_party_licenses),
+                    imageVector = Icons.AutoMirrored.Outlined.LibraryBooks,
+                    onClick = onOpenLicenses,
+                )
+                ClickableSettingItem(
+                    title = stringResource(R.string.disclaimer),
+                    imageVector = Icons.Outlined.Description,
+                    onClick = { onIntent(AboutIntent.ShowMdFile(disclaimerTitle, "disclaimer.md")) }
+                )
+                ClickableSettingItem(
+                    title = stringResource(R.string.crash_log),
+                    imageVector = Icons.Outlined.BugReport,
+                    onClick = { onIntent(AboutIntent.ShowCrashLogs) }
+                )
+                ClickableSettingItem(
+                    title = stringResource(R.string.save_log),
+                    imageVector = Icons.Outlined.SaveAlt,
+                    onClick = { onIntent(AboutIntent.SaveLog) }
+                )
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

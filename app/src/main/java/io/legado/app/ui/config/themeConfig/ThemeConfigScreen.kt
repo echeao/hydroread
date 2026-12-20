@@ -814,35 +814,6 @@ private fun TextAnimationSettings(
     }
 }
 
-@Composable
-private fun BaseCardBorderColorSettingItem(
-    title: String,
-    color: Int,
-    onClick: () -> Unit,
-) {
-    ClickableSettingItem(
-        title = title,
-        option = if (color != 0) {
-            "#${Integer.toHexString(color).uppercase()}"
-        } else {
-            stringResource(R.string.base_card_border_color_default)
-        },
-        onClick = onClick,
-        trailingContent = {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(
-                        color.takeIf { it != 0 }?.let(::Color)
-                            ?: LegadoTheme.colorScheme.outlineVariant
-                    )
-                    .border(1.dp, LegadoTheme.colorScheme.outlineVariant, CircleShape)
-            )
-        }
-    )
-}
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ThemeModeSelector(
@@ -1046,119 +1017,11 @@ fun ThemeColorButton(
     }
 }
 
-@Composable
-fun ThemeCard(
-    context: Context,
-    value: String,
-    isDark: Boolean,
-    isAmoled: Boolean,
-    paletteStyle: String?,
-    customLightSeedColor: Int,
-    customNightSeedColor: Int
-) {
-    val composeEngine = LegadoTheme.composeEngine
-    val colors = remember(
-        value, isDark, isAmoled, paletteStyle, customLightSeedColor, customNightSeedColor, composeEngine
-    ) {
-        getThemeColors(
-            context = context,
-            value = value,
-            isDark = isDark,
-            isAmoled = isAmoled,
-            paletteStyle = paletteStyle,
-            customLightSeedColor = customLightSeedColor,
-            customNightSeedColor = customNightSeedColor,
-            composeEngine = composeEngine,
-        )
-    }
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .width(128.dp)
-                .height(256.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(colors.surface)
-                .border(1.dp, colors.primary, RoundedCornerShape(16.dp))
-        ) {
-            ConstraintLayout(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                val (colorTop, colorBook, colorBottom) = createRefs()
-
-                Box(
-                    modifier = Modifier
-                        .size(width = 48.dp, height = 16.dp)
-                        .constrainAs(colorTop) {
-                            top.linkTo(parent.top, margin = 12.dp)
-                            start.linkTo(parent.start, margin = 12.dp)
-                        }
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(colors.onSurfaceVariant)
-                )
-
-                Box(
-                    modifier = Modifier
-                        .size(width = 56.dp, height = 80.dp)
-                        .constrainAs(colorBook) {
-                            top.linkTo(colorTop.bottom, margin = 8.dp)
-                            start.linkTo(colorTop.start)
-                        }
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(colors.secondaryContainer)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(4.dp)
-                            .size(width = 16.dp, height = 12.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(colors.secondary)
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(40.dp)
-                        .constrainAs(colorBottom) {
-                            bottom.linkTo(parent.bottom)
-                            start.linkTo(parent.start, margin = 4.dp)
-                            end.linkTo(parent.end, margin = 4.dp)
-                        }
-                        .background(colors.surfaceContainer)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(20.dp)
-                            .clip(CircleShape)
-                            .background(colors.primary)
-                    )
-                }
-            }
-        }
-    }
-}
-
 data class ThemeColorPalette(
     val primary: Color,
     val secondary: Color,
     val tertiary: Color,
     val surfaceContainer: Color
-)
-
-data class ThemeColors(
-    val primary: Color,
-    val secondary: Color,
-    val tertiary: Color,
-    val surface: Color,
-    val surfaceContainer: Color,
-    val secondaryContainer: Color,
-    val onSurface: Color,
-    val onSurfaceVariant: Color
 )
 
 @SuppressLint("ResourceType")
@@ -1181,32 +1044,5 @@ private fun getThemeColorPalette(
         secondary = colorScheme.secondaryContainer,
         tertiary = colorScheme.tertiaryContainer,
         surfaceContainer = colorScheme.surfaceContainer
-    )
-}
-
-@SuppressLint("ResourceType")
-private fun getThemeColors(
-    @Suppress("UNUSED_PARAMETER") context: Context,
-    value: String,
-    isDark: Boolean,
-    @Suppress("UNUSED_PARAMETER") isAmoled: Boolean,
-    @Suppress("UNUSED_PARAMETER") paletteStyle: String?,
-    @Suppress("UNUSED_PARAMETER") materialVersion: String? = null,
-    @Suppress("UNUSED_PARAMETER") customLightSeedColor: Int = 0,
-    @Suppress("UNUSED_PARAMETER") customNightSeedColor: Int = 0,
-    @Suppress("UNUSED_PARAMETER") composeEngine: ComposeEngine,
-): ThemeColors {
-    val palette = ThemeResolver.resolvePalette(value)
-    val colorScheme = resolveHyperColors(palette = palette, isDark = isDark).toMaterialColorScheme()
-
-    return ThemeColors(
-        primary = colorScheme.primary,
-        secondary = colorScheme.secondary,
-        tertiary = colorScheme.tertiary,
-        surface = colorScheme.surface,
-        surfaceContainer = colorScheme.surfaceContainer,
-        secondaryContainer = colorScheme.secondaryContainer,
-        onSurface = colorScheme.onSurface,
-        onSurfaceVariant = colorScheme.onSurfaceVariant
     )
 }

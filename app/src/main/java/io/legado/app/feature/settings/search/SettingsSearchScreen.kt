@@ -67,12 +67,7 @@ fun SettingsSearchRouteScreen(
             )
         }
         val availableItems = SettingsSearchCatalog.items.filter { item ->
-            when (item.id) {
-                "theme.is_blur_progressive_enable" -> engine == ComposeEngine.Material
-                "theme.is_blur_enable" -> engine == ComposeEngine.Material
-                "theme.floating_bottom_bar_liquid_glass" -> true
-                else -> true
-            }
+            SettingsSearchCatalog.isPageVisible(item.page)
         }
         val fixed = (SettingsSearchCatalog.categories + availableItems).map { item ->
             val titleRes = item.titleRes

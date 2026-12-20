@@ -114,7 +114,8 @@ fun SearchableSettingsList(
 fun SearchableSetting(id: String, content: @Composable () -> Unit) {
     val focus = LocalSearchFocus.current
     val requested = LocalSearchItem.current?.takeUnless { it.isCategory }
-    val item = requireNotNull(SettingsSearchCatalog.find(id)) { "Unknown setting target: $id" }
+    // 安全兜底：当个别隐藏/子页面条目未注册进全局搜索目录时正常渲染控件，杜绝打开页面即闪退
+    val item = SettingsSearchCatalog.find(id)
     var standaloneHandled by rememberSaveable(id, requested?.id) { mutableStateOf(false) }
     if (focus != null) DisposableEffect(id, focus.anchors) {
         focus.anchors[id] = Unit
@@ -134,7 +135,7 @@ fun SearchableSetting(id: String, content: @Composable () -> Unit) {
         },
     ) {
         content()
-        if (focus?.targetId == id && focus.requested.id != id) {
+        if (item != null && focus?.targetId == id && focus.requested.id != id) {
             AppText(
                 stringResource(R.string.settings_search_prerequisite,
                     stringResource(focus.requested.titleRes), stringResource(item.titleRes)),

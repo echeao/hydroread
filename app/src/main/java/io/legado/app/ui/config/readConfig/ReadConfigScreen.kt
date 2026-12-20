@@ -165,19 +165,7 @@ fun ReadConfigScreen(
                         )
                     }
 
-                    Setting(ReadSetting.MenuOpacity) {
-                        SliderSettingItem(
-                            title = stringResource(ReadSetting.MenuOpacity.titleRes),
-                            description = stringResource(R.string.menu_alpha_sum, settings.readMenuBlurAlpha),
-                            value = settings.readMenuBlurAlpha.toFloat(),
-                            defaultValue = 60f,
-                            valueRange = 0f..100f,
-                            onValueChange = {
-                                onIntent(ReadConfigIntent.ReadMenuBlurAlphaChanged(it.toInt()))
-                            }
-                        )
-                    }
-
+                    // 阅读器顶/底菜单浮岛常态下已锁定纯实色防透字，移除无效的菜单不透明度滑块
                     Setting(ReadSetting.BodyToLineHeight) {
                         SwitchSettingItem(
                             title = stringResource(ReadSetting.BodyToLineHeight.titleRes),

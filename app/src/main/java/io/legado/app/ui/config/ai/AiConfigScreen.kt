@@ -137,13 +137,8 @@ fun AiConfigScreen(
             }
 
             item {
+                // 氢阅读仅保留纯文本章节总结与提示词配置，移除翻译跳转与未实现的空壳「AI 技能」按钮
                 SplicedColumnGroup(title = stringResource(R.string.ai_tasks)) {
-                    SearchableSetting("ai.translation_config") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.translation_config),
-                            onClick = onNavigateToTranslation
-                        )
-                    }
                     SearchableSetting("ai.ai_chapter_summary") {
                         ClickableSettingItem(
                             title = stringResource(R.string.ai_chapter_summary),
@@ -157,15 +152,6 @@ fun AiConfigScreen(
                             onClick = onNavigateToAiPrompt
                         )
                     }
-                }
-            }
-
-            item {
-                SplicedColumnGroup(title = stringResource(R.string.ai_skills)) {
-                    ClickableSettingItem(
-                        title = stringResource(R.string.ai_new_skill),
-                        onClick = {}
-                    )
                 }
             }
         }

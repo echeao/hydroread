@@ -23,7 +23,6 @@ enum class ReadSetting(
     HideNavigationBar("reading.hide_navigation_bar", R.string.pt_hide_navigation_bar, ReadSettingSection.Screen),
     DisplayCutouts("reading.display_cutouts", R.string.padding_display_cutouts, ReadSettingSection.Screen),
     TitleBar("reading.title_bar", R.string.title_bar_mode, ReadSettingSection.Screen),
-    MenuOpacity("reading.menu_opacity", R.string.menu_alpha, ReadSettingSection.Screen),
     BodyToLineHeight("reading.body_line_height", R.string.read_body_to_lh, ReadSettingSection.Screen),
     ChangeAllSources("reading.change_all_sources", R.string.read_change_all, ReadSettingSection.Screen, R.string.read_change_all_s),
     FullJustify("reading.full_justify", R.string.text_full_justify, ReadSettingSection.Screen),
