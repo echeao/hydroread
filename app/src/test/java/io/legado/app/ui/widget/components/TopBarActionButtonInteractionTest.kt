@@ -44,12 +44,12 @@ import java.time.Duration
 class TopBarActionButtonInteractionTest {
     @Test
     fun `long press consumes the click and exposes its action in every button path`() {
-        verifyButton("material", "tonal", merged = false)
-        verifyButton("material", "tonal", merged = true)
-        verifyButton("miuix", "liquid", merged = true)
+        verifyButton("tonal", merged = false)
+        verifyButton("tonal", merged = true)
+        verifyButton("liquid", merged = true)
     }
 
-    private fun verifyButton(engine: String, style: String, merged: Boolean) {
+    private fun verifyButton(style: String, merged: Boolean) {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup().visible()
         val activity = controller.get()
         var clicks = 0
@@ -65,23 +65,18 @@ class TopBarActionButtonInteractionTest {
                         )),
                         applyBackground = false,
                     ) {
-                        CompositionLocalProvider(
-                            LocalLegadoThemeColors provides
-                                LocalLegadoThemeColors.current.copy(composeEngine = ThemeResolver.resolveComposeEngine(engine)),
-                        ) {
-                            Box(Modifier.fillMaxSize()) {
-                                TopBarActionsRow {
-                                    TopBarActionButton(
-                                        onClick = { clicks++ },
-                                        onLongClick = { longClicks++ },
-                                        onLongClickLabel = "Filter bookshelf",
-                                        imageVector = AppIcons.Search,
-                                        contentDescription = "Search",
-                                        modifier = Modifier.onGloballyPositioned {
-                                            bounds = it.boundsInWindow()
-                                        },
-                                    )
-                                }
+                        Box(Modifier.fillMaxSize()) {
+                            TopBarActionsRow {
+                                TopBarActionButton(
+                                    onClick = { clicks++ },
+                                    onLongClick = { longClicks++ },
+                                    onLongClickLabel = "Filter bookshelf",
+                                    imageVector = AppIcons.Search,
+                                    contentDescription = "Search",
+                                    modifier = Modifier.onGloballyPositioned {
+                                        bounds = it.boundsInWindow()
+                                    },
+                                )
                             }
                         }
                     }
@@ -96,12 +91,7 @@ class TopBarActionButtonInteractionTest {
                 )
                 decor.layout(0, 0, 1080, 1920)
             }
-            assertFalse("$engine/$style/$merged must be laid out", bounds.isEmpty)
-            if (engine == "miuix") {
-                val nativeSize = 40 * activity.resources.displayMetrics.density
-                assertEquals(nativeSize, bounds.width, 0.5f)
-                assertEquals(nativeSize, bounds.height, 0.5f)
-            }
+            assertFalse("$style/$merged must be laid out", bounds.isEmpty)
             assertTrue(longClickLabels(decor).contains("Filter bookshelf"))
 
             fun press(holdMillis: Long) {
@@ -130,7 +120,7 @@ class TopBarActionButtonInteractionTest {
             assertEquals(1, clicks)
             assertEquals(0, longClicks)
             press(ViewConfiguration.getLongPressTimeout().toLong() + 200)
-            assertEquals("long press must not also click: $engine/$style/$merged", 1, clicks)
+            assertEquals("long press must not also click: $style/$merged", 1, clicks)
             assertEquals(1, longClicks)
         } finally {
             controller.pause().stop().destroy()

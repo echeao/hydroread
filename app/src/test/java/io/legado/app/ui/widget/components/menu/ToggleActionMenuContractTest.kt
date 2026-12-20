@@ -28,25 +28,23 @@ import java.io.File
 class ToggleActionMenuContractTest {
 
     @Test
-    fun materialLegacyActionsMapCheckedToSelection() {
-        val legacy = sourceOf(APP_ACTION_MENU)
-            .substringAfter("private fun LegacyActions(")
-            .substringBefore("\n@Composable")
+    fun nativeAppActionMenuMapsCheckedToSelection() {
+        val menuSource = sourceOf(APP_ACTION_MENU)
         assertTrue(
-            "Material 分支未把 checked 映射到 isSelected，开关勾选态会丢失",
-            legacy.contains("isSelected = action.selected || action.checked == true"),
+            "AppActionMenu 未把 action.checked 映射到选中态，开关勾选态会丢失",
+            menuSource.contains("val actionSelected = action.selected || action.checked == true"),
         )
         assertTrue(
-            "Material 分支未把 checked 映射到 semantics.selected",
-            legacy.contains("selected = action.selected || action.checked == true"),
+            "AppActionMenu 未把 actionSelected 映射到 semantics.selected",
+            menuSource.contains("Modifier.semantics { selected = actionSelected }"),
         )
         assertTrue(
-            "Material 分支的子项未把 checked 映射到 isSelected",
-            legacy.contains("isSelected = child.selected || child.checked == true"),
+            "AppActionMenu 的子项未把 child.checked 映射到选中态",
+            menuSource.contains("val childSelected = child.selected || child.checked == true"),
         )
         assertTrue(
-            "Material 分支的子项未把 checked 映射到 semantics.selected",
-            legacy.contains("selected = child.selected || child.checked == true"),
+            "AppActionMenu 的子项未把 childSelected 映射到 semantics.selected",
+            menuSource.contains(".semantics { selected = childSelected }"),
         )
     }
 

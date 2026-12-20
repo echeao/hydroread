@@ -286,17 +286,21 @@ private fun ReadMenuLiquidSlider(
             }
             Box(
                 Modifier
+                    // 先应用位移让触摸热区跟随滑块，再挂接手势，最后应用缩放动画；
+                    // 避免按压放大（pressedScale = 1.5f）将 pointerInput 局部 dragAmount 缩小 1.5 倍导致跟手漂移
                     .graphicsLayer {
-                        alpha = enabledAlpha
                         translationX =
                             (-size.width / 2f + trackWidth * progress)
                                 .coerceIn(-size.width / 4f, trackWidth - size.width * 3f / 4f) *
                                     if (isLtr) 1f else -1f
+                    }
+                    .then(if (enabled) dampedDragAnimation.modifier else Modifier)
+                    .graphicsLayer {
+                        alpha = enabledAlpha
                         val velocity = dampedDragAnimation.velocity / 10f
                         scaleX = dampedDragAnimation.scaleX / (1f - (velocity * 0.75f).coerceIn(-0.2f, 0.2f))
                         scaleY = dampedDragAnimation.scaleY * (1f - (velocity * 0.25f).coerceIn(-0.2f, 0.2f))
                     }
-                    .then(if (enabled) dampedDragAnimation.modifier else Modifier)
                     .shadow(
                         elevation = 6.dp,
                         shape = HyperShapes.Pill,

@@ -35,7 +35,7 @@ import splitties.init.injectAsAppCtx
 @Config(application = Application::class, sdk = [34], qualifiers = "w398dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
-class SearchBarEngineTest {
+class SearchBarTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
@@ -59,7 +59,8 @@ class SearchBarEngineTest {
                 clearDescription = "Clear books",
             )
         }
-        compose.onNodeWithTag("leading").assertIsDisplayed()
+        // Material 3 TextField 会将无语义子 Box 合并进主节点，需通过未合并语义树验证前导图标渲染
+        compose.onNodeWithTag("leading", useUnmergedTree = true).assertIsDisplayed()
         val field = compose.onNode(hasSetTextAction())
         field.performTextInput("Ocean")
         compose.runOnIdle { assertEquals("Ocean", query.value) }

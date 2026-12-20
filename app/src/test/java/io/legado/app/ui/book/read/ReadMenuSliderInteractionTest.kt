@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.legado.app.domain.model.settings.AppUiConfiguration
 import io.legado.app.ui.theme.AppTheme
 import io.legado.app.ui.theme.LegadoTheme
+import io.legado.app.ui.theme.rememberHyperBackdropState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -63,7 +64,7 @@ class ReadMenuSliderInteractionTest {
                         LegadoTheme.colorScheme.onSurface,
                     ),
                     menuConfig = ReadMenuConfig(),
-                    backdrop = null,
+                    backdrop = rememberHyperBackdropState(),
                     buttonGlassEnabled = true,
                     glassThumbEnabled = true,
                     onBrightnessPreview = { previews += it },
@@ -112,7 +113,7 @@ class ReadMenuSliderInteractionTest {
                 onValueChangeFinished = ::finished,
                 valueRange = 0f..100f,
                 modifier = Modifier.width(240.dp),
-                backdrop = null,
+                backdrop = rememberHyperBackdropState(),
                 glassThumbEnabled = true,
                 accessibilityLabel = "Slider",
             )
@@ -143,7 +144,7 @@ class ReadMenuSliderInteractionTest {
                 enabled = enabled.value,
                 valueRange = 0f..100f,
                 modifier = Modifier.width(240.dp),
-                backdrop = null,
+                backdrop = rememberHyperBackdropState(),
                 glassThumbEnabled = true,
                 accessibilityLabel = "Slider",
             )
@@ -175,7 +176,7 @@ class ReadMenuSliderInteractionTest {
                 onValueCommit = { commits += rangeEnd to it },
                 valueRange = 0f..rangeEnd,
                 modifier = Modifier.width(240.dp),
-                backdrop = null,
+                backdrop = rememberHyperBackdropState(),
                 glassThumbEnabled = true,
                 accessibilityLabel = "Slider",
             )
@@ -210,7 +211,7 @@ class ReadMenuSliderInteractionTest {
                 onValueCommit = { commits += it },
                 valueRange = 0f..maximum.value,
                 modifier = Modifier.width(240.dp),
-                backdrop = null,
+                backdrop = rememberHyperBackdropState(),
                 glassThumbEnabled = true,
                 accessibilityLabel = "Slider",
             )
@@ -248,7 +249,7 @@ class ReadMenuSliderInteractionTest {
                     onValueCommit = { commits += it },
                     valueRange = 0f..100f,
                     modifier = Modifier.width(240.dp),
-                    backdrop = null,
+                    backdrop = rememberHyperBackdropState(),
                     glassThumbEnabled = true,
                     accessibilityLabel = "Slider",
                 )
@@ -286,7 +287,7 @@ class ReadMenuSliderInteractionTest {
                 onValueCommit = { commits += it },
                 valueRange = 0f..maximum.value,
                 modifier = Modifier.width(240.dp),
-                backdrop = null,
+                backdrop = rememberHyperBackdropState(),
                 glassThumbEnabled = true,
                 accessibilityLabel = "Slider",
             )
@@ -333,7 +334,7 @@ class ReadMenuSliderInteractionTest {
                 onValueCommit = { commits += it },
                 valueRange = 0f..100f,
                 modifier = Modifier.width(width.value),
-                backdrop = null,
+                backdrop = rememberHyperBackdropState(),
                 glassThumbEnabled = true,
                 accessibilityLabel = "Slider",
             )

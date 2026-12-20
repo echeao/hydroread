@@ -101,14 +101,6 @@ class ActionMenuControlledContractTest {
     fun materialControlledSelectionCommitsAndDismisses() =
         assertControlledSelectionCommitsAndDismisses("material")
 
-    @Test
-    fun miuixControlledSelectionCommitsAndDismisses() =
-        assertControlledSelectionCommitsAndDismisses("miuix")
-
-    @Test
-    fun mochiControlledSelectionCommitsAndDismisses() =
-        assertControlledSelectionCommitsAndDismisses("mochi")
-
     /** 同语义的 [AppChoiceDropdown] 受控模式也必须能靠 onDismissRequest 收口。 */
     private fun assertControlledChoiceDismisses(engine: String) {
         var selected: String? = null
@@ -142,85 +134,27 @@ class ActionMenuControlledContractTest {
     @Test
     fun materialControlledChoiceDismisses() = assertControlledChoiceDismisses("material")
 
+    /** 非受控单层菜单选完由入口自己收起，业务侧不持有 expanded 状态。 */
     @Test
-    fun miuixControlledChoiceDismisses() = assertControlledChoiceDismisses("miuix")
-
-    @Test
-    fun mochiControlledChoiceDismisses() = assertControlledChoiceDismisses("mochi")
-
-    /** 受控优先于 Icon 形态：Miuix 的库图标弹层自持 expanded，必须绕开。 */
-    @Test
-    fun miuixControlledModeRoutesToPopupBranch() {
-        val source = sourceOf(APP_ACTION_MENU)
-        assertTrue(
-            "Miuix 未把受控模式排到 Icon 形态之前",
-            source.contains("if (embeddedExpanded != null || anchor == AppMenuAnchor.Row)"),
-        )
-        val rowActions = source
-            .substringAfter("private fun MiuixRowActions(")
-            .substringBefore("private fun MiuixActions(")
-        assertTrue(
-            "MiuixRowActions 受控时仍渲染 trigger 节点",
-            rowActions.contains("if (embeddedExpanded == null)"),
-        )
-        assertTrue(
-            "MiuixRowActions 未把 show 交给外部状态",
-            rowActions.contains("show = isOpen && enabled"),
-        )
-    }
-
-    /** 四个分支都要读外部状态、跳过 trigger；Mochi 只上报容器矩形，COUI 不得挂触点锚点。 */
-    @Test
-    fun fourBranchesReadExternalStateAndSkipTrigger() {
-        val source = sourceOf(APP_ACTION_MENU)
-        listOf("MochiActions", "CouiActions", "MiuixRowActions", "LegacyActions").forEach { name ->
-            val body = source.substringAfter("private fun $name(").substringBefore("\n/**")
-            assertTrue("$name 未使用外部状态", body.contains("isOpen = embeddedExpanded ?: expanded"))
-            assertTrue("$name 未跳过 trigger 节点", body.contains("if (embeddedExpanded"))
+    fun nativeMenuClosesItselfAfterSelection() {
+        var selected: String? = null
+        RuntimeEnvironment.getApplication().injectAsAppCtx()
+        compose.setContent {
+            AppTheme(AppUiConfiguration()) {
+                AppActionMenu(groups = groups, onAction = { selected = it }) {
+                    Text("More", modifier = this.modifier)
+                }
+            }
         }
-        val mochi = source.substringAfter("private fun MochiActions(").substringBefore("\n/**")
-        assertTrue(
-            "Mochi 受控模式未从容器取锚点矩形",
-            mochi.contains("modifier.then(") && mochi.contains("Modifier.onGloballyPositioned"),
-        )
-    }
-
-    /**
-     * 受控模式的两个 COUI 入口都不得在调用方容器上挂 `couiMenuAnchor`。
-     *
-     * 该修饰符内含 `pointerInput`，作为覆盖在触发按钮之上的兄弟节点会成为命中的唯一节点，
-     * 按钮再也收不到点击，菜单永远打不开（Robolectric 下 COUI 退回 Material 分支，
-     * 行为用例测不到这个洞，只能锁源码结构）。定位也不依赖它：无触点时 COUI 的 anchor
-     * 不产生坐标，弹层按 Popup 的父容器矩形定位，见 [ControlledMenuAnchorContractTest]。
-     */
-    @Test
-    fun controlledEntriesNeverPutTouchAnchorOnCallerContainer() {
-        listOf(APP_ACTION_MENU, APP_CHOICE_DROPDOWN).forEach { path ->
-            val source = sourceOf(path)
-            assertFalse(
-                "$path 把 couiMenuAnchor 挂到了受控容器上，触发按钮会被覆盖层挡住点击",
-                source.contains("modifier.couiMenuAnchor(couiAnchor)"),
-            )
-            assertTrue(
-                "$path 受控模式仍把 null 触点锚点传给 Menu",
-                source.contains("anchor = if (embeddedExpanded == null) couiAnchor else null"),
-            )
-        }
-    }
-
-    private fun sourceOf(path: String): String {
-        var directory: File? = File("").absoluteFile
-        while (directory != null) {
-            val candidate = File(directory, "app/src/main/java/$path")
-            if (candidate.isFile) return candidate.readText()
-            directory = directory.parentFile
-        }
-        error("从 ${File("").absolutePath} 向上找不到 $path")
+        compose.onNode(hasClickAction(), useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Beta", useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        assertEquals("beta", selected)
+        compose.onNodeWithText("Beta", useUnmergedTree = true).assertDoesNotExist()
     }
 
     private companion object {
-        const val APP_ACTION_MENU = "io/legado/app/ui/widget/components/menu/AppActionMenu.kt"
-        const val APP_CHOICE_DROPDOWN = "io/legado/app/ui/widget/components/menu/AppChoiceDropdown.kt"
         const val STATE_OPEN = "STATE_OPEN"
         const val STATE_CLOSED = "STATE_CLOSED"
         const val TRIGGER_TEXT = "ENTRY_TRIGGER_SHOULD_NOT_RENDER"

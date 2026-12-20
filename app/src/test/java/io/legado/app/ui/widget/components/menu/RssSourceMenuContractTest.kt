@@ -78,30 +78,6 @@ class RssSourceMenuContractTest {
         assertTrue("未订阅过滤键", state.contains("combine(") && state.contains("groupFilterKey,"))
     }
 
-    /** 顶栏按钮壳：三引擎走同一处 `TopBarActionSurface`，Material 不再落裸 `IconButton`。 */
-    @Test
-    fun topBarShellIsSharedAcrossEngines() {
-        val entry = codeOf(APP_ACTION_MENU)
-        assertEquals(
-            "Mochi / COUI / Material 三个 Icon 锚点分支都该走 TopBarActionSurface",
-            3,
-            Regex("TopBarActionSurface\\(").findAll(entry).count(),
-        )
-        assertFalse(
-            "入口仍在自绘裸 IconButton",
-            Regex("(?<![A-Za-z])IconButton\\(").containsMatchIn(entry),
-        )
-        assertTrue(
-            "按钮壳未在 TopBarButton.kt 落地",
-            codeOf(TOP_BAR_BUTTON).contains("fun TopBarActionSurface("),
-        )
-        // Miuix 的按钮仍由库渲染，不能顺手换掉。
-        assertTrue(
-            "Miuix 库分支被误改",
-            entry.contains("GlassIconDropdownMenu(") || entry.contains("OverlayIconDropdownMenu("),
-        )
-    }
-
     /** 去掉注释行：历史注释里提到组件名不算违规。 */
     private fun codeOf(path: String): String = sourceOf(path)
         .lineSequence()
@@ -124,7 +100,5 @@ class RssSourceMenuContractTest {
     private companion object {
         const val RSS_SOURCE = "io/legado/app/ui/rss/source/manage/RssSourceScreen.kt"
         const val RSS_VIEW_MODEL = "io/legado/app/ui/rss/source/manage/RssSourceViewModel.kt"
-        const val APP_ACTION_MENU = "io/legado/app/ui/widget/components/menu/AppActionMenu.kt"
-        const val TOP_BAR_BUTTON = "io/legado/app/ui/widget/components/topbar/TopBarButton.kt"
     }
 }

@@ -144,32 +144,11 @@ class AppMenuDividerContractTest {
     fun materialDividerKeepsAllItemsAndStableIds() = assertDividerContract("material")
 
     @Test
-    fun mochiDividerKeepsAllItemsAndStableIds() = assertDividerContract("mochi")
-
-    @Test
-    fun miuixDividerKeepsAllItemsAndStableIds() = assertDividerContract("miuix")
-
-    @Test
-    fun couiDividerKeepsAllItemsAndStableIds() = assertDividerContract("coui")
-
-    @Test
     fun materialFlattensChildrenWithoutLosingIds() {
         var selected: String? = null
         showActionMenu("material", childGroups) { selected = it }
         openMenu("material")
         compose.onNodeWithText("Copy link", useUnmergedTree = true).performClick()
-        compose.waitForIdle()
-        assertEquals("share_link", selected)
-    }
-
-    @Test
-    fun miuixCascadingChildStillCommitsChildId() {
-        var selected: String? = null
-        showActionMenu("miuix", childGroups) { selected = it }
-        openMenu("miuix")
-        compose.onNodeWithText("Share", useUnmergedTree = true).performClick()
-        compose.waitForIdle()
-        compose.onAllNodesWithText("Copy link", useUnmergedTree = true)[0].performClick()
         compose.waitForIdle()
         assertEquals("share_link", selected)
     }
@@ -203,16 +182,6 @@ class AppMenuDividerContractTest {
         var selected: String? = null
         showChoice("material", compact = false) { selected = it }
         openMenu("material")
-        compose.onNodeWithText("Two", useUnmergedTree = true).performClick()
-        compose.waitForIdle()
-        assertEquals("two", selected)
-    }
-
-    @Test
-    fun miuixCompactChoiceDividerKeepsStableId() {
-        var selected: String? = null
-        showChoice("miuix", compact = true) { selected = it }
-        openMenu("miuix")
         compose.onNodeWithText("Two", useUnmergedTree = true).performClick()
         compose.waitForIdle()
         assertEquals("two", selected)

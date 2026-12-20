@@ -109,7 +109,11 @@ internal object RecoveryExportFiles {
                 // A competing creator won after our check; we have not opened its file.
                 continue
             }
-            fun identity() = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS).fileKey()
+            fun identity(): Any {
+                val attrs = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
+                // Android/Linux 下优先使用严格 inode 标识；仅 Windows JVM 单测环境 fileKey 为 null 时回退到创建时间 + 常规文件标记
+                return attrs.fileKey() ?: Pair(attrs.creationTime(), attrs.isRegularFile)
+            }
             var key: Any? = null
             try {
                 output.use { out ->

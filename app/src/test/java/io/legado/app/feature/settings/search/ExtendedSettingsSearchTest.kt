@@ -51,10 +51,14 @@ class ExtendedSettingsSearchTest {
         val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
         val vm = SettingsSearchViewModel(SavedStateHandle())
         compose.setContent { AppTheme(AppUiConfiguration()) { SettingsSearchRouteScreen({}, {}, vm) } }
-        val fixed = SettingsSearchCatalog.categories + SettingsSearchCatalog.items
+        val fixed = SettingsSearchCatalog.categories +
+            SettingsSearchCatalog.items.filter { SettingsSearchCatalog.isPageVisible(it.page) }
         compose.runOnIdle {
             assertEquals(fixed.size, fixed.map { it.id }.toSet().size)
-            assertEquals(SettingsSearchPage.entries.toSet(), SettingsSearchCatalog.categories.map { it.page }.toSet())
+            assertEquals(
+                SettingsSearchPage.entries.filter(SettingsSearchCatalog::isPageVisible).toSet(),
+                SettingsSearchCatalog.categories.map { it.page }.toSet(),
+            )
             for (item in fixed) {
                 vm.onIntent(SettingsSearchIntent.QueryChanged(app.getString(item.titleRes)))
                 assertTrue("Missing result: ${item.id}", vm.uiState.value.results.any { it.id == item.id })
@@ -78,13 +82,13 @@ class ExtendedSettingsSearchTest {
     fun `English search covers every category and fixed item`() = checkCatalog()
 
     @Test
-    fun `pure black mode is reachable and global e-ink mode is removed`() {
+    fun `eye protection is reachable and global e-ink mode is removed`() {
         val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
         assertNull(SettingsSearchCatalog.find("theme.eink_global_mode"))
         assertNull(SettingsSearchCatalog.find("my.eink_global_mode"))
-        val target = requireNotNull(SettingsSearchCatalog.find("theme.pure_black"))
+        val target = requireNotNull(SettingsSearchCatalog.find("theme.eye_protection_enabled"))
         assertEquals(SettingsSearchPage.Theme, target.page)
-        var theme by mutableStateOf(io.legado.app.domain.model.settings.ThemeSettings(isPureBlack = false))
+        var theme by mutableStateOf(io.legado.app.domain.model.settings.ThemeSettings(eyeProtectionEnabled = false))
         compose.setContent {
             AppTheme(AppUiConfiguration(theme = theme)) {
                 SettingsSearchTargetScope(target) {
@@ -100,9 +104,9 @@ class ExtendedSettingsSearchTest {
                 }
             }
         }
-        val row = hasAnyAncestor(hasTestTag("setting:theme.pure_black"))
+        val row = hasAnyAncestor(hasTestTag("setting:theme.eye_protection_enabled"))
         val toggle = compose.onNode(
-            hasText(app.getString(R.string.pure_black)) and isToggleable() and row,
+            hasText(app.getString(R.string.eye_protection_enabled)) and isToggleable() and row,
         )
         toggle.assertIsDisplayed().assertIsOff().performClick()
         toggle.assertIsOn().performClick()
@@ -110,31 +114,8 @@ class ExtendedSettingsSearchTest {
     }
 
     @Test
-    fun `Mochi search omits the separate progressive blur setting`() {
-        val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
-        val vm = SettingsSearchViewModel(SavedStateHandle())
-        compose.setContent {
-            AppTheme(AppUiConfiguration(appShell = AppShellSettings(composeEngine = "mochi"))) {
-                SettingsSearchRouteScreen({}, {}, vm)
-            }
-        }
-        compose.runOnIdle {
-            vm.onIntent(SettingsSearchIntent.QueryChanged(app.getString(R.string.is_blur_progressive_enable)))
-            assertFalse(vm.uiState.value.results.any { it.id == "theme.is_blur_progressive_enable" })
-            vm.onIntent(SettingsSearchIntent.QueryChanged(app.getString(R.string.is_blur_enable)))
-            assertTrue(vm.uiState.value.results.any {
-                it.id == "theme.is_blur_enable" && it.title == app.getString(R.string.theme_top_bar_background_blur)
-            })
-        }
-    }
-
-    @Test
     fun `text animation level can be selected and previewed in Material`() =
         selectTextAnimation("material")
-
-    @Test
-    fun `text animation level can be selected and previewed in Mochi`() =
-        selectTextAnimation("mochi")
 
     private fun selectTextAnimation(engine: String) {
         val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
@@ -166,12 +147,8 @@ class ExtendedSettingsSearchTest {
     }
 
     @Test
-    fun `navigation animation dropdown selects Miuix in the Material theme`() =
+    fun `navigation animation dropdown selects smooth slide in native theme`() =
         selectNavigationAnimation("material")
-
-    @Test
-    fun `navigation animation dropdown opens and selects in the Mochi theme`() =
-        selectNavigationAnimation("mochi")
 
     private fun selectNavigationAnimation(engine: String) {
         val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
@@ -195,10 +172,10 @@ class ExtendedSettingsSearchTest {
         val row = hasAnyAncestor(hasTestTag("setting:theme.navigation_animation"))
         compose.onNode(hasText(app.getString(R.string.navigation_animation)) and hasClickAction() and row)
             .performTouchInput { click() }
-        val themeStyleRow = hasAnyAncestor(hasTestTag("setting:theme.compose_engine"))
         compose.onNodeWithText("AOSP").assertDoesNotExist()
         compose.onNodeWithText(app.getString(R.string.navigation_animation_scale)).assertIsDisplayed()
-        compose.onNode(hasText("Miuix") and hasClickAction() and !themeStyleRow)
+        // 导航动画枚举沿用 NavigationAnimationStyle.Miuix，前端已去品牌化为「柔和滑动」
+        compose.onNode(hasText("柔和滑动") and hasClickAction())
             .assertIsDisplayed()
             .performTouchInput { click() }
         compose.runOnIdle {
@@ -210,10 +187,6 @@ class ExtendedSettingsSearchTest {
     @Test
     fun `dragging a navigation item reorders it within the Material navigation order sheet`() =
         verifyNavigationReorder("material")
-
-    @Test
-    fun `dragging a navigation item reorders it within the Miuix navigation order sheet`() =
-        verifyNavigationReorder("miuix")
 
     private fun verifyNavigationReorder(engine: String) {
         val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
@@ -342,7 +315,6 @@ class ExtendedSettingsSearchTest {
         }
         for ((res, id) in listOf(
             R.string.font_setting to "theme.font_setting",
-            R.string.theme_pack to "theme.theme_pack",
             R.string.change_icon to "theme.change_icon",
             R.string.language to "other.language",
             R.string.clear_webview_data to "other.clear_webview_data",
@@ -362,13 +334,12 @@ class ExtendedSettingsSearchTest {
     }
 
     @Test fun `appearance font and advanced language locate and return in Material`() = searchAndReturn("material")
-    @Test fun `appearance font and advanced language locate and return in Miuix`() = searchAndReturn("miuix")
     @Test @Config(qualifiers = "zh-rCN-w1000dp-h700dp")
     fun `appearance and advanced remain reachable in an expanded window`() = searchAndReturn("material")
 
-    @Test fun `hidden appearance divider option locates its visible prerequisite without a mutation`() {
+    @Test fun `hidden appearance eye protection option locates its visible prerequisite without a mutation`() {
         val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
-        val item = SettingsSearchCatalog.find("theme.theme_config_divider_width")!!
+        val item = requireNotNull(SettingsSearchCatalog.find("theme.color_temperature"))
         val themeEvents = mutableListOf<ThemeConfigIntent>()
         compose.setContent {
             AppTheme(AppUiConfiguration()) {
@@ -377,9 +348,9 @@ class ExtendedSettingsSearchTest {
                 }
             }
         }
-        compose.onNodeWithTag("setting:theme.show_divider_line").assertIsDisplayed()
+        compose.onNodeWithTag("setting:theme.eye_protection_enabled").assertIsDisplayed()
         compose.onNodeWithText(app.getString(R.string.settings_search_prerequisite,
-            app.getString(item.titleRes), app.getString(R.string.show_divider_line))).assertIsDisplayed()
+            app.getString(item.titleRes), app.getString(R.string.eye_protection_enabled))).assertIsDisplayed()
         assertThemeUnchanged(themeEvents)
     }
 }

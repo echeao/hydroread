@@ -75,7 +75,24 @@ internal object RecoveryIllustrations {
         val uri = Uri.parse(address).normalizeScheme()
         return when (uri.scheme) {
             "content" -> appCtx.contentResolver.openInputStream(uri)
-            "file" -> uri.path?.let { File(it).inputStream() }
+            "file" -> {
+                // 兼容 Windows JVM 单测下 Uri.fromFile 将盘符路径写入 authority 或带前导斜杠 "/C:\..."
+                val rawPath = uri.path?.takeIf { it.isNotEmpty() } ?: uri.authority
+                rawPath?.let { path ->
+                    val direct = File(path)
+                    val resolved = if (
+                        !direct.exists() &&
+                        path.length >= 3 &&
+                        path[0] == '/' &&
+                        path[2] == ':'
+                    ) {
+                        File(path.substring(1))
+                    } else {
+                        direct
+                    }
+                    resolved.inputStream()
+                }
+            }
             else -> File(address).inputStream()
         }
     }

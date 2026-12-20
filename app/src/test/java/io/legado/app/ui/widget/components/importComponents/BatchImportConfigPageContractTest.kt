@@ -50,10 +50,10 @@ class BatchImportConfigPageContractTest {
             3,
             Regex("SwitchSettingItem\\(").findAll(configBlockOf(source)).count(),
         )
-        // 棘轮：另一处是「自定义分组」对话框里的「新增分组」开关，不属于配置页。
+        // 棘轮：另两处分别是排序面板「降序排列」开关与「自定义分组」对话框里的「新增分组」开关，不属于配置页。
         assertEquals(
-            "BookSourceScreen 应为配置页 3 处 + 分组对话框 1 处",
-            4,
+            "BookSourceScreen 应为配置页 3 处 + 排序面板 1 处 + 分组对话框 1 处",
+            5,
             Regex("SwitchSettingItem\\(").findAll(source).count(),
         )
         assertTrue("保留原名应直接回传开关新值", source.contains("SetImportKeepName(it)"))

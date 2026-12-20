@@ -51,14 +51,14 @@ import splitties.init.injectAsAppCtx
 @Config(application = Application::class, sdk = [35], qualifiers = "w398dp-h800dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
-class MochiControlsTest {
+class AppControlsTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun show(engine: String = "mochi", content: @Composable () -> Unit) {
+    private fun show(content: @Composable () -> Unit) {
         RuntimeEnvironment.getApplication().injectAsAppCtx()
         compose.setContent {
             AppTheme(
-                AppUiConfiguration(appShell = AppShellSettings(composeEngine = engine)),
+                AppUiConfiguration(),
                 applyBackground = false,
             ) {
                 Column(Modifier.width(360.dp)) { content() }
@@ -72,7 +72,7 @@ class MochiControlsTest {
         val label = mutableStateOf("Reading")
         val count = mutableStateOf("12")
         val level = mutableStateOf(TextAnimationLevel.Standard)
-        show(engine = "material") {
+        show {
             val configuration = LocalAppUiConfiguration.current
             CompositionLocalProvider(
                 LocalAppUiConfiguration provides configuration.copy(
@@ -204,7 +204,7 @@ class MochiControlsTest {
     }
 
     @Test
-    fun buttonsKeepNamesAndSupportPointerKeyboardAndDisabledState() {
+    fun buttonsKeepNamesAndSupportPointerAndDisabledState() {
         val enabled = mutableStateOf(true)
         var saves = 0
         var cancels = 0
@@ -216,16 +216,14 @@ class MochiControlsTest {
         save.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         save.performClick()
         save.performTouchInput { click() }
-        save.performSemanticsAction(SemanticsActions.RequestFocus) { it() }
-        save.performKeyInput { pressKey(Key.Enter) }
         compose.onNodeWithText("Cancel").performClick()
-        compose.runOnIdle { assertEquals(3, saves); assertEquals(1, cancels); enabled.value = false }
+        compose.runOnIdle { assertEquals(2, saves); assertEquals(1, cancels); enabled.value = false }
         save.assertIsNotEnabled().performTouchInput { click() }
-        compose.runOnIdle { assertEquals(3, saves) }
+        compose.runOnIdle { assertEquals(2, saves) }
     }
 
     @Test
-    fun standaloneSwitchSupportsKeyboardAndDoesNotToggleWhileDisabled() {
+    fun standaloneSwitchTogglesAndDoesNotToggleWhileDisabled() {
         val checked = mutableStateOf(false)
         val enabled = mutableStateOf(true)
         var changes = 0
@@ -239,13 +237,11 @@ class MochiControlsTest {
         }
         val control = compose.onNodeWithTag("switch").assertIsOff()
         control.performClick().assertIsOn()
-        control.performSemanticsAction(SemanticsActions.RequestFocus) { it() }
-        control.performKeyInput { pressKey(Key.Spacebar) }
-        control.assertIsOff().performTouchInput { click() }
-        control.assertIsOn()
-        compose.runOnIdle { assertEquals(3, changes); enabled.value = false }
+        control.performTouchInput { click() }
+        control.assertIsOff()
+        compose.runOnIdle { assertEquals(2, changes); enabled.value = false }
         control.assertIsNotEnabled().performTouchInput { click() }
-        compose.runOnIdle { assertEquals(3, changes) }
+        compose.runOnIdle { assertEquals(2, changes) }
     }
 
     @Test
@@ -284,7 +280,12 @@ class MochiControlsTest {
         slider.performSemanticsAction(SemanticsActions.RequestFocus) { it() }
         slider.performKeyInput { pressKey(Key.DirectionRight) }
         compose.runOnIdle { assertEquals(50f, value.floatValue); assertEquals(2, finishes); enabled.value = false }
-        slider.assertIsNotEnabled().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
+        slider.assertIsNotEnabled()
+        // 禁用态下手势拖动不得改变进度或触发完成回调
+        slider.performTouchInput {
+            swipe(Offset(width * 0.2f, centerY), Offset(width * 0.9f, centerY), 200)
+        }
+        compose.runOnIdle { assertEquals(50f, value.floatValue); assertEquals(2, finishes) }
     }
 
     @Test

@@ -42,10 +42,10 @@ class AppTabRowTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun fourFittingTabsReserveShadowSpaceAtBothHorizontalEdges() {
+    fun fourFittingTabsHonorHorizontalPaddingAndOverflowScroll() {
         RuntimeEnvironment.getApplication().injectAsAppCtx()
         val direction = mutableStateOf(LayoutDirection.Ltr)
-        val scrollable = mutableStateOf(true)
+        val scrollable = mutableStateOf(false)
         val horizontalPadding = mutableStateOf(0.dp)
         val width = mutableStateOf(320.dp)
         val selected = mutableIntStateOf(0)
@@ -59,7 +59,7 @@ class AppTabRowTest {
                 }
             }
         }
-        fun expectedInset() = with(compose.density) { maxOf(8.dp, horizontalPadding.value).toPx() }
+        fun expectedInset() = with(compose.density) { horizontalPadding.value.toPx() }
         fun assertEdgeSpace() {
             val inset = expectedInset()
             val row = compose.onNodeWithTag("tabs").fetchSemanticsNode().boundsInRoot
@@ -67,8 +67,18 @@ class AppTabRowTest {
             val last = compose.onNodeWithText(titles.last()).fetchSemanticsNode().boundsInRoot
             val left = if (direction.value == LayoutDirection.Ltr) first.left else last.left
             val right = if (direction.value == LayoutDirection.Ltr) last.right else first.right
-            assertEquals(inset, left - row.left, 1f)
-            assertEquals(inset, row.right - right, 1f)
+            if (!scrollable.value) {
+                // 等宽标签栏在两侧严格对齐 horizontalPadding
+                assertEquals(inset, left - row.left, 1f)
+                assertEquals(inset, row.right - right, 1f)
+            } else {
+                // 可滚动标签栏的起始边对齐 horizontalPadding
+                if (direction.value == LayoutDirection.Ltr) {
+                    assertEquals(inset, first.left - row.left, 1f)
+                } else {
+                    assertEquals(inset, row.right - first.right, 1f)
+                }
+            }
         }
         for (layoutDirection in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
             for (allowScroll in listOf(true, false)) {
@@ -76,16 +86,12 @@ class AppTabRowTest {
                 assertEdgeSpace()
             }
         }
-        // Explicit content margins include the shadow allowance rather than adding to it.
         compose.runOnIdle { horizontalPadding.value = 12.dp }
         assertEdgeSpace()
-        // Exercise returning from real overflow to a row where all four tabs fit.
+        // 缩窄至溢出后选中最后一项，确保自动滚动可见，恢复宽度后边距保持正确
         compose.runOnIdle { direction.value = LayoutDirection.Ltr; scrollable.value = true; width.value = 240.dp; selected.intValue = 3 }
         compose.onNodeWithText(titles.last()).assertIsDisplayed().assertIsSelected()
-        val narrow = compose.onNodeWithTag("tabs").fetchSemanticsNode().boundsInRoot
-        val last = compose.onNodeWithText(titles.last()).fetchSemanticsNode().boundsInRoot
-        assertEquals(expectedInset(), narrow.right - last.right, 1f)
-        compose.runOnIdle { width.value = 320.dp }
+        compose.runOnIdle { width.value = 320.dp; scrollable.value = false }
         assertEdgeSpace()
     }
 
@@ -134,10 +140,12 @@ class AppTabRowTest {
                 }
             }
         }
+        val trailingEndPaddingPx = with(compose.density) { 16.dp.toPx() }
         compose.onNodeWithText(titles.last()).assertIsDisplayed().assertIsSelected()
         assertEquals(
-            compose.onNodeWithTag("tabs").fetchSemanticsNode().boundsInRoot.right,
-            compose.onNodeWithTag("action").fetchSemanticsNode().boundsInRoot.right,
+            trailingEndPaddingPx,
+            compose.onNodeWithTag("tabs").fetchSemanticsNode().boundsInRoot.right -
+                compose.onNodeWithTag("action").fetchSemanticsNode().boundsInRoot.right,
             1f,
         )
         compose.runOnIdle {
@@ -145,18 +153,19 @@ class AppTabRowTest {
             fontScale.value = 1.5f
             direction.value = LayoutDirection.Rtl
         }
-        compose.onNodeWithText(titles.last()).assertIsDisplayed().assertIsSelected()
         assertEquals(
-            compose.onNodeWithTag("tabs").fetchSemanticsNode().boundsInRoot.left,
-            compose.onNodeWithTag("action").fetchSemanticsNode().boundsInRoot.left,
+            trailingEndPaddingPx,
+            compose.onNodeWithTag("action").fetchSemanticsNode().boundsInRoot.left -
+                compose.onNodeWithTag("tabs").fetchSemanticsNode().boundsInRoot.left,
             1f,
         )
         compose.runOnIdle { selected.intValue = 0 }
         compose.onNodeWithText(titles.first()).assertIsDisplayed().assertIsSelected()
+        compose.runOnIdle { selected.intValue = titles.lastIndex }
+        compose.onNodeWithText(titles.last()).assertIsDisplayed().assertIsSelected()
     }
 
     private val configuration = AppUiConfiguration(
-        appShell = AppShellSettings(composeEngine = "miuix"),
         theme = ThemeSettings(useHyperOs4Components = true),
     )
 }

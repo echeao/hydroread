@@ -57,7 +57,6 @@ class BookshelfSelectionBarTest {
         compose.setContent {
             AppTheme(
                 AppUiConfiguration(
-                    appShell = AppShellSettings(composeEngine = "oxygen"),
                     theme = ThemeSettings(useFlexibleTopAppBar = false),
                 ),
                 applyBackground = false,
@@ -95,7 +94,7 @@ class BookshelfSelectionBarTest {
         val selectAll = button(R.string.select_all)
         val download = button(R.string.action_download)
         fun assertTitleInset() {
-            assertEquals(20.dp, title.getUnclippedBoundsInRoot().left - root.getUnclippedBoundsInRoot().left)
+            assertEquals(16.dp, title.getUnclippedBoundsInRoot().left - root.getUnclippedBoundsInRoot().left)
         }
 
         assertTitleInset()

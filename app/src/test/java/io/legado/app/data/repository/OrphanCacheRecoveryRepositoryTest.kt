@@ -1834,22 +1834,66 @@ class OrphanCacheRecoveryRepositoryTest {
 
     // Robolectric's ShadowLinux returns zero inode identities and ignores O_EXCL.
     // Exercise the real filesystem with NIO while using the production compensation logic.
+    // 在 Windows JVM 下 BasicFileAttributes.fileKey() 返回 null 且打开句柄会阻塞重命名/删除，
+    // 因此在 fileKey 不可用时改用“CREATE_NEW 短句柄 + 同卷独立目录硬链接”精确模拟 POSIX inode 语义。
     private class TestTitleHandle(private val path: File) : TitleCacheFile.Handle {
-        private val channel = FileChannel.open(path.toPath(), WRITE, CREATE_NEW, NOFOLLOW_LINKS)
-        private val key = checkNotNull(attributes().fileKey())
+        private val initialChannel = FileChannel.open(path.toPath(), WRITE, CREATE_NEW, NOFOLLOW_LINKS)
+        private val posixKey: Any? = attributes().fileKey()
+        private val channel: FileChannel?
+        private val windowsAnchor: java.nio.file.Path?
+        private var windowsPosition: Long = 0L
 
-        override fun write(bytes: ByteArray, offset: Int, length: Int): Int =
-            channel.write(ByteBuffer.wrap(bytes, offset, length))
+        init {
+            if (posixKey != null) {
+                channel = initialChannel
+                windowsAnchor = null
+            } else {
+                initialChannel.close()
+                channel = null
+                val anchorDir = File(System.getProperty("java.io.tmpdir"), "hydroread-title-anchors").apply { mkdirs() }
+                val anchor = anchorDir.toPath().resolve("anchor-${System.nanoTime()}-${System.identityHashCode(this)}")
+                Files.createLink(anchor, path.toPath())
+                windowsAnchor = anchor
+            }
+        }
 
-        override fun sync() = channel.force(true)
+        override fun write(bytes: ByteArray, offset: Int, length: Int): Int {
+            val active = channel
+            if (active != null) {
+                return active.write(ByteBuffer.wrap(bytes, offset, length))
+            }
+            return FileChannel.open(path.toPath(), WRITE, NOFOLLOW_LINKS).use { ch ->
+                ch.position(windowsPosition)
+                val count = ch.write(ByteBuffer.wrap(bytes, offset, length))
+                if (count > 0) windowsPosition += count
+                count
+            }
+        }
 
-        override fun stillNamed(): Boolean =
-            Files.exists(path.toPath(), NOFOLLOW_LINKS) && attributes().fileKey() == key
+        override fun sync() {
+            val active = channel
+            if (active != null) {
+                active.force(true)
+            } else if (Files.exists(path.toPath(), NOFOLLOW_LINKS)) {
+                FileChannel.open(path.toPath(), WRITE, NOFOLLOW_LINKS).use { it.force(true) }
+            }
+        }
+
+        override fun stillNamed(): Boolean {
+            if (!Files.exists(path.toPath(), NOFOLLOW_LINKS)) return false
+            val key = posixKey
+            if (key != null) return attributes().fileKey() == key
+            val anchor = windowsAnchor ?: return false
+            return Files.exists(anchor, NOFOLLOW_LINKS) && Files.isSameFile(path.toPath(), anchor)
+        }
 
         private fun attributes() =
             Files.readAttributes(path.toPath(), BasicFileAttributes::class.java, NOFOLLOW_LINKS)
 
-        override fun close() = channel.close()
+        override fun close() {
+            channel?.close()
+            windowsAnchor?.let { runCatching { Files.deleteIfExists(it) } }
+        }
     }
 
     @Test fun titleRoomFailureRollsBackOwnedNewFileAndBothOriginalsSurvive() = fixture { repo, db, _, _ ->
