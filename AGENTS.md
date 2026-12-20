@@ -21,8 +21,6 @@
 - XML/View/Activity/Fragment/RecyclerView 到 Compose 的页面迁移、新 Compose 页面：使用
   `legado-compose-migration`。
 - Compose Screen、Contract、ViewModel、导航、状态与兼容边界审查：使用 `legado-compose-review`。
-- Gradle 模块拆分、`commonMain` 抽取、KMP/CMP、`expect/actual`、平台能力适配、迁移门禁或相关脚手架：使用
-  `legado-kmp-migration`。
 - 单个任务可组合 skill，但只读取与当前工作切片有关的 reference。
 
 ## 工作方式
@@ -47,7 +45,6 @@
 - 新 UI 以 Jetpack Compose、Material 3、Navigation 3、Koin、StateFlow/SharedFlow 为默认；阅读器渲染核心等成熟
   View 代码可作为 Android 专业渲染岛保留。
 - `domain/` 是迁移目标边界，但当前仍存在 Android/JVM 类型渗透；不要把“目标纯净度”描述成已完成事实。
-- 长期目标是渐进演进为 KMP/CMP。详细目标结构、阶段和门禁见 `docs/dev/kmp-cmp-modernization.md`。
 
 ### Feature-first 过渡结构
 
@@ -145,34 +142,29 @@ platform implementations (Android/JVM/iOS/...)
 - 做了哪些验证，哪些真机、性能、外部服务或其他平台行为尚未验证？
 - CI 是否执行了受影响的共享测试、目标编译或 adapter contract test？
 
-减少历史违规时必须同步下调对应 baseline；门禁不接受“先放宽基线再迁移”。详细分级见 KMP/CMP 现代化计划。
+减少历史违规时必须同步下调对应 baseline；门禁不接受“先放宽基线再迁移”。
 
 ## 构建与验证
 
 开发与 CI 使用 JDK 21。按风险选择最小充分验证：
 
 ```powershell
-# Kotlin/Compose 快速编译（core = 基础包，comic = 含本地推理的漫画增强版）
-.\gradlew.bat :app:compileAppCoreDebugKotlin
-.\gradlew.bat :app:compileAppComicDebugKotlin
+# Kotlin/Compose 快速编译（单一纯文本变体）
+.\gradlew.bat :app:compileAppDebugKotlin
 
 # 当前主验证集
-.\gradlew.bat testAppCoreDebugUnitTest testAppComicDebugUnitTest lintAppCoreDebug lintAppComicDebug verifyConfigArchitecture assembleAppCoreDebug assembleAppComicDebug --continue --no-configuration-cache
+.\gradlew.bat testAppDebugUnitTest lintAppDebug verifyConfigArchitecture assembleAppDebug --continue --no-configuration-cache
 
 # 资源、Manifest、生成绑定或打包变化
-.\gradlew.bat :app:assembleAppCoreDebug
+.\gradlew.bat :app:assembleAppDebug
 
 # Release/R8 相关
-.\gradlew.bat assembleAppCoreRelease
-.\gradlew.bat assembleAppCoreNoR8
-.\gradlew.bat assembleAppComicRelease
+.\gradlew.bat assembleAppRelease
+.\gradlew.bat assembleAppNoR8
 
 # Web 前端
 pnpm --dir modules/web build
 ```
-
-KMP 任务名在模块实际创建后才存在；不要假装运行尚未定义的 `commonTest`、目标编译或 API
-检查任务。新增模块时把其真实任务加入 CI，并在交付中列出准确命令。
 
 所有文本改动至少运行 `git diff --check`。构建通过不替代架构边界、行为和真机性能复核。
 
@@ -183,18 +175,13 @@ KMP 任务名在模块实际创建后才存在；不要假装运行尚未定义�
   `Packages.cn.hutool.*`）；②`help/crypto/CryptoUtils.kt` 的 base64 **解码**统一走
   `cn.hutool.core.codec.Base64.decode`，以兼容缺 `=` 填充等宽松输入（Kotlin
   `kotlin.io.encoding.Base64` 严格填充会导致部分书源取章名/正文回归）。版本固定 5.8.22 勿升级。
-  应用内部加密主体仍用现有 JCA（`javax.crypto`/`java.security`）与 `help/crypto` 路径，KMP 抽取时
-  再通过能力契约替换 JVM API。
-- 代码 namespace 为 `io.legado.app`，Android `applicationId` 为 `io.legato.kazusa`，不要混用。
-- 当前 minSdk 26、target/compile SDK 37；Release 启用 R8 与资源压缩，`noR8` 变体用于排障。
+  应用内部加密主体仍用现有 JCA（`javax.crypto`/`java.security`）与 `help/crypto` 路径。
+- 代码 namespace 为 `io.legado.app`，Android `applicationId` 为 `io.hydroread.app`（Debug 为 `io.hydroread.app.debug`），不要混用。
+- 当前 minSdk 26、target/compile SDK 37（`compileSdkMinor = 2`）；Release 启用 R8 与资源压缩，`noR8` 变体用于排障。
 - Rhino 书源/RSS/TTS 规则、Android 服务、Web 服务和阅读器渲染属于高行为风险平台能力，迁移前必须建立兼容测试或
   capability 边界。
 - `modules/web` 必须连接应用内 Ktor WebService；开发环境通过 `VITE_API` 指向设备服务地址。
-- 发布形态为 **`core` + `comic` 双包**（2026-10-31 定案，2026-11-05 产品标记由 `full` 改为 `comic`）：
-  `core` 是基础包，`comic` 是带本地漫画引擎的漫画增强版；两者同一 Release、同签名、同 versionCode。
-  APK 附件名必须带 `core`/`comic` 产品标记，应用内更新按 `AppProduct` 只挑本产品那一份；
-  R8 mapping 按产品分别上传。不再为减体积替换推理栈或引入扩展包路线。详见
-  `docs/dev/manga-engine-extension-plan.md` §5.1。
+- 发布形态为**单一纯文本发行包**（`appDebug` / `appRelease` / `appNoR8`），不包含漫画与本地推理引擎。
 
 ## 交付说明
 

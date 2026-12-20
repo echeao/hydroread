@@ -70,8 +70,3 @@ URL 中可使用 `{{page}}` 变量实现分页，Legado 会自动递增页码：
 ```
 https://example.com/rank?page={{page}}
 ```
-
-## 6. 与首页模块的关系
-
-发现 URL 定义的入口可被 [首页模块](../spec/homepage-modules) 的 `kindTitle` 字段引用。当首页模块的
-`kindTitle` 与某个发现入口的 `title` 完全匹配时，模块会自动使用该入口的 URL 和规则。
