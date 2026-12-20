@@ -16,7 +16,7 @@ constraintlayoutCompose = "1.1.2"
 coreSplashscreen = "1.2.0"
 datastorePreferences = "1.2.1"
 # Kotlin 编译器版本，与 KSP 及 Compose 编译器插件保持兼容。
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinxSerialization = "1.11.0"
 kotlinxCoroutinesAndroid = "1.11.0"
 kotlinxSerializationJson = "1.11.0"
