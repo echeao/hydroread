@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,7 +13,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.theme.LocalAppUiConfiguration
+import io.legado.app.ui.theme.LocalHyperColors
 
+/**
+ * 列表设置项分割线（HyperOS 4 纯原生实现）。
+ *
+ * 统一读取家族 [LocalHyperColors.hairline] 消除硬编码冷灰，默认使用物理 1px [Dp.Hairline]。
+ */
 @Composable
 fun SettingItemDivider(
     modifier: Modifier = Modifier
@@ -22,25 +27,29 @@ fun SettingItemDivider(
     val themeSettings = LocalAppUiConfiguration.current.theme
     if (!themeSettings.enableItemDivider) return
 
-    val thickness = themeSettings.itemDividerWidth.dp
-    val lengthPercent = themeSettings.itemDividerLength / 100f
+    val hyperColors = LocalHyperColors.current
+    val thickness = if (themeSettings.itemDividerWidth > 0f && themeSettings.itemDividerWidth != 1f) {
+        themeSettings.itemDividerWidth.dp
+    } else {
+        Dp.Hairline
+    }
+    val lengthPercent = (themeSettings.itemDividerLength / 100f).coerceIn(0.1f, 1f)
     val dividerColor = if (themeSettings.itemDividerColor != 0) {
         Color(themeSettings.itemDividerColor)
     } else {
-        Color.Gray.copy(alpha = 0.3f)
+        hyperColors.hairline
     }
 
     Box(
-        modifier = modifier
-            .fillMaxWidth(),
-        contentAlignment = Alignment.Center
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(lengthPercent)
                 .height(thickness)
                 .clip(CircleShape)
-                .background(dividerColor)
+                .background(dividerColor),
         )
     }
 }

@@ -32,23 +32,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.RssFeed
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Source
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Web
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.RssFeed
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Source
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Web
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
@@ -242,7 +242,7 @@ fun MyScreen(
                 ClickableSettingItem(
                     title = "云备份与同步",
                     description = "WebDAV 云端同步与本地备份恢复",
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.CloudSync),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.CloudSync),
                     onClick = { onNavigate(PrefClickEvent.OpenBackupSettings) }
                 )
                 WebServiceSettingBlock(
@@ -254,14 +254,14 @@ fun MyScreen(
                 )
             }
 
-            // 规则与书源组：降噪后仅保留「书源管理」与「规则与净化」聚合入口
+            // 规则与书源组：降噪后仅保留「书源管理」与「规则与净化」聚合入口，统一采用轻盈线性图标
             SplicedColumnGroup(
                 title = stringResource(R.string.rule_segment),
             ) {
                 ClickableSettingItem(
                     title = stringResource(R.string.book_source_manage),
                     description = stringResource(R.string.book_source_manage_desc),
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.Source),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.Source),
                     onClick = {
                         onNavigate(PrefClickEvent.OpenBookSourceManage)
                     }
@@ -269,7 +269,7 @@ fun MyScreen(
                 ClickableSettingItem(
                     title = "规则与净化",
                     description = "替换净化、TXT 目录、词典与高亮标签",
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.Tune),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.Tune),
                     onClick = {
                         onNavigate(PrefClickEvent.OpenRulesHub)
                     }
@@ -283,27 +283,27 @@ fun MyScreen(
                 ClickableSettingItem(
                     title = "订阅源阅读",
                     description = "RSS 订阅文章与规则订阅",
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.RssFeed),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.RssFeed),
                     onClick = { onNavigate(PrefClickEvent.OpenRss) }
                 )
                 ClickableSettingItem(
                     title = stringResource(R.string.read_record),
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.History),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.History),
                     onClick = { onNavigate(PrefClickEvent.OpenReadRecord) }
                 )
                 ClickableSettingItem(
                     title = stringResource(R.string.bookmark),
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.Bookmark),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.BookmarkBorder),
                     onClick = { onNavigate(PrefClickEvent.OpenAllBookmark) }
                 )
                 ClickableSettingItem(
                     title = stringResource(R.string.cache_management),
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.Download),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.Download),
                     onClick = { onNavigate(PrefClickEvent.OpenBookCacheManage) }
                 )
                 ClickableSettingItem(
                     title = stringResource(R.string.file_manage),
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.Folder),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.Folder),
                     onClick = {
                         onNavigate(PrefClickEvent.StartActivity(FileManageActivity::class.java))
                     }
@@ -315,12 +315,12 @@ fun MyScreen(
             ) {
                 ClickableSettingItem(
                     title = stringResource(R.string.setting),
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.Settings),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.Settings),
                     onClick = onOpenSettings
                 )
                 ClickableSettingItem(
                     title = stringResource(R.string.about),
-                    imageVector = AppIcons.leadingOrNull(Icons.Default.Info),
+                    imageVector = AppIcons.leadingOrNull(Icons.Outlined.Info),
                     onClick = { onNavigate(PrefClickEvent.OpenAbout) }
                 )
             }
@@ -561,7 +561,7 @@ fun WebServiceSettingBlock(
             } else {
                 stringResource(R.string.web_service_desc)
             },
-            imageVector = AppIcons.leadingOrNull(Icons.Default.Web),
+            imageVector = AppIcons.leadingOrNull(Icons.Outlined.Web),
             checked = uiState.isWebServiceRun,
             onCheckedChange = { onToggleWebService() }
         )

@@ -545,9 +545,8 @@ data class ReadBookButtonConfigItem(
     val enabled: Boolean,
 )
 
-/** 共享图标池：顶栏、浮动图标、底栏共用的那批通用按钮。完整池见 `ReadMenuActionIds`。 */
+/** 共享图标池：顶栏、浮动图标、底栏共用的那批通用按钮。已移除下线的 ai_chat 与 bubble_style。 */
 internal val ReadBookButtonIds = listOf(
-    "ai_chat",
     "ai_summary",
     "ai_rewrite",
     "more_actions",
@@ -569,17 +568,16 @@ internal val ReadBookButtonIds = listOf(
     "multi_role_cast",
     "cast_table",
     "ai_cast",
-    "bubble_style",
 )
 
 internal val MoreActionIds = listOf(
     "source_custom_button", "source_login", "source_pay", "edit_source", "disable_source",
     "change_source", "refresh", "download", "audio_download",
-    "ai_chat", "edit_content", "add_bookmark",
+    "edit_content", "add_bookmark",
     "text_processing", "reverse_content", "re_segment",
     "del_ruby", "del_h", "toc_rule", "charset", "image_style", "page_anim",
     "simulated_reading", "get_progress", "cover_progress", "highlight_rule", "read_style",
-    "bubble_style", "bottom_button_config", "log",
+    "bottom_button_config", "log",
 )
 
 @Immutable
