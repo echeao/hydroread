@@ -25,7 +25,8 @@ fun ClickableSettingItem(
     onClick: () -> Unit,
 ) {
     val hyperColors = LocalHyperColors.current
-    SplicedColumnDivider(startPadding = if (imageVector != null) 52.dp else 16.dp)
+    // 带左侧图标的列表项分割线左缩进至文字起点（56.dp），对齐 HyperOS 4 家族列表规范
+    SplicedColumnDivider(startPadding = if (imageVector != null) 56.dp else 16.dp)
 
     SettingItem(
         modifier = modifier,

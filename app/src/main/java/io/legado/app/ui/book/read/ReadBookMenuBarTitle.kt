@@ -137,13 +137,13 @@ internal fun MenuTitleBar(
                         surfaceAlpha = animatedTopBarAlpha.roundToInt(),
                     )
                 } else {
-                    // 无实时底层模糊时统一采用高不透明度纯色填充，避免顶栏文字与正文重影
+                    // 无实时底层模糊时顶栏采用纯实色填充，彻底杜绝底字残影
                     Modifier.background(
                         readerMenuSurfaceBrush(
                             style = ReaderMenuTintStyle.Fill,
                             placement = ReaderMenuPlacement.Top,
                             color = topBarTintColor,
-                            alpha = topBarAlpha.coerceAtLeast(0.95f),
+                            alpha = 1f,
                         )
                     )
                 }

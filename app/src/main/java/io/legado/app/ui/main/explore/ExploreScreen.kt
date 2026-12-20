@@ -8,15 +8,19 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -27,6 +31,7 @@ import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -44,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -177,15 +183,68 @@ fun ExploreScreen(
     val sourceContent: @Composable (PaddingValues) -> Unit = { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
             if (state.items.isEmpty()) {
-                EmptyMessage(
+                // HyperOS 4 家族空态引导卡：与书架空态卡视觉统一，替代旧颜文字占位
+                val hyperColors = io.legado.app.ui.theme.LocalHyperColors.current
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(
                             top = paddingValues.calculateTopPadding(),
-                            bottom = paddingValues.calculateBottomPadding()
+                            bottom = 112.dp.coerceAtLeast(LocalBottomOverlayPadding.current),
+                            start = 24.dp,
+                            end = 24.dp,
                         ),
-                    messageResId = R.string.explore_empty
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(io.legado.app.ui.theme.HyperShapes.Sheet)
+                            .background(hyperColors.surfaceCard)
+                            .then(
+                                if (hyperColors.isDark) {
+                                    Modifier.border(
+                                        0.5.dp,
+                                        hyperColors.hairline,
+                                        io.legado.app.ui.theme.HyperShapes.Sheet,
+                                    )
+                                } else {
+                                    Modifier
+                                }
+                            )
+                            .padding(horizontal = 24.dp, vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(LegadoTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            AppIcon(
+                                imageVector = Icons.Filled.Explore,
+                                contentDescription = null,
+                                tint = LegadoTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        AppText(
+                            text = stringResource(R.string.explore_empty),
+                            style = LegadoTheme.typography.titleMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            color = hyperColors.textPrimary,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        AppText(
+                            text = "导入支持发现规则的书源，即可浏览分类榜单与书单",
+                            style = LegadoTheme.typography.bodySmall,
+                            color = hyperColors.textSecondary,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
+                }
                 return@Box
             }
 

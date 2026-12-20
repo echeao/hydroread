@@ -446,7 +446,8 @@ private fun ReadBookMenuSurface(
     var themeListOverheadPx by remember(navBarHeight) { mutableIntStateOf(0) }
     var themeListGridHeightPx by remember(navBarHeight) { mutableIntStateOf(0) }
     val floatingHorizontalMargin = if (isFloating) 16.dp else 0.dp
-    val floatingBottomMargin = if (isFloating) 16.dp + navBarHeight else 0.dp
+    // 紧贴手势条上方 6.dp，完整覆盖阅读器底部页脚区域，避免浮岛边缘把页脚文字切半穿帮
+    val floatingBottomMargin = if (isFloating) 6.dp + navBarHeight else 0.dp
     val mainHorizontalMargin =
         if (expanded && !isFloating) 0.dp else floatingHorizontalMargin
     val mainBottomMargin =

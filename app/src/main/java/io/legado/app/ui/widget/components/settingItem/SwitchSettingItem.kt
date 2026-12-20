@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import io.legado.app.ui.theme.HyperHaptics
 import io.legado.app.ui.widget.components.AdaptiveSwitch
 import io.legado.app.ui.widget.components.SplicedColumnDivider
@@ -26,7 +28,8 @@ fun SwitchSettingItem(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val view = LocalView.current
-    SplicedColumnDivider()
+    // 带左侧图标的开关行分割线同步左缩进至文字起点（56.dp）
+    SplicedColumnDivider(startPadding = if (imageVector != null) 56.dp else 16.dp)
 
     SettingItem(
         modifier = modifier,

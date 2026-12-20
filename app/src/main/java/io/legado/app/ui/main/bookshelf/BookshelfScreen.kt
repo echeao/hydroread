@@ -619,7 +619,8 @@ fun BookshelfScreen(
     val density = LocalDensity.current
     var selectionOverlayHeight by remember { mutableStateOf(0.dp) }
     val bookshelfGroupTabs: @Composable () -> Unit = {
-        if (bookGroupStyle == 0 && uiState.groups.isNotEmpty() && uiState.allBooksCount > 0) {
+        // 仅当存在 2 个及以上分组时才显示分组 Tab 行；单一「全部」分组时自动隐藏以释放首屏空间
+        if (bookGroupStyle == 0 && uiState.groups.size > 1 && uiState.allBooksCount > 0) {
             val selectedTabIndex = pagerState.currentPage.coerceIn(uiState.groups.indices)
             val tabTitles = remember(uiState.groups) { uiState.groups.map { it.groupName } }
             AppTabRow(

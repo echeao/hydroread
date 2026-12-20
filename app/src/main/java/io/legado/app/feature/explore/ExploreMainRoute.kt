@@ -326,6 +326,8 @@ fun ExploreMainRoute(
                                 subtitle = sourceState.selectedGroup.ifEmpty { allGroupLabel },
                                 state = sourceState,
                                 scrollBehavior = scrollBehavior,
+                                // 底部悬浮 Dock 右侧已常驻全局搜索圆钮，发现页顶栏隐藏重复搜索按钮保持精简
+                                showSearchAction = false,
                                 onSearchToggle = {
                                     sourceViewModel.onIntent(
                                         ExploreIntent.ToggleSearch(

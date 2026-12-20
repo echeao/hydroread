@@ -729,17 +729,17 @@ fun MainScreen(
                 }
 
                 if (useFloatingBottomBar) {
-                    // HyperOS 4 范式 A：76dp 底部垂直渐变遮罩，确保悬浮底栏与滚动内容清晰分离
+                    // HyperOS 4 范式 A：104dp 底部垂直消融渐变遮罩，让滚动列表项在进入 Dock 区域前柔和隐去，避免边缘半截穿帮
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .height(76.dp + navigationBarsBottom)
+                            .height(104.dp + navigationBarsBottom)
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
                                         Color.Transparent,
-                                        hyperColors.surfaceBase.copy(alpha = 0.82f),
+                                        hyperColors.surfaceBase.copy(alpha = 0.88f),
                                         hyperColors.surfaceBase,
                                     )
                                 )

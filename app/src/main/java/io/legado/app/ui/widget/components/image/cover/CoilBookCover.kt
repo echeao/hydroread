@@ -683,44 +683,29 @@ private fun CoverTextOverlay(
                 onDrawBehind {
                     drawIntoCanvas { canvas ->
                         val nativeCanvas = canvas.nativeCanvas
+                        // HyperOS 4 极简纸书装帧：左侧增加一道克制的书脊竖线，替代廉价白色粗描边
+                        val spinePaint = Paint().apply {
+                            isAntiAlias = true
+                            color = if (isNight) 0x24FFFFFF else 0x1A000000
+                            strokeWidth = 2f
+                        }
+                        val spineX = viewWidth * 0.11f
+                        nativeCanvas.drawLine(spineX, 0f, spineX, viewHeight, spinePaint)
 
                         if (nameLayout != null && nameTextPaint != null) {
                             nativeCanvas.withSave {
                                 translate(nameLayoutX, nameLayoutY)
-                                if (coverSettings.showStroke) {
-                                    nameTextPaint.style = Paint.Style.STROKE
-                                    nameTextPaint.strokeWidth = nameTextPaint.textSize / 12
-                                    val originalColor = nameTextPaint.color
-                                    nameTextPaint.color = Color.White.toArgb()
-                                    nameTextPaint.clearShadowLayer()
-                                    nameLayout.draw(this)
-                                    nameTextPaint.style = Paint.Style.FILL
-                                    nameTextPaint.color = originalColor
-                                    if (coverSettings.showShadow) {
-                                        nameTextPaint.setShadowLayer(4f, 2f, 2f, shadowColor)
-                                    }
-                                }
+                                // 氢阅读默认书封去除了高对比度白描边，保持温润克制的排版观感
                                 nameLayout.draw(this)
                             }
                         } else if (namePaint != null) {
                             nameCharDraws.forEach { (text, x, y) ->
-                                if (nameStrokePaint != null) {
-                                    nativeCanvas.drawText(text, x, y, nameStrokePaint)
-                                }
                                 nativeCanvas.drawText(text, x, y, namePaint)
                             }
                         }
 
                         if (authorPaint != null) {
                             if (authorText != null) {
-                                if (authorStrokePaint != null) {
-                                    nativeCanvas.drawText(
-                                        authorText,
-                                        viewWidth / 2,
-                                        viewHeight * 0.75f,
-                                        authorStrokePaint
-                                    )
-                                }
                                 nativeCanvas.drawText(
                                     authorText,
                                     viewWidth / 2,
