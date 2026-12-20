@@ -134,11 +134,8 @@ fun ThemeConfigScreen(
         ) {
             item("theme-palette") {
                 val hyperColors = io.legado.app.ui.theme.LocalHyperColors.current
-                val palettes = io.legado.app.ui.theme.HyperThemePalette.entries
-                val activePalette = io.legado.app.ui.theme.HyperThemePalette.fromId(theme.appTheme)
-                val themeView = androidx.compose.ui.platform.LocalView.current
 
-                // HyperOS 4 家族外观卡：与「我的」页同源的 8 套主题色盘 4×2 网格 + 三段式深浅切换器
+                // HyperOS 4 家族外观卡：与首次启动引导页同源的 8 套主题色盘 4×2 网格 + 三段式深浅切换器
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -160,103 +157,22 @@ fun ThemeConfigScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     SearchableSetting("theme.theme") {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            palettes.chunked(4).forEach { rowPalettes ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    rowPalettes.forEach { palette ->
-                                        val selected = palette == activePalette
-                                        val swatchColor = if (hyperColors.isDark) palette.brandDark else palette.brandLight
-                                        Column(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(io.legado.app.ui.theme.HyperShapes.Small)
-                                                .background(
-                                                    if (selected) swatchColor.copy(alpha = 0.16f)
-                                                    else hyperColors.surfaceSubtle
-                                                )
-                                                .clickable {
-                                                    io.legado.app.ui.theme.HyperHaptics.tick(themeView)
-                                                    onIntent(ThemeConfigIntent.SelectTheme(palette.id))
-                                                }
-                                                .padding(vertical = 10.dp, horizontal = 4.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(28.dp)
-                                                    .clip(CircleShape)
-                                                    .background(swatchColor)
-                                                    .border(
-                                                        width = if (selected) 2.dp else 0.5.dp,
-                                                        color = if (selected) hyperColors.textPrimary else hyperColors.hairline,
-                                                        shape = CircleShape,
-                                                    ),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                if (selected) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Check,
-                                                        contentDescription = null,
-                                                        tint = if (palette == io.legado.app.ui.theme.HyperThemePalette.PURE_WHITE && hyperColors.isDark) {
-                                                            Color(0xFF18181B)
-                                                        } else {
-                                                            Color.White
-                                                        },
-                                                        modifier = Modifier.size(16.dp),
-                                                    )
-                                                }
-                                            }
-                                            Spacer(modifier = Modifier.height(6.dp))
-                                            AppText(
-                                                text = palette.displayName,
-                                                style = LegadoTheme.typography.labelSmall,
-                                                color = if (selected) swatchColor else hyperColors.textSecondary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        io.legado.app.ui.theme.HyperThemePaletteGrid(
+                            activePaletteId = theme.appTheme,
+                            onSelectPalette = { paletteId ->
+                                onIntent(ThemeConfigIntent.SelectTheme(paletteId))
+                            },
+                        )
                     }
 
                     // 三段式深浅模式切换器（暗色默认锁定 OLED 纯黑）
                     SearchableSetting("theme.theme_mode") {
-                        val modes = listOf("0" to "跟随系统", "1" to "浅色", "2" to "暗色纯黑")
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(CircleShape)
-                                .background(hyperColors.surfaceSubtle)
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            modes.forEach { (modeValue, label) ->
-                                val selected = appShell.themeMode == modeValue
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(CircleShape)
-                                        .background(if (selected) hyperColors.surfaceCard else Color.Transparent)
-                                        .clickable {
-                                            io.legado.app.ui.theme.HyperHaptics.tick(themeView)
-                                            onIntent(ThemeConfigIntent.SetThemeMode(modeValue))
-                                        }
-                                        .padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    AppText(
-                                        text = label,
-                                        style = LegadoTheme.typography.labelMedium,
-                                        color = if (selected) hyperColors.textPrimary else hyperColors.textSecondary,
-                                    )
-                                }
-                            }
-                        }
+                        io.legado.app.ui.theme.HyperThemeModeSegmentedBar(
+                            selectedMode = appShell.themeMode,
+                            onSelectMode = { modeValue ->
+                                onIntent(ThemeConfigIntent.SetThemeMode(modeValue))
+                            },
+                        )
                     }
                 }
 
