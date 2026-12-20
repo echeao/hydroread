@@ -62,17 +62,7 @@ fun OtherConfigScreen(
                     )
                 }
 
-                SearchableSetting("other.update_to_variant_title") {
-                    DropdownListSettingItem(
-                        title = stringResource(R.string.update_to_variant_title),
-                        description = stringResource(R.string.update_to_variant_summary),
-                        selectedValue = state.updateToVariant,
-                        displayEntries = stringArrayResource(R.array.default_app_variant),
-                        entryValues = stringArrayResource(R.array.default_app_variant_value),
-                        onValueChange = { onIntent(OtherConfigIntent.UpdateToVariantChanged(it)) }
-                    )
-                }
-
+                // 氢阅读为单一纯文本发行包，不再提供双变体更新切换入口
                 SearchableSetting("other.update_endpoint_title") {
                     DropdownListSettingItem(
                         title = stringResource(R.string.update_endpoint_title),

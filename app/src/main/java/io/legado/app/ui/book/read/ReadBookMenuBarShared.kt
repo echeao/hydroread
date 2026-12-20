@@ -49,26 +49,14 @@ internal fun Modifier.readMenuLiquidGlass(
     val resolvedBlurRadius = blurRadius ?: menuConfig.readMenuBlurRadius.dp
     val blurAlpha = surfaceAlphaOverride ?: menuConfig.readMenuBlurAlpha
     val surfaceColor = readMenuTintColor(menuConfig) ?: colors.background
-    val containerColor = surfaceColor.copy(
-        alpha = (blurAlpha.coerceIn(0, 100) / 100f).coerceAtMost(0.6f)
-    )
-    val topBarSurfaceBrush = readerMenuSurfaceBrush(
-        style = ReaderMenuTintStyle.Gradient,
-        placement = ReaderMenuPlacement.Top,
+    // 当缺少有效 Compose 实时模糊源时，保证最低覆盖不透明度，防止阅读器正文透字重影
+    val effectiveAlpha = (blurAlpha.coerceIn(0, 100) / 100f).coerceAtLeast(0.88f)
+    val surfaceBrush = readerMenuSurfaceBrush(
+        style = ReaderMenuTintStyle.Fill,
+        placement = if (useTopBarStyle) ReaderMenuPlacement.Top else ReaderMenuPlacement.Bottom,
         color = surfaceColor,
-        alpha = containerColor.alpha,
+        alpha = effectiveAlpha,
     )
-
-    val surfaceBrush = if (useTopBarStyle) {
-        topBarSurfaceBrush
-    } else {
-        readerMenuSurfaceBrush(
-            style = ReaderMenuTintStyle.Fill,
-            placement = ReaderMenuPlacement.Bottom,
-            color = surfaceColor,
-            alpha = containerColor.alpha,
-        )
-    }
     return readerMenuLiquidGlass(
         backdrop = backdrop,
         shape = shape,

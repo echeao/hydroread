@@ -39,9 +39,19 @@ data class SettingsSearchItem(
 
 /** Fixed presentation metadata. Never indexes user-entered values, provider names or credentials. */
 object SettingsSearchCatalog {
-    val categories: List<SettingsSearchItem> = SettingsSearchPage.entries.map { page ->
-        SettingsSearchItem("settings.${page.key}", page, page.titleRes)
-    }
+    // 氢阅读精简设置中心：搜索分类中过滤已隐藏的气泡模式、翻译设置、实验室与旧主题包管理
+    private val hiddenPages = setOf(
+        SettingsSearchPage.Bubble,
+        SettingsSearchPage.Translation,
+        SettingsSearchPage.Lab,
+        SettingsSearchPage.ThemeManage,
+    )
+
+    val categories: List<SettingsSearchItem> = SettingsSearchPage.entries
+        .filterNot { it in hiddenPages }
+        .map { page ->
+            SettingsSearchItem("settings.${page.key}", page, page.titleRes)
+        }
 
     val items: List<SettingsSearchItem> = listOf(
         // Appearance group indices follow the keyed items in ThemeConfigScreen.
@@ -56,11 +66,9 @@ object SettingsSearchCatalog {
         SettingsSearchItem("theme.theme", SettingsSearchPage.Theme, R.string.theme, groupIndex = 0, parentId = "theme.miuix_monet"),
         SettingsSearchItem("theme.custom_theme_colors", SettingsSearchPage.Theme, R.string.custom_theme_colors, groupIndex = 0, parentId = "theme.theme"),
         SettingsSearchItem("theme.pure_black", SettingsSearchPage.Theme, R.string.pure_black, groupIndex = 0, parentId = "theme.compose_engine"),
-        SettingsSearchItem("theme.theme_pack", SettingsSearchPage.Theme, R.string.theme_pack, groupIndex = 0, descriptionRes = R.string.theme_pack_s),
         SettingsSearchItem("theme.change_icon", SettingsSearchPage.Theme, R.string.change_icon, groupIndex = 0, descriptionRes = R.string.change_icon_summary),
         SettingsSearchItem("theme.font_setting", SettingsSearchPage.Theme, R.string.font_setting, groupIndex = 1, groupTitleRes = R.string.theme_fonts_and_background),
         SettingsSearchItem("theme.font_scale", SettingsSearchPage.Theme, R.string.font_scale, groupIndex = 1, groupTitleRes = R.string.theme_fonts_and_background),
-        SettingsSearchItem("theme.background_image", SettingsSearchPage.Theme, R.string.background_image, groupIndex = 1, groupTitleRes = R.string.theme_fonts_and_background, descriptionRes = R.string.theme_app_background_summary),
         SettingsSearchItem("theme.use_flexible_top_bar", SettingsSearchPage.Theme, R.string.use_flexible_top_bar, groupIndex = 2, groupTitleRes = R.string.theme_top_bar_group, parentId = "theme.compose_engine"),
         SettingsSearchItem("theme.top_bar_button_style", SettingsSearchPage.Theme, R.string.top_bar_button_style, groupIndex = 2, groupTitleRes = R.string.theme_top_bar_group, parentId = "theme.compose_engine"),
         SettingsSearchItem("theme.merge_top_bar_actions", SettingsSearchPage.Theme, R.string.merge_top_bar_actions, groupIndex = 2, groupTitleRes = R.string.theme_top_bar_group, parentId = "theme.top_bar_button_style"),
@@ -116,7 +124,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("theme.book_info_author_search_fallback", SettingsSearchPage.Theme, R.string.book_info_author_search_fallback, groupIndex = 7, groupTitleRes = R.string.theme_book_relationships, descriptionRes = R.string.book_info_author_search_fallback_summary),
         SettingsSearchItem("theme.theme_config_reset_defaults", SettingsSearchPage.Theme, R.string.theme_config_reset_defaults, groupIndex = 8, descriptionRes = R.string.theme_config_reset_defaults_summary),
         SettingsSearchItem("other.language", SettingsSearchPage.Other, R.string.language, groupIndex = 0),
-        SettingsSearchItem("other.update_to_variant_title", SettingsSearchPage.Other, R.string.update_to_variant_title, groupIndex = 0, descriptionRes = R.string.update_to_variant_summary),
         SettingsSearchItem("other.update_endpoint_title", SettingsSearchPage.Other, R.string.update_endpoint_title, groupIndex = 0, descriptionRes = R.string.update_endpoint_summary),
         SettingsSearchItem("other.auto_check_update_on_start_title", SettingsSearchPage.Other, R.string.auto_check_update_on_start_title, groupIndex = 0, descriptionRes = R.string.auto_check_update_on_start_summary),
         SettingsSearchItem("other.web_service_auto_start", SettingsSearchPage.Other, R.string.web_service_auto_start, groupIndex = 0),
@@ -165,8 +172,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("cover.text_shadow_color.night", SettingsSearchPage.Cover, R.string.text_shadow_color, groupIndex = 0, groupTitleRes = R.string.night),
         SettingsSearchItem("cover.cover_show_name.night", SettingsSearchPage.Cover, R.string.cover_show_name, groupIndex = 0, groupTitleRes = R.string.night, descriptionRes = R.string.cover_show_name_summary),
         SettingsSearchItem("cover.cover_show_author.night", SettingsSearchPage.Cover, R.string.cover_show_author, groupIndex = 0, groupTitleRes = R.string.night, descriptionRes = R.string.cover_show_author_summary),
-        SettingsSearchItem("bubble.bubble_force_software", SettingsSearchPage.Bubble, R.string.bubble_force_software, groupIndex = 1, descriptionRes = R.string.bubble_force_software_desc),
-        SettingsSearchItem("bubble.bubble_add_manual", SettingsSearchPage.Bubble, R.string.bubble_add_manual, groupIndex = -2, descriptionRes = R.string.bubble_add_manual_desc),
         SettingsSearchItem("download.cover_cache", SettingsSearchPage.Download, R.string.cover_cache, groupIndex = 0, groupTitleRes = R.string.http_cache),
         SettingsSearchItem("download.threads_num_title", SettingsSearchPage.Download, R.string.threads_num_title, groupIndex = 0, groupTitleRes = R.string.download_setting, descriptionRes = R.string.threads_num_summary),
         SettingsSearchItem("download.cache_book_threads_num_title", SettingsSearchPage.Download, R.string.cache_book_threads_num_title, groupIndex = 0, groupTitleRes = R.string.download_setting, descriptionRes = R.string.cache_book_threads_num_summary),
@@ -199,10 +204,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("ai.translation_config", SettingsSearchPage.Ai, R.string.translation_config, groupIndex = 2, groupTitleRes = R.string.ai_tasks),
         SettingsSearchItem("ai.ai_chapter_summary", SettingsSearchPage.Ai, R.string.ai_chapter_summary, groupIndex = 2, groupTitleRes = R.string.ai_tasks),
         SettingsSearchItem("ai.ai_prompt_config", SettingsSearchPage.Ai, R.string.ai_prompt_config, groupIndex = 2, groupTitleRes = R.string.ai_tasks, descriptionRes = R.string.ai_prompt_config_desc),
-        SettingsSearchItem("translation.llm_provider", SettingsSearchPage.Translation, R.string.llm_provider, groupIndex = 0, groupTitleRes = R.string.translation_provider),
-        SettingsSearchItem("translation.llm_target_language", SettingsSearchPage.Translation, R.string.llm_target_language, groupIndex = 1, groupTitleRes = R.string.translation_options),
-        SettingsSearchItem("translation.llm_max_chars_per_chunk", SettingsSearchPage.Translation, R.string.llm_max_chars_per_chunk, groupIndex = 1, groupTitleRes = R.string.translation_options),
-        SettingsSearchItem("translation.translation_app_ai_provider", SettingsSearchPage.Translation, R.string.translation_app_ai_provider, groupIndex = 2, groupTitleRes = R.string.ai_config, descriptionRes = R.string.translation_app_ai_provider_summary),
         SettingsSearchItem("private.private_feature_enabled", SettingsSearchPage.Private, R.string.private_feature_enabled, groupIndex = 0, groupTitleRes = R.string.private_credential_title, descriptionRes = R.string.private_feature_enabled_summary),
         SettingsSearchItem("private.set_local_password", SettingsSearchPage.Private, R.string.set_local_password, groupIndex = 0, groupTitleRes = R.string.private_credential_title),
         SettingsSearchItem("private.private_content_biometric", SettingsSearchPage.Private, R.string.private_content_biometric, groupIndex = 0, groupTitleRes = R.string.private_credential_title),
@@ -213,8 +214,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("private.private_background_grace_title", SettingsSearchPage.Private, R.string.private_background_grace_title, groupIndex = 1, groupTitleRes = R.string.private_verify_timing_title, descriptionRes = R.string.private_background_grace_summary, parentId = "private.private_unlock_scope_title"),
         SettingsSearchItem("private.notification_permission", SettingsSearchPage.Private, R.string.notification_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title, descriptionRes = R.string.notification_permission_rationale),
         SettingsSearchItem("private.background_permission", SettingsSearchPage.Private, R.string.background_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title),
-        SettingsSearchItem("lab.lab_enabled_title", SettingsSearchPage.Lab, R.string.lab_enabled_title, groupIndex = 0, descriptionRes = R.string.lab_enabled_summary),
-        SettingsSearchItem("lab.lab_page_estimate_diagnostics_title", SettingsSearchPage.Lab, R.string.lab_page_estimate_diagnostics_title, groupIndex = 0, groupTitleRes = R.string.lab_diagnostics),
         SettingsSearchItem("summary.ai_custom_prompt", SettingsSearchPage.AiSummary, R.string.ai_custom_prompt, groupIndex = 0, groupTitleRes = R.string.ai_prompt_setting, descriptionRes = R.string.ai_custom_prompt_desc),
         SettingsSearchItem("summary.ai_reset_prompt", SettingsSearchPage.AiSummary, R.string.ai_reset_prompt, groupIndex = 0, groupTitleRes = R.string.ai_prompt_setting, descriptionRes = R.string.ai_prompt_template),
         SettingsSearchItem("summary.ai_temperature", SettingsSearchPage.AiSummary, R.string.ai_temperature, groupIndex = 1, groupTitleRes = R.string.ai_param_setting),

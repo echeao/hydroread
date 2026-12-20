@@ -1091,7 +1091,8 @@ internal fun resolveReadMenuSurfaceAlpha(
 ): Int {
     if (isEInkMode) return 100
     val clamped = configuredAlpha.coerceIn(0, 100)
-    return if (isDragging) clamped.coerceAtMost(30) else clamped
+    // 拖动滑块时保持 30% 低透明度便于预览正文；常态下保证 >=94% 防止正文透字重影
+    return if (isDragging) clamped.coerceAtMost(30) else clamped.coerceAtLeast(94)
 }
 
 internal fun ReadMenuConfig.effectiveForEInk(

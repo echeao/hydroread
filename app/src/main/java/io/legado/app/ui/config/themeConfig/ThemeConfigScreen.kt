@@ -213,13 +213,7 @@ fun ThemeConfigScreen(
                             }
                         )
                     }
-                    SearchableSetting("theme.theme_pack") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.theme_pack),
-                            description = stringResource(R.string.theme_pack_s),
-                            onClick = onNavigateToThemeManage
-                        )
-                    }
+                    // 氢阅读统一采用 HyperOS 4 家族 8 套预设色盘，移除历史第三方主题包管理入口
                     SearchableSetting("theme.change_icon") {
                         ClickableSettingItem(
                             title = stringResource(R.string.change_icon),
@@ -257,21 +251,7 @@ fun ThemeConfigScreen(
                             }
                         )
                     }
-                    SearchableSetting("theme.background_image") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.background_image),
-                            description = stringResource(R.string.theme_app_background_summary),
-                            onClick = {
-                                onIntent(
-                                    ThemeConfigIntent.ShowSheet(
-                                        ThemeConfigSheet.BackgroundImage(
-                                            BackgroundImageTarget.App
-                                        )
-                                    )
-                                )
-                            }
-                        )
-                    }
+                    // 氢阅读移除全局外壳背景图配置，仅保留阅读器内部纸张背景
                 }
             }
 
@@ -351,7 +331,8 @@ fun ThemeConfigScreen(
                             displayEntries = styles.map { style ->
                                 when (style) {
                                     NavigationAnimationStyle.Default -> stringResource(R.string.text_default)
-                                    NavigationAnimationStyle.Miuix -> "Miuix"
+                                    // 沿用底层存储枚举值，前端展示去品牌化为「柔和滑动」
+                                    NavigationAnimationStyle.Miuix -> "柔和滑动"
                                     NavigationAnimationStyle.Scale -> stringResource(R.string.navigation_animation_scale)
                                 }
                             }.toTypedArray(),

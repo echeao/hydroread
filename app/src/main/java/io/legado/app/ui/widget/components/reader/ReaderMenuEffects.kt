@@ -6,16 +6,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.theme.HyperBackdropState
-import io.legado.app.ui.theme.LocalHyperBackdropState
 import io.legado.app.ui.theme.hyperGlassSurface
 
 /**
  * 阅读器菜单原生毛玻璃模糊修饰符（HyperOS 4 家族底座实现）。
  *
  * 替代历史 Haze 第三方库：
- * - [state] 放宽为 `Any?` 以向后兼容既有业务调用方；若传入 [HyperBackdropState] 则直接采样，
- *   否则自动回退至 [LocalHyperBackdropState]。
- * - Android 12+ 自动启用原生 `RenderEffect` 实时背景模糊，低版本平滑降级为高纯度半透底板。
+ * - 仅当调用方显式传入有效的 Compose 同级 [HyperBackdropState] 时启用离屏模糊；
+ * - 阅读器底层为传统 Android View 渲染岛（`state !is HyperBackdropState`）时，主动降级为高不透明度表面，
+ *   防止录制空模糊层导致底层阅读正文透字重影。
  */
 @Composable
 fun Modifier.readerMenuHazeEffect(
@@ -31,7 +30,8 @@ fun Modifier.readerMenuHazeEffect(
         .takeIf { visualState.useTint }
         ?: baseColor
     val alphaFraction = (surfaceAlpha.coerceIn(0, 100) / 100f).coerceIn(0.15f, 0.98f)
-    val backdropState = (state as? HyperBackdropState) ?: LocalHyperBackdropState.current
+    // 仅显式传入 HyperBackdropState 时才走实时离屏模糊，避免对 View 渲染岛录制空图层
+    val backdropState = state as? HyperBackdropState
     val resolvedBlur = blurRadius.coerceIn(4, 48).dp
 
     return hyperGlassSurface(
@@ -39,7 +39,7 @@ fun Modifier.readerMenuHazeEffect(
         backdropState = backdropState,
         blurRadius = resolvedBlur,
         tintColor = resolvedColor.copy(alpha = alphaFraction),
-        fallbackColor = resolvedColor.copy(alpha = alphaFraction.coerceAtLeast(0.88f)),
+        fallbackColor = resolvedColor.copy(alpha = alphaFraction.coerceAtLeast(0.95f)),
         borderColor = Color.Transparent,
     )
 }

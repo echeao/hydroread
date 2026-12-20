@@ -137,22 +137,14 @@ internal fun MenuTitleBar(
                         surfaceAlpha = animatedTopBarAlpha.roundToInt(),
                     )
                 } else {
+                    // 无实时底层模糊时统一采用高不透明度纯色填充，避免顶栏文字与正文重影
                     Modifier.background(
-                        if (topBarVisualState.isGradient) {
-                            readerMenuSurfaceBrush(
-                                style = ReaderMenuTintStyle.Gradient,
-                                placement = ReaderMenuPlacement.Top,
-                                color = topBarTintColor,
-                                alpha = topBarAlpha,
-                            )
-                        } else {
-                            readerMenuSurfaceBrush(
-                                style = ReaderMenuTintStyle.Fill,
-                                placement = ReaderMenuPlacement.Top,
-                                color = topBarTintColor,
-                                alpha = topBarAlpha,
-                            )
-                        }
+                        readerMenuSurfaceBrush(
+                            style = ReaderMenuTintStyle.Fill,
+                            placement = ReaderMenuPlacement.Top,
+                            color = topBarTintColor,
+                            alpha = topBarAlpha.coerceAtLeast(0.95f),
+                        )
                     )
                 }
             )

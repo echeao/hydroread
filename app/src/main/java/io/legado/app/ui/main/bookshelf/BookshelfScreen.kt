@@ -1421,13 +1421,7 @@ internal fun BookshelfTopBar(
         scrollBehavior = scrollBehavior,
         isContentScrolled = isContentScrolled,
         actions = {
-            TopBarActionButton(
-                onClick = onSearchClick,
-                onLongClick = onSearchLongClick,
-                onLongClickLabel = if (searchFirst) filterContentDescription else searchContentDescription,
-                imageVector = AppIcons.Search,
-                contentDescription = if (searchFirst) searchContentDescription else filterContentDescription,
-            )
+            // 底部悬浮 Dock 右侧已常驻独立 56dp 全局搜书圆钮，书架顶栏仅保留更多菜单等主操作以降低视觉冗余
             actions()
         },
         bottomContent = {

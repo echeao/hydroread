@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.theme.HyperBackdropState
-import io.legado.app.ui.theme.LocalHyperBackdropState
 import io.legado.app.ui.theme.LocalHyperColors
 import io.legado.app.ui.theme.hyperGlassSurface
 
@@ -28,8 +27,9 @@ fun readerMenuLiquidGlassAvailable(backdrop: Any?): Boolean {
  * 阅读器菜单原生玻璃容器修饰符（HyperOS 4 家族底座实现）。
  *
  * 使用纯原生 [hyperGlassSurface] 替代历史第三方 Backdrop/Lens 渲染管线：
- * - 优先使用传入的 [HyperBackdropState] 或 [LocalHyperBackdropState] 进行离屏模糊；
- * - 叠加业务侧传入的 [surfaceBrush] 与暗色模式 `hairline` 顶部微晶切边，确保零崩溃与 120Hz 流畅度。
+ * - 仅当调用方显式传入有效的 Compose 同级 [HyperBackdropState] 时启用离屏模糊；
+ * - 当底层为传统 Android View 渲染岛（`backdrop !is HyperBackdropState`）时，主动降级为高不透明度表面，
+ *   避免录制空模糊层导致底层阅读正文透字重影，并保留微晶细边框与 120Hz 流畅度。
  */
 @Composable
 fun Modifier.readerMenuLiquidGlass(
@@ -42,8 +42,10 @@ fun Modifier.readerMenuLiquidGlass(
     interactive: Boolean = false,
 ): Modifier {
     val hyperColors = LocalHyperColors.current
-    val backdropState = (backdrop as? HyperBackdropState) ?: LocalHyperBackdropState.current
-    val borderColor = if (hyperColors.isDark) hyperColors.hairline else Color.White.copy(alpha = 0.65f)
+    // 仅显式传入 HyperBackdropState 时才走同级离屏模糊；阅读器底层为原生 View 时降级为高不透明度实感表面
+    val backdropState = backdrop as? HyperBackdropState
+    val borderColor = if (hyperColors.isDark) hyperColors.hairline else Color.White.copy(alpha = 0.72f)
+    val fallbackAlpha = if (hyperColors.isDark) 0.94f else 0.96f
 
     return this
         .hyperGlassSurface(
@@ -51,7 +53,7 @@ fun Modifier.readerMenuLiquidGlass(
             backdropState = backdropState,
             blurRadius = blurRadius.coerceAtLeast(4.dp),
             tintColor = Color.Transparent,
-            fallbackColor = hyperColors.surfaceCard.copy(alpha = 0.92f),
+            fallbackColor = hyperColors.surfaceCard.copy(alpha = fallbackAlpha),
             borderColor = borderColor,
         )
         .clip(shape)

@@ -89,11 +89,7 @@ fun ConfigNavScreen(
                         title = stringResource(R.string.cover_config),
                         onClick = onNavigateToCover
                     )
-                    ClickableSettingItem(
-                        title = stringResource(R.string.bubble_config),
-                        description = stringResource(R.string.bubble_config_entry_summary),
-                        onClick = onNavigateToBubble
-                    )
+                    // 氢阅读聚焦纯文本核心体验，设置首页隐藏气泡模式、翻译设置与实验室入口，保留 AI 章节总结配置
                     ClickableSettingItem(
                         title = stringResource(R.string.download_cache_config),
                         onClick = onNavigateToDownloadCache
@@ -107,16 +103,8 @@ fun ConfigNavScreen(
                         onClick = onNavigateToAi
                     )
                     ClickableSettingItem(
-                        title = stringResource(R.string.translation_config),
-                        onClick = onNavigateToTranslation
-                    )
-                    ClickableSettingItem(
                         title = stringResource(R.string.privacy),
                         onClick = onNavigateToPrivate
-                    )
-                    ClickableSettingItem(
-                        title = stringResource(R.string.lab_setting),
-                        onClick = onNavigateToLab
                     )
                 }
             }
