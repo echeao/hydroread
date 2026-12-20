@@ -135,7 +135,8 @@ fun HyperColors.toLegadoColorScheme(m3: ColorScheme = toMaterialColorScheme()): 
         onTertiaryFixedVariant = textSecondary,
         cardContainer = surfaceCard,
         onCardContainer = textPrimary,
-        onSheetContent = textPrimary,
+        // onSheetContent 语义为 BottomSheet 内部次级卡片/胶囊的容器底色，统一映射为 surfaceSubtle 防止黑底黑字撞色
+        onSheetContent = surfaceSubtle,
         cardPrimaryContainer = brandContainer,
         surfaceInput = surfaceSubtle,
     )

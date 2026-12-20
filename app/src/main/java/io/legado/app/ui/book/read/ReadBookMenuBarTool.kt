@@ -122,10 +122,16 @@ private fun ReadMenuLiquidSlider(
     accessibilityLabel: String? = null,
     accessibilityValue: String? = null,
 ) {
-    val accentColor = LegadoTheme.colorScheme.secondary
-    val trackColor = LegadoTheme.colorScheme.surfaceContainerLow
+    val hyperColors = LocalHyperColors.current
+    val accentColor = LegadoTheme.colorScheme.primary
+    // 提高未完成滑轨对比度：避免极简纯白等浅色主题下 0% 进度时轨道与底板融为一体
+    val trackColor = if (hyperColors.isDark) {
+        hyperColors.surfaceSubtle
+    } else {
+        hyperColors.textPrimary.copy(alpha = 0.12f)
+    }
     val thumbColor =
-        Color.White.copy(alpha = 0.9f).compositeOver(LegadoTheme.colorScheme.surfaceContainerLow)
+        Color.White.copy(alpha = 0.95f).compositeOver(hyperColors.surfaceCard)
     val enabledAlpha = if (enabled) 1f else 0.38f
 
     // Keep callbacks fresh without recreating an in-flight drag animation.
@@ -144,7 +150,6 @@ private fun ReadMenuLiquidSlider(
     currentOnValueChange = onValueChange
     currentOnValueCommit = onValueCommit
     currentOnValueChangeFinished = onValueChangeFinished
-    val hyperColors = LocalHyperColors.current
     val resolvedBackdrop = backdrop as? HyperBackdropState
 
     BoxWithConstraints(

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -79,7 +80,8 @@ fun RoundDropdownMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        // 统一限制最大弹出高度为 420.dp（内部自动滚动），杜绝超长溢出菜单从状态栏垂到屏幕底端
+        modifier = modifier.heightIn(max = 420.dp),
         shape = shape,
         shadowElevation = shadowElevation,
         containerColor = hyperColors.surfaceCard,
@@ -133,7 +135,8 @@ fun RoundDropdownMenuLazy(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        // 统一限制最大弹出高度为 420.dp（内部自动滚动），杜绝超长溢出菜单从状态栏垂到屏幕底端
+        modifier = modifier.heightIn(max = 420.dp),
         shape = shape,
         shadowElevation = shadowElevation,
         containerColor = hyperColors.surfaceCard,

@@ -69,7 +69,8 @@ fun ColorScheme.toLegadoColorScheme(
         onTertiaryFixedVariant = onTertiaryFixedVariant,
         cardContainer = surfaceContainer,
         onCardContainer = customFontColor,
-        onSheetContent = customFontColor,
+        // onSheetContent 语义为 BottomSheet 内部次级控件的容器底色，统一使用 surfaceVariant 避免与前景文字撞色
+        onSheetContent = surfaceVariant,
         cardPrimaryContainer = primaryContainer,
         surfaceInput = if (surfaceInput == Color.Unspecified) surfaceVariant else surfaceInput,
     )

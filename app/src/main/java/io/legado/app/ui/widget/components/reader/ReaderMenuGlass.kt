@@ -45,7 +45,8 @@ fun Modifier.readerMenuLiquidGlass(
     // 仅显式传入 HyperBackdropState 时才走同级离屏模糊；阅读器底层为原生 View 时降级为高不透明度实感表面
     val backdropState = backdrop as? HyperBackdropState
     val borderColor = if (hyperColors.isDark) hyperColors.hairline else Color.White.copy(alpha = 0.72f)
-    val fallbackAlpha = if (hyperColors.isDark) 0.94f else 0.96f
+    // 无同级 Compose 模糊源时使用纯实色 1f，彻底杜绝任何主题下底部阅读器浮岛透字
+    val fallbackAlpha = 1f
 
     return this
         .hyperGlassSurface(

@@ -206,10 +206,9 @@ fun MyScreen(
             if (pagerTopBarHost == null) {
                 GlassMediumFlexibleTopAppBar(
                     title = stringResource(R.string.my),
-                    navigationIcon = {
-                        if (onBackClick != null) {
-                            TopBarNavigationButton(onClick = onBackClick)
-                        }
+                    // 仅当存在返回回调时传入 navigationIcon，一级 Tab 传入 null 以触发单行 48dp 中轴对齐大标题栏
+                    navigationIcon = onBackClick?.let { back ->
+                        { TopBarNavigationButton(onClick = back) }
                     },
                     actions = {},
                     scrollBehavior = scrollBehavior

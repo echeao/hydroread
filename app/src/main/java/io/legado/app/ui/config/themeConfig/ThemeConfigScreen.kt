@@ -133,87 +133,135 @@ fun ThemeConfigScreen(
             )
         ) {
             item("theme-palette") {
-                val isDarkTheme = LegadoTheme.isDark
+                val hyperColors = io.legado.app.ui.theme.LocalHyperColors.current
+                val palettes = io.legado.app.ui.theme.HyperThemePalette.entries
+                val activePalette = io.legado.app.ui.theme.HyperThemePalette.fromId(theme.appTheme)
+                val themeView = androidx.compose.ui.platform.LocalView.current
 
-                val themeItems = stringArrayResource(R.array.themes_item)
-                val themeValues = stringArrayResource(R.array.themes_value)
-                val themes = remember(themeItems, themeValues) {
-                    themeItems.zip(themeValues).toList()
-                }
-
+                // HyperOS 4 家族外观卡：与「我的」页同源的 8 套主题色盘 4×2 网格 + 三段式深浅切换器
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                        .clip(io.legado.app.ui.theme.HyperShapes.Card)
+                        .background(hyperColors.surfaceCard)
+                        .then(
+                            if (hyperColors.isDark) {
+                                Modifier.border(
+                                    0.5.dp,
+                                    hyperColors.hairline,
+                                    io.legado.app.ui.theme.HyperShapes.Card,
+                                )
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    ThemeCard(
-                        context = context,
-                        value = theme.appTheme,
-                        isDark = isDarkTheme,
-                        isAmoled = theme.isPureBlack,
-                        paletteStyle = theme.paletteStyle,
-                        customLightSeedColor = theme.customPrimary,
-                        customNightSeedColor = theme.customNightPrimary
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    SearchableSetting("theme.theme_mode") {
-                        ThemeModeSelector(
-                            selectedMode = appShell.themeMode,
-                            onModeSelected = { mode ->
-                                onIntent(ThemeConfigIntent.SetThemeMode(mode))
-                            }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
                     SearchableSetting("theme.theme") {
-                        ThemeColorSelector(
-                            context = context,
-                            themes = themes,
-                            selectedTheme = theme.appTheme,
-                            isDark = isDarkTheme,
-                            isAmoled = theme.isPureBlack,
-                            paletteStyle = theme.paletteStyle,
-                            customLightSeedColor = theme.customPrimary,
-                            customNightSeedColor = theme.customNightPrimary,
-                            onThemeSelected = {
-                                onIntent(ThemeConfigIntent.SelectTheme(it))
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            palettes.chunked(4).forEach { rowPalettes ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    rowPalettes.forEach { palette ->
+                                        val selected = palette == activePalette
+                                        val swatchColor = if (hyperColors.isDark) palette.brandDark else palette.brandLight
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(io.legado.app.ui.theme.HyperShapes.Small)
+                                                .background(
+                                                    if (selected) swatchColor.copy(alpha = 0.16f)
+                                                    else hyperColors.surfaceSubtle
+                                                )
+                                                .clickable {
+                                                    io.legado.app.ui.theme.HyperHaptics.tick(themeView)
+                                                    onIntent(ThemeConfigIntent.SelectTheme(palette.id))
+                                                }
+                                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(28.dp)
+                                                    .clip(CircleShape)
+                                                    .background(swatchColor)
+                                                    .border(
+                                                        width = if (selected) 2.dp else 0.5.dp,
+                                                        color = if (selected) hyperColors.textPrimary else hyperColors.hairline,
+                                                        shape = CircleShape,
+                                                    ),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                if (selected) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Check,
+                                                        contentDescription = null,
+                                                        tint = if (palette == io.legado.app.ui.theme.HyperThemePalette.PURE_WHITE && hyperColors.isDark) {
+                                                            Color(0xFF18181B)
+                                                        } else {
+                                                            Color.White
+                                                        },
+                                                        modifier = Modifier.size(16.dp),
+                                                    )
+                                                }
+                                            }
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            AppText(
+                                                text = palette.displayName,
+                                                style = LegadoTheme.typography.labelSmall,
+                                                color = if (selected) swatchColor else hyperColors.textSecondary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
                             }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                AnimatedVisibility(visible = theme.showRefactorTip) {
-                    InfoCard(
-                        text = stringResource(R.string.theme_refactor_tip),
-                        modifier = Modifier.padding(bottom = 16.dp),
-                        actionDescription = stringResource(R.string.close),
-                        onAction = { onIntent(ThemeConfigIntent.DismissRefactorTip) }
-                    )
-                }
-
-                SplicedColumnGroup {
-                    if (theme.appTheme == "12") {
-                        SearchableSetting("theme.custom_theme_colors") {
-                            ClickableSettingItem(
-                                title = stringResource(R.string.custom_theme_colors),
-                                onClick = onNavigateToCustomTheme
-                            )
                         }
                     }
-                    SearchableSetting("theme.pure_black") {
-                        SwitchSettingItem(
-                            title = stringResource(R.string.pure_black),
-                            checked = theme.isPureBlack,
-                            onCheckedChange = { value ->
-                                updateTheme { it.copy(isPureBlack = value) }
+
+                    // 三段式深浅模式切换器（暗色默认锁定 OLED 纯黑）
+                    SearchableSetting("theme.theme_mode") {
+                        val modes = listOf("0" to "跟随系统", "1" to "浅色", "2" to "暗色纯黑")
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(CircleShape)
+                                .background(hyperColors.surfaceSubtle)
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            modes.forEach { (modeValue, label) ->
+                                val selected = appShell.themeMode == modeValue
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(CircleShape)
+                                        .background(if (selected) hyperColors.surfaceCard else Color.Transparent)
+                                        .clickable {
+                                            io.legado.app.ui.theme.HyperHaptics.tick(themeView)
+                                            onIntent(ThemeConfigIntent.SetThemeMode(modeValue))
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    AppText(
+                                        text = label,
+                                        style = LegadoTheme.typography.labelMedium,
+                                        color = if (selected) hyperColors.textPrimary else hyperColors.textSecondary,
+                                    )
+                                }
                             }
-                        )
+                        }
                     }
-                    // 氢阅读统一采用 HyperOS 4 家族 8 套预设色盘，移除历史第三方主题包管理入口
+                }
+
+                // 氢阅读统一采用 HyperOS 4 家族 8 套色盘 + 默认 OLED 纯黑暗色，移除旧重构提示横幅与冗余纯黑开关
+                SplicedColumnGroup {
                     SearchableSetting("theme.change_icon") {
                         ClickableSettingItem(
                             title = stringResource(R.string.change_icon),

@@ -586,8 +586,12 @@ private fun CoverTextOverlay(
                 if (viewWidth <= 0f || viewHeight <= 0f) {
                     return@drawWithCache onDrawBehind { }
                 }
+                // 缩略尺寸（< 56.dp）下自动隐藏默认封面内嵌文字，仅展示极简纸书底色与书脊线，避免小图文字挤爆断词
+                val isThumbnail = viewWidth < 56.dp.toPx()
+                val effectiveShowName = showName && !isThumbnail
+                val effectiveShowAuthor = showAuthor && !isThumbnail
 
-                val namePaint = if (showName && !name.isNullOrBlank()) {
+                val namePaint = if (effectiveShowName && !name.isNullOrBlank()) {
                     Paint().apply {
                         isAntiAlias = true
                         textAlign = Paint.Align.CENTER
@@ -639,7 +643,7 @@ private fun CoverTextOverlay(
                     }
                 } else emptyList()
 
-                val authorPaint = if (showAuthor && !author.isNullOrBlank()) {
+                val authorPaint = if (effectiveShowAuthor && !author.isNullOrBlank()) {
                     Paint().apply {
                         isAntiAlias = true
                         textAlign = Paint.Align.CENTER

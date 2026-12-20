@@ -532,8 +532,8 @@ private fun ReadBookMenuSurface(
         targetValue = when {
             isEInkMode -> 1f
             isSliderDragging -> resolvedSurfaceAlpha / 100f
-            expanded -> (menuSurfaceAlpha / 100f).coerceAtLeast(0.85f)
-            else -> menuSurfaceAlpha / 100f
+            // 非拖动预览态强制纯实色 1f，彻底消除极简纯白等浅色主题下底部浮岛透字
+            else -> 1f
         },
         animationSpec = tween(durationMillis = 200),
         label = "ReadMenuFillAlpha",

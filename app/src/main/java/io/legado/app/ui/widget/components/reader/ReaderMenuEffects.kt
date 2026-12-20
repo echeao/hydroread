@@ -39,10 +39,8 @@ fun Modifier.readerMenuHazeEffect(
         backdropState = backdropState,
         blurRadius = resolvedBlur,
         tintColor = resolvedColor.copy(alpha = alphaFraction),
-        // 顶栏无模糊降级时使用纯实色彻底消除正文透字残影；底部浮岛保持 0.96f 轻盈感
-        fallbackColor = resolvedColor.copy(
-            alpha = if (placement == ReaderMenuPlacement.Top) 1f else alphaFraction.coerceAtLeast(0.96f)
-        ),
+        // 无模糊降级时顶栏与底部浮岛统一使用纯实色 1f，彻底消除正文透字残影
+        fallbackColor = resolvedColor.copy(alpha = 1f),
         borderColor = Color.Transparent,
     )
 }

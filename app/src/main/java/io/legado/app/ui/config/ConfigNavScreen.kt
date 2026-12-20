@@ -2,6 +2,16 @@ package io.legado.app.ui.config
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,14 +22,19 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.legado.app.R
 import io.legado.app.ui.theme.adaptiveContentPadding
 import io.legado.app.ui.widget.components.AppScaffold
-import io.legado.app.ui.widget.components.icon.AppIcons
 import io.legado.app.ui.widget.components.SplicedColumnGroup
+import io.legado.app.ui.widget.components.icon.AppIcons
 import io.legado.app.ui.widget.components.settingItem.ClickableSettingItem
 import io.legado.app.ui.widget.components.topbar.GlassMediumFlexibleTopAppBar
 import io.legado.app.ui.widget.components.topbar.GlassTopAppBarDefaults
-import io.legado.app.ui.widget.components.topbar.TopBarNavigationButton
 import io.legado.app.ui.widget.components.topbar.TopBarActionButton
+import io.legado.app.ui.widget.components.topbar.TopBarNavigationButton
 
+/**
+ * 氢阅读设置首页（HyperOS 4 家族分组布局）。
+ *
+ * 按「显示与阅读 / 数据与同步 / 高级与隐私」三组归类并统一配备线性图标与 56dp 缩进分割线。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfigNavScreen(
@@ -66,45 +81,66 @@ fun ConfigNavScreen(
                 bottom = 120.dp
             )
         ) {
-            item {
-                SplicedColumnGroup {
+            // 第一组：显示与阅读体验
+            item(key = "group_display_read") {
+                SplicedColumnGroup(title = "显示与阅读") {
                     ClickableSettingItem(
                         title = stringResource(R.string.theme_setting),
-                        onClick = onNavigateToTheme
-                    )
-                    ClickableSettingItem(
-                        title = stringResource(R.string.other_setting),
-                        onClick = onNavigateToOther
+                        imageVector = Icons.Outlined.Palette,
+                        onClick = onNavigateToTheme,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.read_config),
-                        onClick = onNavigateToRead
+                        imageVector = Icons.Outlined.MenuBook,
+                        onClick = onNavigateToRead,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.aloud_config),
                         description = stringResource(R.string.multi_role_rule_summary),
-                        onClick = onNavigateToReadAloud
+                        imageVector = Icons.Outlined.RecordVoiceOver,
+                        onClick = onNavigateToReadAloud,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.cover_config),
-                        onClick = onNavigateToCover
+                        imageVector = Icons.Outlined.Image,
+                        onClick = onNavigateToCover,
                     )
-                    // 氢阅读聚焦纯文本核心体验，设置首页隐藏气泡模式、翻译设置与实验室入口，保留 AI 章节总结配置
+                }
+            }
+
+            // 第二组：数据、缓存与云同步
+            item(key = "group_data_sync") {
+                SplicedColumnGroup(title = "数据与同步") {
                     ClickableSettingItem(
                         title = stringResource(R.string.download_cache_config),
-                        onClick = onNavigateToDownloadCache
+                        imageVector = Icons.Outlined.Download,
+                        onClick = onNavigateToDownloadCache,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.backup_restore),
-                        onClick = onNavigateToBackup
+                        imageVector = Icons.Outlined.CloudSync,
+                        onClick = onNavigateToBackup,
                     )
+                }
+            }
+
+            // 第三组：AI、隐私与高级选项
+            item(key = "group_advanced_privacy") {
+                SplicedColumnGroup(title = "高级与隐私") {
                     ClickableSettingItem(
                         title = stringResource(R.string.ai_config),
-                        onClick = onNavigateToAi
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        onClick = onNavigateToAi,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.privacy),
-                        onClick = onNavigateToPrivate
+                        imageVector = Icons.Outlined.Security,
+                        onClick = onNavigateToPrivate,
+                    )
+                    ClickableSettingItem(
+                        title = stringResource(R.string.other_setting),
+                        imageVector = Icons.Outlined.Tune,
+                        onClick = onNavigateToOther,
                     )
                 }
             }

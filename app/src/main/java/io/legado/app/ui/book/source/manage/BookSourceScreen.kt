@@ -4,6 +4,8 @@ import android.content.ClipData
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -180,6 +182,7 @@ fun BookSourceScreen(
     var addGroup by remember { mutableStateOf(false) }
     var removeGroup by remember { mutableStateOf(false) }
     var groupManage by remember { mutableStateOf(false) }
+    var showSortSheet by remember { mutableStateOf(false) }
     var showGroupFilterSheet by remember { mutableStateOf(false) }
     var showOnlineImport by remember { mutableStateOf(false) }
     var checkSourceIds by remember { mutableStateOf<Set<String>?>(null) }
@@ -389,6 +392,66 @@ fun BookSourceScreen(
         onDismiss = { checkSheet = CheckSheet.Run },
     )
 
+    // 书源排序抽屉：承接原溢出菜单中的 8 项排序选项，保持顶栏菜单精简克制
+    AppModalBottomSheet(
+        show = showSortSheet,
+        onDismissRequest = { showSortSheet = false },
+        title = "排序方式",
+    ) {
+        val sortOptions = listOf(
+            BookSourceSort.Default to stringResource(R.string.sort_manual),
+            BookSourceSort.Weight to stringResource(R.string.sort_auto),
+            BookSourceSort.Name to stringResource(R.string.sort_by_name),
+            BookSourceSort.Url to stringResource(R.string.sort_by_url),
+            BookSourceSort.Update to stringResource(R.string.sort_by_lastUpdateTime),
+            BookSourceSort.Respond to stringResource(R.string.sort_by_respondTime),
+            BookSourceSort.Enable to stringResource(R.string.is_enabled),
+        )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            sortOptions.forEach { (sortType, label) ->
+                val selected = state.sort == sortType
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(io.legado.app.ui.theme.HyperShapes.Medium)
+                        .background(
+                            if (selected) LegadoTheme.colorScheme.primaryContainer
+                            else androidx.compose.ui.graphics.Color.Transparent
+                        )
+                        .clickable {
+                            onIntent(BookSourceIntent.SetSort(sortType))
+                            showSortSheet = false
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    AppText(
+                        text = label,
+                        style = LegadoTheme.typography.bodyLarge,
+                        color = if (selected) LegadoTheme.colorScheme.primary else LegadoTheme.colorScheme.onSurface,
+                    )
+                    if (selected) {
+                        io.legado.app.ui.widget.components.icon.AppIcon(
+                            imageVector = androidx.compose.material.icons.Icons.Default.Check,
+                            contentDescription = null,
+                            tint = LegadoTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            io.legado.app.ui.widget.components.settingItem.SwitchSettingItem(
+                title = stringResource(R.string.sort_desc),
+                checked = !state.sortAscending,
+                onCheckedChange = {
+                    onIntent(BookSourceIntent.ToggleSortDirection)
+                },
+            )
+        }
+    }
+
     BookSourceGroupFilterSheet(
         show = showGroupFilterSheet,
         state = state,
@@ -544,67 +607,21 @@ fun BookSourceScreen(
                         stringResource(R.string.group_sources_by_domain),
                         selected = state.groupByDomain,
                     ),
-                ),
-            ),
-            AppActionGroup(
-                id = "source_sort",
-                actions = persistentListOf(
-                    AppAction(
-                        "sort_manual", stringResource(R.string.sort_manual),
-                        selected = state.sort == BookSourceSort.Default,
-                    ),
-                    AppAction(
-                        "sort_auto", stringResource(R.string.sort_auto),
-                        selected = state.sort == BookSourceSort.Weight,
-                    ),
-                    AppAction(
-                        "sort_by_name", stringResource(R.string.sort_by_name),
-                        selected = state.sort == BookSourceSort.Name,
-                    ),
-                    AppAction(
-                        "sort_by_url", stringResource(R.string.sort_by_url),
-                        selected = state.sort == BookSourceSort.Url,
-                    ),
-                    AppAction(
-                        "sort_by_lastUpdateTime", stringResource(R.string.sort_by_lastUpdateTime),
-                        selected = state.sort == BookSourceSort.Update,
-                    ),
-                    AppAction(
-                        "sort_by_respondTime", stringResource(R.string.sort_by_respondTime),
-                        selected = state.sort == BookSourceSort.Respond,
-                    ),
-                    AppAction(
-                        "is_enabled", stringResource(R.string.is_enabled),
-                        selected = state.sort == BookSourceSort.Enable,
-                    ),
-                    AppAction(
-                        "sort_desc", stringResource(R.string.sort_desc),
-                        selected = !state.sortAscending,
-                    ),
+                    // 将 8 项排序规则收拢为独立排序抽屉入口，溢出菜单从 13 项精简至 6 项
+                    AppAction("open_sort_sheet", "排序方式"),
                 ),
             ),
         ),
         onMenuAction = { id ->
-            val sort = when (id) {
-                "sort_manual" -> BookSourceSort.Default
-                "sort_auto" -> BookSourceSort.Weight
-                "sort_by_name" -> BookSourceSort.Name
-                "sort_by_url" -> BookSourceSort.Url
-                "sort_by_lastUpdateTime" -> BookSourceSort.Update
-                "sort_by_respondTime" -> BookSourceSort.Respond
-                "is_enabled" -> BookSourceSort.Enable
-                else -> null
-            }
-            when {
-                sort != null -> onIntent(BookSourceIntent.SetSort(sort))
-                id == "sort_desc" -> onIntent(BookSourceIntent.ToggleSortDirection)
-                id == "group_manage" -> groupManage = true
-                id == "import_local" -> importDocument.launch(
+            when (id) {
+                "open_sort_sheet" -> showSortSheet = true
+                "group_manage" -> groupManage = true
+                "import_local" -> importDocument.launch(
                     arrayOf("application/json", "text/plain", "text/*")
                 )
-                id == "import_by_qr_code" -> qrCodeImport.launch(null)
-                id == "import_on_line" -> showOnlineImport = true
-                id == "group_sources_by_domain" ->
+                "import_by_qr_code" -> qrCodeImport.launch(null)
+                "import_on_line" -> showOnlineImport = true
+                "group_sources_by_domain" ->
                     onIntent(BookSourceIntent.ToggleGroupByDomain)
             }
         },
