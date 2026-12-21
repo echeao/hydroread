@@ -18,7 +18,6 @@ data class LegadoThemeMode(
     val isDark: Boolean,
     val seedColor: Color,
     val useDynamicColor: Boolean = false,
-    val composeEngine: ComposeEngine = ComposeEngine.Material,
 )
 
 /**
@@ -188,7 +187,6 @@ val LocalLegadoThemeColors = staticCompositionLocalOf {
         isDark = false,
         seedColor = DefaultHyperColors.brand,
         useDynamicColor = false,
-        composeEngine = ComposeEngine.Material,
     )
 }
 
@@ -220,11 +218,6 @@ object LegadoTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalLegadoThemeColors.current.seedColor
-
-    val composeEngine: ComposeEngine
-        @Composable
-        @ReadOnlyComposable
-        get() = ComposeEngine.Material
 
     val useDynamicColor: Boolean
         @Composable

@@ -115,7 +115,6 @@ private fun AppThemeRender(
             isDark = darkTheme,
             seedColor = hyperColors.brand,
             useDynamicColor = false,
-            composeEngine = ComposeEngine.Material,
         )
     }
     val pressHighlight = remember(darkTheme) {

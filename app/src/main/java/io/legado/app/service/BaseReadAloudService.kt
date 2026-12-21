@@ -67,7 +67,11 @@ import io.legado.app.feature.reader.core.readaloud.isBlankReadAloudUnit
 import io.legado.app.help.MediaHelp
 import io.legado.app.help.config.AppConfigStore
 import io.legado.app.help.coroutine.Coroutine
-import io.legado.app.help.glide.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import io.legado.app.help.readaloud.cast.CastSpeechOverlay
 import io.legado.app.help.readaloud.cast.RegexCastRuleStore
 import io.legado.app.help.readaloud.cast.RegexCastSplitter
@@ -328,13 +332,16 @@ abstract class BaseReadAloudService : BaseService(),
         upMediaSessionPlaybackState(PlaybackStateCompat.STATE_PLAYING)
         applyPersistedTimer()
         execute {
-            ImageLoader
-                .loadBitmap(this@BaseReadAloudService, bookSession.book?.getDisplayCover())
-                .submit()
-                .get()
-        }.onSuccess {
-            if (it.width > 16 && it.height > 16) {
-                cover = it
+            val coverUrl = bookSession.book?.getDisplayCover() ?: return@execute null
+            val request = ImageRequest.Builder(this@BaseReadAloudService)
+                .data(coverUrl)
+                .allowHardware(false)
+                .build()
+            val result = SingletonImageLoader.get(this@BaseReadAloudService).execute(request)
+            (result as? SuccessResult)?.image?.toBitmap()
+        }.onSuccess { bitmap ->
+            if (bitmap != null && bitmap.width > 16 && bitmap.height > 16) {
+                cover = bitmap
                 upMediaMetadata()
                 upReadAloudNotification()
             }

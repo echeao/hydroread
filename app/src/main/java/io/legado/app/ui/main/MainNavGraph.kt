@@ -133,7 +133,6 @@ import io.legado.app.ui.book.toc.TocRouteScreen
 import io.legado.app.ui.book.toc.TocViewModel
 import io.legado.app.ui.book.toc.rule.TxtRuleRouteScreen
 import io.legado.app.ui.book.toc.rule.preview.TxtTocRulePreviewRouteScreen
-import io.legado.app.ui.book.video.VideoPlayerScreen
 import io.legado.app.ui.browser.WebViewModel
 import io.legado.app.ui.browser.WebViewRouteScreen
 import io.legado.app.ui.config.ConfigNavScreen
@@ -150,16 +149,12 @@ import io.legado.app.ui.config.ai.summary.AiSummaryConfigRouteScreen
 import io.legado.app.ui.config.backupConfig.BackupConfigRouteScreen
 import io.legado.app.ui.config.coverConfig.CoverAlbumManageRouteScreen
 import io.legado.app.ui.config.coverConfig.CoverConfigRouteScreen
-import io.legado.app.ui.config.bubble.BubbleConfigRouteScreen
-import io.legado.app.ui.config.customTheme.CustomThemeRouteScreen
 import io.legado.app.ui.config.downloadCacheConfig.DownloadCacheConfigRouteScreen
 import io.legado.app.ui.config.labConfig.LabConfigRouteScreen
 import io.legado.app.ui.config.otherConfig.OtherConfigRouteScreen
 import io.legado.app.ui.config.privateConfig.PrivateConfigRouteScreen
 import io.legado.app.ui.config.readConfig.ReadConfigRouteScreen
 import io.legado.app.ui.config.themeConfig.ThemeConfigRouteScreen
-import io.legado.app.ui.config.themeManage.ThemeManageRouteScreen
-import io.legado.app.ui.config.translation.TranslationConfigRouteScreen
 import io.legado.app.ui.dict.rule.DictRuleRouteScreen
 import io.legado.app.ui.highlightTagRule.HighlightTagRuleRouteScreen
 import io.legado.app.ui.login.SourceLoginIntent
@@ -561,10 +556,7 @@ fun MainActivity.mainEntryProvider(
             },
             onOpenBookshelfBook = { book, sharedCoverKey ->
                 if (book.isVideo) {
-                    onNavigateToRoute(
-                        // 播放页是全屏画面，没有可共享的封面元素
-                        MainRouteVideoPlay(bookUrl = book.bookUrl)
-                    )
+                    toastOnUi("氢阅读专注纯文本阅读，暂不支持视频播放")
                 } else if (book.isAudio) {
                     onNavigateToRoute(
                         MainRouteAudioPlay(
@@ -693,10 +685,10 @@ fun MainActivity.mainEntryProvider(
             onNavigateToBackup = { pushRoute(MainRouteSettingsBackup) },
             onNavigateToAi = { pushRoute(MainRouteSettingsAi) },
             onNavigateToDownloadCache = { pushRoute(MainRouteSettingsDownloadCache) },
-            onNavigateToTranslation = { pushRoute(MainRouteSettingsTranslation) },
+            onNavigateToTranslation = {},
             onNavigateToLab = { pushRoute(MainRouteSettingsLabConfig) },
             onNavigateToPrivate = { pushRoute(MainRouteSettingsPrivate) },
-            onNavigateToBubble = { pushRoute(MainRouteSettingsBubble) },
+            onNavigateToBubble = {},
             onSearchSettings = { pushRoute(MainRouteSettingsSearch) },
         )
     }
@@ -786,28 +778,12 @@ fun MainActivity.mainEntryProvider(
         SettingsDestinationContent(SettingsSearchPage.Download, onNavigateBack)
     }
 
-    entry<MainRouteSettingsTranslation> {
-        SettingsDestinationContent(SettingsSearchPage.Translation, onNavigateBack)
-    }
-
     entry<MainRouteSettingsLabConfig> {
         SettingsDestinationContent(SettingsSearchPage.Lab, onNavigateBack)
     }
 
     entry<MainRouteSettingsPrivate> {
         SettingsDestinationContent(SettingsSearchPage.Private, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsCustomTheme> {
-        SettingsDestinationContent(SettingsSearchPage.CustomTheme, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsThemeManage> {
-        SettingsDestinationContent(SettingsSearchPage.ThemeManage, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsBubble> {
-        SettingsDestinationContent(SettingsSearchPage.Bubble, onNavigateBack)
     }
 
     entry<MainRouteImportLocal> {
@@ -1043,9 +1019,7 @@ fun MainActivity.mainEntryProvider(
                     onNavigateToRoute(MainRouteBookSourceEdit(sourceUrl))
                 },
                 // 阅读页里的「气泡管理」：push 设置子页，返回回到阅读界面（不要用 startActivity）
-                onOpenBubbleManage = {
-                    onNavigateToRoute(MainRouteSettingsBubble)
-                },
+                onOpenBubbleManage = {},
                 onNavigateBack = {
                     MainNavigator.navigateBack(
                         this@mainEntryProvider,
@@ -1108,60 +1082,6 @@ fun MainActivity.mainEntryProvider(
                         resumeReader()
                     }
                 }
-            }
-        }
-    }
-
-    entry<MainRouteVideoPlay> { route ->
-        val bookUrl = route.bookUrl
-        val rssArticle = route.rssLink?.let { link ->
-            RssArticle(
-                origin = route.rssOrigin.orEmpty(),
-                sort = route.rssSort.orEmpty(),
-                title = route.rssTitle.orEmpty(),
-                link = link,
-                type = 2,
-            )
-        }
-        if (bookUrl == null && rssArticle == null) {
-            LaunchedEffect(Unit) { onNavigateBack() }
-        } else {
-            // 播放页是栈底时（深链、恢复的栈）不能落到 navigateBack 的 finish() 分支：
-            // 那会让「按返回」直接退出应用回到桌面。与朗读播放页入口保持一致，回落到主页。
-            val exitVideoRoute: () -> Unit = {
-                if (backStack.size > 1) {
-                    MainNavigator.navigateBack(
-                        this@mainEntryProvider,
-                        backStack,
-                        navRouteTracker,
-                        fromRoute = route,
-                    )
-                } else {
-                    backStack.clear()
-                    backStack.add(MainRouteHome)
-                }
-            }
-            // 与阅读器入口一致：未授权时播放器不会被组合，也就不会初始化或显示书名/章节名
-            PrivateReadGate(
-                bookUrl = bookUrl ?: rssArticle!!.link,
-                onExit = exitVideoRoute,
-                onOpenLocalPasswordSettings = {
-                    onNavigateToRoute(MainRouteSettingsPrivate)
-                },
-            ) {
-                VideoPlayerScreen(
-                    bookUrl = bookUrl,
-                    rssArticle = rssArticle,
-                    onBack = exitVideoRoute,
-                    onOpenSourceLogin = { sourceUrl ->
-                        onNavigateToRoute(
-                            MainRouteSourceLogin(SourceLoginType.BookSource, sourceUrl)
-                        )
-                    },
-                    onOpenSourceEdit = { sourceUrl ->
-                        onNavigateToRoute(MainRouteBookSourceEdit(sourceUrl))
-                    },
-                )
             }
         }
     }
@@ -1272,15 +1192,8 @@ fun MainActivity.mainEntryProvider(
                     )
                 }
             },
-            onOpenVideoPlayer = { article ->
-                onNavigateToRoute(
-                    MainRouteVideoPlay(
-                        rssOrigin = article.origin,
-                        rssLink = article.link,
-                        rssSort = article.sort,
-                        rssTitle = article.title,
-                    )
-                )
+            onOpenVideoPlayer = { _ ->
+                toastOnUi("氢阅读专注纯文本阅读，暂不支持视频播放")
             },
             onEditSource = { onNavigateToRoute(MainRouteRssSourceEdit(it)) },
             onLogin = {
@@ -1306,15 +1219,8 @@ fun MainActivity.mainEntryProvider(
                     )
                 )
             },
-            onOpenVideoPlayer = { article ->
-                onNavigateToRoute(
-                    MainRouteVideoPlay(
-                        rssOrigin = article.origin,
-                        rssLink = article.link,
-                        rssSort = article.sort,
-                        rssTitle = article.title,
-                    )
-                )
+            onOpenVideoPlayer = { _ ->
+                toastOnUi("氢阅读专注纯文本阅读，暂不支持视频播放")
             },
         )
     }
@@ -1473,13 +1379,8 @@ fun MainActivity.mainEntryProvider(
                     )
                 )
             },
-            onOpenVideoPlayer = { bookUrl, inBookshelf ->
-                onNavigateToRoute(
-                    MainRouteVideoPlay(
-                        bookUrl = bookUrl,
-                        inBookshelf = inBookshelf,
-                    )
-                )
+            onOpenVideoPlayer = { _, _ ->
+                toastOnUi("氢阅读专注纯文本阅读，暂不支持视频播放")
             },
             onNavigateToBookInfo = { name, author, bookUrl, origin, coverPath ->
                 onNavigateToRoute(MainRouteBookInfo(name, author, bookUrl, origin, coverPath))
@@ -2114,8 +2015,8 @@ private fun MainEntryNavigation.SettingsDestinationContent(
         SettingsSearchPage.Theme -> {
             ThemeConfigRouteScreen(
                 onBackClick = { onNavigateBack() },
-                onNavigateToCustomTheme = { pushRoute(MainRouteSettingsCustomTheme) },
-                onNavigateToThemeManage = { pushRoute(MainRouteSettingsThemeManage) },
+                onNavigateToCustomTheme = {},
+                onNavigateToThemeManage = {},
                 useNavigationRail = useNavigationRail,
             )
         }
@@ -2142,9 +2043,6 @@ private fun MainEntryNavigation.SettingsDestinationContent(
                 },
             )
         }
-        SettingsSearchPage.Bubble -> {
-            BubbleConfigRouteScreen(onBackClick = { onNavigateBack() })
-        }
         SettingsSearchPage.Download -> {
             DownloadCacheConfigRouteScreen(
                 onBackClick = { onNavigateBack() },
@@ -2168,15 +2066,9 @@ private fun MainEntryNavigation.SettingsDestinationContent(
                         )
                     )
                 },
-                onNavigateToTranslation = { pushRoute(MainRouteSettingsTranslation) },
+                onNavigateToTranslation = {},
                 onNavigateToAiSummary = { pushRoute(MainRouteSettingsAiSummary) },
                 onNavigateToAiPrompt = { pushRoute(MainRouteSettingsAiPrompt) }
-            )
-        }
-        SettingsSearchPage.Translation -> {
-            TranslationConfigRouteScreen(
-                onBackClick = { onNavigateBack() },
-                onNavigateToAi = { pushRoute(MainRouteSettingsAi) }
             )
         }
         SettingsSearchPage.Private -> {
@@ -2228,14 +2120,6 @@ private fun MainEntryNavigation.SettingsDestinationContent(
         }
         SettingsSearchPage.AiPrompt -> {
             AiPromptConfigRouteScreen(onBackClick = { onNavigateBack() })
-        }
-        SettingsSearchPage.CustomTheme -> {
-            CustomThemeRouteScreen(
-                onBackClick = { onNavigateBack() }
-            )
-        }
-        SettingsSearchPage.ThemeManage -> {
-            ThemeManageRouteScreen(onBackClick = { onNavigateBack() })
         }
     }
 }

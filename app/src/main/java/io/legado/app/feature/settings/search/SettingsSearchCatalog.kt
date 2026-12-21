@@ -10,18 +10,14 @@ enum class SettingsSearchPage(val key: String, @param:StringRes val titleRes: In
     Other("other", R.string.other_setting),
     ReadAloud("aloud", R.string.aloud_config),
     Cover("cover", R.string.cover_config),
-    Bubble("bubble", R.string.bubble_config),
     Download("download", R.string.download_cache_config),
     Backup("backup", R.string.backup_restore),
     Ai("ai", R.string.ai_config),
-    Translation("translation", R.string.translation_config),
     Private("private", R.string.privacy),
     Lab("lab", R.string.lab_setting),
     My("my", R.string.my),
     AiSummary("summary", R.string.ai_chapter_summary_config),
     AiPrompt("prompt", R.string.ai_prompt_config),
-    CustomTheme("custom", R.string.custom_theme_colors),
-    ThemeManage("themes", R.string.theme_pack),
 }
 
 @Stable
@@ -41,11 +37,7 @@ data class SettingsSearchItem(
 object SettingsSearchCatalog {
     // 氢阅读精简设置中心：搜索入口隐藏气泡模式、翻译设置、实验室、自定义主题色与旧主题包管理
     private val hiddenPages = setOf(
-        SettingsSearchPage.Bubble,
-        SettingsSearchPage.Translation,
         SettingsSearchPage.Lab,
-        SettingsSearchPage.CustomTheme,
-        SettingsSearchPage.ThemeManage,
     )
 
     fun isPageVisible(page: SettingsSearchPage): Boolean = page !in hiddenPages
@@ -134,8 +126,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("cover.text_shadow_color.night", SettingsSearchPage.Cover, R.string.text_shadow_color, groupIndex = 0, groupTitleRes = R.string.night),
         SettingsSearchItem("cover.cover_show_name.night", SettingsSearchPage.Cover, R.string.cover_show_name, groupIndex = 0, groupTitleRes = R.string.night, descriptionRes = R.string.cover_show_name_summary),
         SettingsSearchItem("cover.cover_show_author.night", SettingsSearchPage.Cover, R.string.cover_show_author, groupIndex = 0, groupTitleRes = R.string.night, descriptionRes = R.string.cover_show_author_summary),
-        SettingsSearchItem("bubble.bubble_force_software", SettingsSearchPage.Bubble, R.string.bubble_force_software, groupIndex = 1, descriptionRes = R.string.bubble_force_software_desc),
-        SettingsSearchItem("bubble.bubble_add_manual", SettingsSearchPage.Bubble, R.string.bubble_add_manual, groupIndex = -2, descriptionRes = R.string.bubble_add_manual_desc),
         SettingsSearchItem("download.cover_cache", SettingsSearchPage.Download, R.string.cover_cache, groupIndex = 0, groupTitleRes = R.string.http_cache),
         SettingsSearchItem("download.threads_num_title", SettingsSearchPage.Download, R.string.threads_num_title, groupIndex = 0, groupTitleRes = R.string.download_setting, descriptionRes = R.string.threads_num_summary),
         SettingsSearchItem("download.cache_book_threads_num_title", SettingsSearchPage.Download, R.string.cache_book_threads_num_title, groupIndex = 0, groupTitleRes = R.string.download_setting, descriptionRes = R.string.cache_book_threads_num_summary),
@@ -167,10 +157,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("ai.ai_current_model", SettingsSearchPage.Ai, R.string.ai_current_model, groupIndex = 1, groupTitleRes = R.string.ai_model_database),
         SettingsSearchItem("ai.ai_chapter_summary", SettingsSearchPage.Ai, R.string.ai_chapter_summary, groupIndex = 2, groupTitleRes = R.string.ai_tasks),
         SettingsSearchItem("ai.ai_prompt_config", SettingsSearchPage.Ai, R.string.ai_prompt_config, groupIndex = 2, groupTitleRes = R.string.ai_tasks, descriptionRes = R.string.ai_prompt_config_desc),
-        SettingsSearchItem("translation.llm_provider", SettingsSearchPage.Translation, R.string.llm_provider, groupIndex = 0, groupTitleRes = R.string.translation_provider),
-        SettingsSearchItem("translation.llm_target_language", SettingsSearchPage.Translation, R.string.llm_target_language, groupIndex = 1, groupTitleRes = R.string.translation_options),
-        SettingsSearchItem("translation.llm_max_chars_per_chunk", SettingsSearchPage.Translation, R.string.llm_max_chars_per_chunk, groupIndex = 1, groupTitleRes = R.string.translation_options),
-        SettingsSearchItem("translation.translation_app_ai_provider", SettingsSearchPage.Translation, R.string.translation_app_ai_provider, groupIndex = 2, groupTitleRes = R.string.ai_config, descriptionRes = R.string.translation_app_ai_provider_summary),
         SettingsSearchItem("private.private_feature_enabled", SettingsSearchPage.Private, R.string.private_feature_enabled, groupIndex = 0, groupTitleRes = R.string.private_credential_title, descriptionRes = R.string.private_feature_enabled_summary),
         SettingsSearchItem("private.set_local_password", SettingsSearchPage.Private, R.string.set_local_password, groupIndex = 0, groupTitleRes = R.string.private_credential_title),
         SettingsSearchItem("private.private_content_biometric", SettingsSearchPage.Private, R.string.private_content_biometric, groupIndex = 0, groupTitleRes = R.string.private_credential_title),
@@ -188,12 +174,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("summary.ai_temperature", SettingsSearchPage.AiSummary, R.string.ai_temperature, groupIndex = 1, groupTitleRes = R.string.ai_param_setting),
         SettingsSearchItem("summary.ai_max_output_tokens", SettingsSearchPage.AiSummary, R.string.ai_max_output_tokens, groupIndex = 1, groupTitleRes = R.string.ai_param_setting),
         SettingsSearchItem("prompt.ai_prompt_restore_all", SettingsSearchPage.AiPrompt, R.string.ai_prompt_restore_all, groupIndex = 1, descriptionRes = R.string.ai_prompt_restore_all_desc),
-        SettingsSearchItem("custom.theme_manage_use_palette_colors", SettingsSearchPage.CustomTheme, R.string.theme_manage_use_palette_colors, groupIndex = 0),
-        SettingsSearchItem("custom.seed_color.day", SettingsSearchPage.CustomTheme, R.string.seed_color, groupIndex = 3, groupTitleRes = R.string.custom_theme_colors, descriptionRes = R.string.day, parentId = "custom.theme_manage_use_palette_colors"),
-        SettingsSearchItem("custom.seed_color.night", SettingsSearchPage.CustomTheme, R.string.seed_color, groupIndex = 3, groupTitleRes = R.string.custom_theme_colors, descriptionRes = R.string.night, parentId = "custom.theme_manage_use_palette_colors"),
-        SettingsSearchItem("custom.palette_style", SettingsSearchPage.CustomTheme, R.string.palette_style, groupIndex = 3, groupTitleRes = R.string.custom_theme_colors, parentId = "custom.theme_manage_use_palette_colors"),
-        SettingsSearchItem("custom.preferred_contrast", SettingsSearchPage.CustomTheme, R.string.preferred_contrast, groupIndex = 3, groupTitleRes = R.string.custom_theme_colors, parentId = "custom.theme_manage_use_palette_colors"),
-        SettingsSearchItem("custom.material_version", SettingsSearchPage.CustomTheme, R.string.material_version, groupIndex = 3, groupTitleRes = R.string.custom_theme_colors, parentId = "custom.theme_manage_use_palette_colors"),
     )
 
     private val byId = (categories + items).associateBy { it.id }

@@ -207,7 +207,6 @@ class FileAssociationActivity : BaseComposeActivity(transparent = true) {
                 }
             }.onSuccess { entry ->
                 toastOnUi("已导入段评气泡「${entry.config.name}」")
-                startActivity(MainIntent.createBubbleManageIntent(this@FileAssociationActivity))
                 finish()
             }.onFailure {
                 val msg = "导入段评气泡失败\n${it.localizedMessage}"

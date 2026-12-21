@@ -96,18 +96,10 @@ fun ProvideColorSchemeOverride(
             isDark = resolvedIsDark,
         )
     }
-    val overrideState = remember(colorScheme, seedColor, resolvedIsDark) {
-        ThemeOverrideState(
-            seedColor = seedColor,
-            colorScheme = colorScheme,
-            isDark = resolvedIsDark,
-        )
-    }
 
     CompositionLocalProvider(
         LocalLegadoThemeColors provides overrideThemeMode,
         LocalLegadoColorScheme provides legadoColorScheme,
-        LocalThemeOverride provides overrideState,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

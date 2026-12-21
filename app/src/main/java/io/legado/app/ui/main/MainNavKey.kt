@@ -119,15 +119,6 @@ data object MainRouteSettingsAiSummary : MainRoute
 data object MainRouteSettingsAiPrompt : MainRoute
 
 @Serializable
-data object MainRouteSettingsCustomTheme : MainRoute
-
-@Serializable
-data object MainRouteSettingsThemeManage : MainRoute
-
-@Serializable
-data object MainRouteSettingsBubble : MainRoute
-
-@Serializable
 data object MainRouteSettingsPrivate : MainRoute
 
 @Serializable
@@ -135,9 +126,6 @@ data object MainRouteSettingsLabConfig : MainRoute
 
 @Serializable
 data object MainRouteSettingsDownloadCache : MainRoute
-
-@Serializable
-data object MainRouteSettingsTranslation : MainRoute
 
 @Serializable
 data object MainRouteImportLocal : MainRoute
@@ -178,17 +166,6 @@ data class MainRouteAudioPlay(
     val bookUrl: String? = null,
     val inBookshelf: Boolean = true,
     val sharedCoverKey: String? = null,
-) : MainRoute
-
-@Serializable
-data class MainRouteVideoPlay(
-    val bookUrl: String? = null,
-    val inBookshelf: Boolean = true,
-    /** RSS 文章里的视频：从阅读页进入时只带定位信息，正文由会话按规则重新解析。 */
-    val rssOrigin: String? = null,
-    val rssLink: String? = null,
-    val rssSort: String? = null,
-    val rssTitle: String? = null,
 ) : MainRoute
 
 @Serializable
@@ -375,19 +352,15 @@ object MainRouteConst {
     const val ROUTE_SETTINGS_AI = "settings/ai"
     const val ROUTE_SETTINGS_AI_SUMMARY = "settings/ai/summary"
     const val ROUTE_SETTINGS_AI_PROMPT = "settings/ai/prompt"
-    const val ROUTE_SETTINGS_CUSTOM_THEME = "settings/custom_theme"
-    const val ROUTE_SETTINGS_BUBBLE = "settings/bubble"
     const val ROUTE_SETTINGS_PRIVATE = "settings/private"
     const val ROUTE_SETTINGS_LAB_CONFIG = "settings/lab_config"
     const val ROUTE_SETTINGS_DOWNLOAD_CACHE = "settings/download_cache"
-    const val ROUTE_SETTINGS_TRANSLATION = "settings/translation"
     const val ROUTE_IMPORT_LOCAL = "import/local"
     const val ROUTE_IMPORT_REMOTE = "import/remote"
     const val ROUTE_CACHE = "cache"
     const val ROUTE_BOOK_CACHE_MANAGE = "book/cache/manage"
     const val ROUTE_READ_BOOK = "book/read"
     const val ROUTE_AUDIO_PLAY = "book/read/audio"
-    const val ROUTE_VIDEO_PLAY = "book/read/video"
     const val ROUTE_SEARCH = "search"
     const val ROUTE_SEARCH_CONTENT = "book/searchContent"
     const val ROUTE_BOOK_INFO = "book/info"

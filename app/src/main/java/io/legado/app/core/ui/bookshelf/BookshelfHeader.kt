@@ -128,10 +128,9 @@ internal fun rememberDiagonalHeaderViewportHeight(availableHeight: Dp): Dp {
 
     val density = LocalDensity.current
     val windowHeight = with(density) { windowHeightPx.toDp() }
-    val engine = LegadoTheme.composeEngine
     val flexibleTopBar = LocalAppUiConfiguration.current.theme.useFlexibleTopAppBar
     // Keep the initial chrome reservation while using the live height of the actual window.
-    val chromeHeight = key(density.density, density.fontScale, engine, flexibleTopBar) {
+    val chromeHeight = key(density.density, density.fontScale, flexibleTopBar) {
         rememberSaveable { (windowHeight - availableHeight).coerceAtLeast(0.dp).value }.dp
     }
     return (windowHeight - chromeHeight).coerceAtLeast(0.dp)

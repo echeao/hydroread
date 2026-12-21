@@ -4,7 +4,15 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.lifecycleScope
-import com.bumptech.glide.Glide
+import android.graphics.Bitmap
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
+import kotlinx.coroutines.runBlocking
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import io.legado.app.R
 import io.legado.app.base.BaseService
 import io.legado.app.constant.AppConst
@@ -626,13 +634,21 @@ class ExportBookService : BaseService(), KoinComponent {
 
     private fun setCover(book: Book, epubBook: EpubBook) {
         kotlin.runCatching {
-            val file = Glide.with(this)
-                .asFile()
-                .load(book.getDisplayCover())
-                .submit()
-                .get()
+            val coverUrl = book.getDisplayCover() ?: return
+            val request = ImageRequest.Builder(this)
+                .data(coverUrl)
+                .allowHardware(false)
+                .build()
+            val result = runBlocking {
+                SingletonImageLoader.get(this@ExportBookService).execute(request)
+            }
+            val bitmap = (result as? SuccessResult)?.image?.toBitmap() ?: return
+            val bytes = ByteArrayOutputStream().use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+                out.toByteArray()
+            }
             val provider = LazyResourceProvider { _ ->
-                file.inputStream()
+                ByteArrayInputStream(bytes)
             }
             epubBook.coverImage = LazyResource(provider, "Images/cover.jpg")
         }.onFailure {

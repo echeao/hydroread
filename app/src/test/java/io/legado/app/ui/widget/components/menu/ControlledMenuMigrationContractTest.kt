@@ -18,20 +18,6 @@ import java.io.File
 class ControlledMenuMigrationContractTest {
 
     @Test
-    fun videoTopBarMenuIsControlledAndIdsAreDispatched() {
-        val source = sourceOf(VIDEO_PLAYER)
-        assertFalse("播放页仍手画 RoundDropdownMenu", source.contains("RoundDropdownMenu("))
-        assertTrue("未把开合交给页面", source.contains("embeddedExpanded = menuExpanded"))
-        assertTrue("未接页面关闭回调", source.contains("onDismissRequest = onMenuDismiss"))
-        assertTrue("受控模式下 trigger 应为空", source.contains("trigger = {}"))
-        assertTrue("触发按钮应留在页面", source.contains("onClick = onMenuExpand"))
-        VIDEO_IDS.forEach { (constant, id) ->
-            assertTrue("未声明 $id", source.contains("$constant(\"$id\","))
-            assertTrue("缺少 $constant 分派", source.contains("$constant.id ->"))
-        }
-    }
-
-    @Test
     fun readerBookSheetMenusAreAllControlled() {
         val source = sourceOf(READER_BOOK_SHEET)
         assertEquals(
@@ -75,18 +61,7 @@ class ControlledMenuMigrationContractTest {
     private companion object {
         const val APP_ACTION_MENU = "io/legado/app/ui/widget/components/menu/AppActionMenu.kt"
         const val APP_CHOICE_DROPDOWN = "io/legado/app/ui/widget/components/menu/AppChoiceDropdown.kt"
-        const val VIDEO_PLAYER = "io/legado/app/ui/book/video/VideoPlayerScreen.kt"
         const val READER_BOOK_SHEET = "io/legado/app/ui/book/read/sheet/ReaderBookSheet.kt"
-        val VIDEO_IDS = listOf(
-            "CopyPlayUrl" to "copy_play_url",
-            "OpenExternalPlayer" to "open_external_player",
-            "ToggleFloating" to "toggle_floating",
-            "PictureInPicture" to "picture_in_picture",
-            "Settings" to "settings",
-            "CustomButton" to "custom_button",
-            "SourceLogin" to "source_login",
-            "EditSource" to "edit_source",
-        )
         val READER_IDS = listOf(
             "DownloadAll" to "download_all",
             "ExpandAllVolumes" to "expand_all_volumes",

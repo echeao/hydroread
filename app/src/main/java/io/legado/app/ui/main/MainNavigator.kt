@@ -133,10 +133,7 @@ object MainNavigator {
             is MainRouteSettingsAiModelEdit,
             MainRouteSettingsAiSummary,
             MainRouteSettingsAiPrompt,
-            MainRouteSettingsCustomTheme,
-            MainRouteSettingsThemeManage,
             MainRouteSettingsDownloadCache,
-            MainRouteSettingsTranslation,
             MainRouteSettingsPrivate -> {
                 backStack.clear()
                 backStack.add(MainRouteHome)
@@ -169,26 +166,6 @@ object MainNavigator {
                         backStack.removeAt(backStack.lastIndex)
                     }
                     backStack[existingAudioIndex] = route
-                } else if (
-                    currentRoute == MainRouteHome ||
-                    currentRoute is MainRouteBookInfo
-                ) {
-                    backStack.add(route)
-                } else {
-                    backStack.clear()
-                    backStack.add(MainRouteHome)
-                    backStack.add(route)
-                }
-            }
-
-            is MainRouteVideoPlay -> {
-                // 播放器为单例语义：已在栈上则替换，避免叠加多个播放界面
-                val existingVideoIndex = backStack.indexOfLast { it is MainRouteVideoPlay }
-                if (existingVideoIndex >= 0) {
-                    while (backStack.lastIndex > existingVideoIndex) {
-                        backStack.removeAt(backStack.lastIndex)
-                    }
-                    backStack[existingVideoIndex] = route
                 } else if (
                     currentRoute == MainRouteHome ||
                     currentRoute is MainRouteBookInfo
@@ -362,14 +339,12 @@ object MainNavigator {
 
             // 朗读设置的子页（设置 hub 与阅读界面朗读设置卡片两处入口）都只压栈、不清栈：
             // 从阅读界面进来要能直接返回阅读界面。
-            // 段评气泡管理同理：阅读页「排版 → 正文」「气泡样式」面板里都能进来。
             MainRouteVoicePool,
             MainRouteBgmPool,
             MainRouteVoiceEffect,
             MainRouteCastCapsuleStyle,
             MainRouteRegexCastRule,
-            MainRouteMultiRoleRecognition,
-            MainRouteSettingsBubble -> backStack.add(route)
+            MainRouteMultiRoleRecognition -> backStack.add(route)
 
             MainRouteThirdPartyLicenses -> backStack.add(route)
 
@@ -556,12 +531,9 @@ object MainNavigator {
             MainRouteConst.ROUTE_SETTINGS_THEME -> MainRouteSettingsTheme
             MainRouteConst.ROUTE_SETTINGS_BACKUP -> MainRouteSettingsBackup
             MainRouteConst.ROUTE_SETTINGS_AI -> MainRouteSettingsAi
-            MainRouteConst.ROUTE_SETTINGS_CUSTOM_THEME -> MainRouteSettingsCustomTheme
-            MainRouteConst.ROUTE_SETTINGS_BUBBLE -> MainRouteSettingsBubble
             MainRouteConst.ROUTE_SETTINGS_PRIVATE -> MainRouteSettingsPrivate
             MainRouteConst.ROUTE_SETTINGS_LAB_CONFIG -> MainRouteSettingsLabConfig
             MainRouteConst.ROUTE_SETTINGS_DOWNLOAD_CACHE -> MainRouteSettingsDownloadCache
-            MainRouteConst.ROUTE_SETTINGS_TRANSLATION -> MainRouteSettingsTranslation
             MainRouteConst.ROUTE_IMPORT_LOCAL -> MainRouteImportLocal
             MainRouteConst.ROUTE_IMPORT_REMOTE -> MainRouteImportRemote
             MainRouteConst.ROUTE_CACHE -> MainRouteCache(
@@ -582,10 +554,6 @@ object MainNavigator {
                 ) == true,
             )
             MainRouteConst.ROUTE_AUDIO_PLAY -> MainRouteAudioPlay(
-                bookUrl = intent?.getStringExtra(MainIntent.EXTRA_BOOK_URL),
-                inBookshelf = intent?.getBooleanExtra(MainIntent.EXTRA_IN_BOOKSHELF, true) != false,
-            )
-            MainRouteConst.ROUTE_VIDEO_PLAY -> MainRouteVideoPlay(
                 bookUrl = intent?.getStringExtra(MainIntent.EXTRA_BOOK_URL),
                 inBookshelf = intent?.getBooleanExtra(MainIntent.EXTRA_IN_BOOKSHELF, true) != false,
             )

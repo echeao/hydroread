@@ -1,4 +1,4 @@
-package io.legado.app.ui.widget.components.coui
+package io.legado.app.ui.widget.components
 
 import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.ScrollState

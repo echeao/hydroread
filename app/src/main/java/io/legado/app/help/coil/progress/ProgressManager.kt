@@ -1,8 +1,8 @@
-package io.legado.app.help.glide.progress
+package io.legado.app.help.coil.progress
 
-import io.legado.app.help.glide.progress.ProgressManager.addListener
-import io.legado.app.help.glide.progress.ProgressManager.progress
-import io.legado.app.help.glide.progress.ProgressManager.removeListener
+import io.legado.app.help.coil.progress.ProgressManager.addListener
+import io.legado.app.help.coil.progress.ProgressManager.progress
+import io.legado.app.help.coil.progress.ProgressManager.removeListener
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
