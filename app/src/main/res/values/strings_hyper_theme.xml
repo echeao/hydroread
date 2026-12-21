@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hyper_theme_mode_system">Follow system</string>
+    <string name="hyper_theme_mode_light">Light</string>
+    <string name="hyper_theme_mode_dark_oled">Pure Black</string>
+
+    <string name="hyper_palette_warm_paper">Warm Paper</string>
+    <string name="hyper_palette_pure_white">Pure White</string>
+    <string name="hyper_palette_terracotta">Terracotta</string>
+    <string name="hyper_palette_sea_salt">Sea Salt</string>
+    <string name="hyper_palette_bamboo">Bamboo</string>
+    <string name="hyper_palette_sakura">Sakura</string>
+    <string name="hyper_palette_wisteria">Wisteria</string>
+    <string name="hyper_palette_amber">Amber</string>
+</resources>

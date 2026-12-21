@@ -36,6 +36,7 @@ import io.legado.app.R
 import io.legado.app.ui.theme.HyperThemeModeSegmentedBar
 import io.legado.app.ui.theme.HyperThemePaletteGrid
 import io.legado.app.ui.theme.LegadoTheme
+import io.legado.app.ui.theme.ThemeMode
 import io.legado.app.ui.widget.components.AppTextField
 import io.legado.app.ui.widget.components.alert.AppAlertDialog
 import io.legado.app.ui.widget.components.button.series.MediumTonalButton
@@ -334,8 +335,8 @@ private fun ThemePage(state: OnboardingUiState, onIntent: (OnboardingIntent) -> 
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         HyperThemeModeSegmentedBar(
-            selectedMode = state.themeMode,
-            onSelectMode = { onIntent(OnboardingIntent.SetThemeMode(it)) },
+            selectedMode = ThemeMode.fromStorageValue(state.themeMode),
+            onSelectMode = { onIntent(OnboardingIntent.SetThemeMode(it.storageValue)) },
         )
         HyperThemePaletteGrid(
             activePaletteId = state.theme.appTheme,

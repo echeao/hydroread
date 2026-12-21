@@ -1,5 +1,6 @@
 package io.legado.app.ui.theme
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,19 +24,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.widget.components.text.AppText
 
 private val PALETTE_ROWS: List<List<HyperThemePalette>> = HyperThemePalette.entries.chunked(4)
 
-// TODO(i18n): 将硬编码中文迁移至 strings.xml，并将 modeValue 收敛为强类型 ThemeMode 枚举
-private val THEME_MODES: List<Pair<String, String>> = listOf(
-    "0" to "跟随系统",
-    "1" to "浅色",
-    "2" to "暗色纯黑",
-)
+@StringRes
+fun HyperThemePalette.labelRes(): Int = when (this) {
+    HyperThemePalette.WARM_PAPER -> R.string.hyper_palette_warm_paper
+    HyperThemePalette.PURE_WHITE -> R.string.hyper_palette_pure_white
+    HyperThemePalette.TERRACOTTA -> R.string.hyper_palette_terracotta
+    HyperThemePalette.SEA_SALT -> R.string.hyper_palette_sea_salt
+    HyperThemePalette.BAMBOO -> R.string.hyper_palette_bamboo
+    HyperThemePalette.SAKURA -> R.string.hyper_palette_sakura
+    HyperThemePalette.WISTERIA -> R.string.hyper_palette_wisteria
+    HyperThemePalette.AMBER -> R.string.hyper_palette_amber
+}
 
 /**
  * HyperOS 4 家族 8 套主题色盘 4×2 选择网格。
@@ -52,7 +60,7 @@ fun HyperThemePaletteGrid(
     onSelectPalette: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hyperColors = LocalHyperColors.current
+    val hyperColors = HyperTheme.colors
     val activePalette = HyperThemePalette.fromId(activePaletteId)
     val view = LocalView.current
 
@@ -116,8 +124,8 @@ fun HyperThemePaletteGrid(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         AppText(
-                            text = palette.displayName,
-                            style = LegadoTheme.typography.labelSmall,
+                            text = stringResource(palette.labelRes()),
+                            style = HyperTheme.typography.labelSmall,
                             color = if (selected) swatchColor else hyperColors.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -134,17 +142,17 @@ fun HyperThemePaletteGrid(
  *
  * 暗色模式在氢阅读中默认锁定 OLED 纯黑，供「外观」设置页与首次启动引导页共用。
  *
- * @param selectedMode 当前模式值："0"=跟随系统，"1"=浅色，"2"=暗色纯黑
+ * @param selectedMode 当前模式枚举
  * @param onSelectMode 切换模式回调
  * @param modifier 外层修饰符
  */
 @Composable
 fun HyperThemeModeSegmentedBar(
-    selectedMode: String,
-    onSelectMode: (String) -> Unit,
+    selectedMode: ThemeMode,
+    onSelectMode: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hyperColors = LocalHyperColors.current
+    val hyperColors = HyperTheme.colors
     val view = LocalView.current
 
     Row(
@@ -156,8 +164,8 @@ fun HyperThemeModeSegmentedBar(
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        THEME_MODES.forEach { (modeValue, label) ->
-            val selected = selectedMode == modeValue
+        ThemeMode.entries.forEach { mode ->
+            val selected = selectedMode == mode
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -168,15 +176,15 @@ fun HyperThemeModeSegmentedBar(
                         role = Role.RadioButton,
                         onClick = {
                             HyperHaptics.tick(view)
-                            onSelectMode(modeValue)
+                            onSelectMode(mode)
                         },
                     )
                     .padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 AppText(
-                    text = label,
-                    style = LegadoTheme.typography.labelMedium,
+                    text = stringResource(mode.labelRes),
+                    style = HyperTheme.typography.labelMedium,
                     color = if (selected) hyperColors.textPrimary else hyperColors.textSecondary,
                 )
             }
