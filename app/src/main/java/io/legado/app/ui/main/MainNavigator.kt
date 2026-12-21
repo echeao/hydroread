@@ -133,10 +133,7 @@ object MainNavigator {
             is MainRouteSettingsAiModelEdit,
             MainRouteSettingsAiSummary,
             MainRouteSettingsAiPrompt,
-            MainRouteSettingsCustomTheme,
-            MainRouteSettingsThemeManage,
             MainRouteSettingsDownloadCache,
-            MainRouteSettingsTranslation,
             MainRouteSettingsPrivate -> {
                 backStack.clear()
                 backStack.add(MainRouteHome)
@@ -169,18 +166,6 @@ object MainNavigator {
                         backStack.removeAt(backStack.lastIndex)
                     }
                     backStack[existingAudioIndex] = route
-                } else if (
-                    currentRoute == MainRouteHome ||
-                    currentRoute is MainRouteBookInfo
-                ) {
-                    backStack.add(route)
-                } else {
-                    backStack.clear()
-                    backStack.add(MainRouteHome)
-                    backStack.add(route)
-                }
-            }
-                    backStack[existingVideoIndex] = route
                 } else if (
                     currentRoute == MainRouteHome ||
                     currentRoute is MainRouteBookInfo
@@ -354,14 +339,12 @@ object MainNavigator {
 
             // 朗读设置的子页（设置 hub 与阅读界面朗读设置卡片两处入口）都只压栈、不清栈：
             // 从阅读界面进来要能直接返回阅读界面。
-            // 段评气泡管理同理：阅读页「排版 → 正文」「气泡样式」面板里都能进来。
             MainRouteVoicePool,
             MainRouteBgmPool,
             MainRouteVoiceEffect,
             MainRouteCastCapsuleStyle,
             MainRouteRegexCastRule,
-            MainRouteMultiRoleRecognition,
-            MainRouteSettingsBubble -> backStack.add(route)
+            MainRouteMultiRoleRecognition -> backStack.add(route)
 
             MainRouteThirdPartyLicenses -> backStack.add(route)
 

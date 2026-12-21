@@ -752,7 +752,6 @@ open class MainActivity : BaseComposeActivity(), AudioPlay.CallBack {
         SideEffect {
             shouldApplyDefaultToRead = false
         }
-        }
 
         LaunchedEffect(backStack) {
             routeEvents.collect { event ->
