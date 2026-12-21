@@ -12,10 +12,10 @@ import android.view.ViewGroup
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import coil3.SingletonImageLoader
 import coil3.asImage
-import coil3.load
-import coil3.request.error
-import coil3.request.placeholder
+import coil3.request.ImageRequest
+import coil3.request.target
 import io.legado.app.constant.AppPattern
 import io.legado.app.domain.gateway.AppShellSettingsGateway
 import io.legado.app.domain.gateway.CoverSettingsGateway
@@ -249,14 +249,18 @@ class CoverImageView @JvmOverloads constructor(
             onLoadFinish?.invoke()
         } else {
             val defaultImage = BookCover.defaultDrawable.asImage()
-            load(path) {
-                extras[CoverExtras.LoadOnlyWifi] = loadOnlyWifi
-                if (sourceOrigin != null) {
-                    extras[CoverExtras.SourceOrigin] = sourceOrigin
+            val request = ImageRequest.Builder(context)
+                .data(path)
+                .target(this)
+                .placeholder(defaultImage)
+                .error(defaultImage)
+                .apply {
+                    extras[CoverExtras.LoadOnlyWifi] = loadOnlyWifi
+                    if (sourceOrigin != null) {
+                        extras[CoverExtras.SourceOrigin] = sourceOrigin
+                    }
                 }
-                placeholder(defaultImage)
-                error(defaultImage)
-                listener(
+                .listener(
                     onError = { _, _ ->
                         defaultCover = true
                         invalidate()
@@ -268,7 +272,8 @@ class CoverImageView @JvmOverloads constructor(
                         onLoadFinish?.invoke()
                     }
                 )
-            }
+                .build()
+            SingletonImageLoader.get(context).enqueue(request)
         }
     }
 
