@@ -1,4 +1,4 @@
-package io.legado.app.feature.explore
+package io.legado.app.ui.main.explore
 
 import io.legado.app.data.entities.rule.ExploreKind
 import org.junit.Assert.assertEquals

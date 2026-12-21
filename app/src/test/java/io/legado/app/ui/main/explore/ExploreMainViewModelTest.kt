@@ -1,4 +1,4 @@
-package io.legado.app.feature.explore
+package io.legado.app.ui.main.explore
 
 import android.app.Application
 import androidx.lifecycle.ViewModel

@@ -1,4 +1,4 @@
-package io.legado.app.feature.explore
+package io.legado.app.ui.main.explore
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
