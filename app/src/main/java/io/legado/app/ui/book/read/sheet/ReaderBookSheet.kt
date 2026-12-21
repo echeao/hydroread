@@ -94,6 +94,7 @@ import io.legado.app.ui.book.toc.TocViewModel
 import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.widget.components.AppFloatingActionButtonMenu
 import io.legado.app.ui.widget.components.ChapterStatusIcons
+import io.legado.app.ui.widget.components.CompactSearchField
 import io.legado.app.ui.widget.components.EmptyMessage
 import io.legado.app.ui.widget.components.FabMenuItem
 import io.legado.app.ui.widget.components.bookmark.BookmarkEditSheet
@@ -588,60 +589,6 @@ private fun InformationRow(label: String, value: String) {
             )
         }
     }
-}
-
-@Composable
-private fun CompactSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-) {
-    val shape = RoundedCornerShape(10.dp)
-    BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier
-            .height(32.dp)
-            .clip(shape)
-            .background(LegadoTheme.colorScheme.surfaceContainerLow),
-        singleLine = true,
-        textStyle = LegadoTheme.typography.bodySmall.copy(
-            color = LegadoTheme.colorScheme.onSurface,
-        ),
-        cursorBrush = SolidColor(LegadoTheme.colorScheme.primary),
-        decorationBox = { innerTextField ->
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                AppIcon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = LegadoTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp),
-                )
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    if (query.isEmpty()) {
-                        AppText(
-                            text = placeholder,
-                            style = LegadoTheme.typography.labelSmall,
-                            color = LegadoTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    innerTextField()
-                }
-            }
-        },
-    )
 }
 
 @Composable

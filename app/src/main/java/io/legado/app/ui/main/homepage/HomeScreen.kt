@@ -1,4 +1,4 @@
-package io.legado.app.ui.main.home
+package io.legado.app.ui.main.homepage
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts

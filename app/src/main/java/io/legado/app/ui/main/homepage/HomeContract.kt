@@ -1,4 +1,4 @@
-package io.legado.app.ui.main.home
+package io.legado.app.ui.main.homepage
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Stable

@@ -1,4 +1,4 @@
-package io.legado.app.ui.main.home
+package io.legado.app.ui.main.homepage
 
 import android.app.Application
 import android.graphics.Bitmap
