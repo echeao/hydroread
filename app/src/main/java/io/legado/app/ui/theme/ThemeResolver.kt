@@ -18,11 +18,7 @@ object ThemeResolver {
     fun resolveThemeMode(value: String?): AppThemeMode =
         AppThemeMode.fromPalette(resolvePalette(value))
 
-    fun resolveComposeEngine(@Suppress("UNUSED_PARAMETER") value: String?): ComposeEngine =
-        ComposeEngine.Material
-
     internal fun useFloatingBottomBar(
-        @Suppress("UNUSED_PARAMETER") engine: ComposeEngine,
         @Suppress("UNUSED_PARAMETER") preference: Boolean,
     ): Boolean = true
 

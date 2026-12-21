@@ -96,9 +96,7 @@ class FloatingNavigationContentTest {
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true, LocalDensity provides Density(1f)) {
                 AppTheme(AppUiConfiguration(), applyBackground = false) {
-                    CompositionLocalProvider(
-                        LocalLegadoThemeColors provides LocalLegadoThemeColors.current.copy(composeEngine = ThemeResolver.resolveComposeEngine(case.engine)),
-                    ) {
+                    CompositionLocalProvider(LocalLegadoThemeColors provides LocalLegadoThemeColors.current) {
                         key(case) {
                             val insets = WindowInsets(bottom = case.inset)
                             Box(

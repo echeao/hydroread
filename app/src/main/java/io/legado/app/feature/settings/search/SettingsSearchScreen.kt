@@ -26,12 +26,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.legado.app.R
 import io.legado.app.feature.settings.reading.ReadSetting
-import io.legado.app.ui.theme.ComposeEngine
 import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.theme.adaptiveContentPadding
 import io.legado.app.ui.theme.adaptiveHorizontalPadding
 import io.legado.app.ui.widget.components.AppScaffold
-import io.legado.app.ui.widget.components.coui.rememberAppVerticalOverscrollEffect
+import io.legado.app.ui.widget.components.rememberAppVerticalOverscrollEffect
 import io.legado.app.ui.widget.components.SearchBar
 import io.legado.app.ui.widget.components.SplicedColumnGroup
 import io.legado.app.ui.widget.components.settingItem.ClickableSettingItem
@@ -49,9 +48,8 @@ fun SettingsSearchRouteScreen(
 ) {
     val resources = LocalResources.current
     val configuration = LocalConfiguration.current
-    val engine = LegadoTheme.composeEngine
     // Resolve text and availability against the same theme as the destination.
-    val index = remember(resources, configuration, engine) {
+    val index = remember(resources, configuration) {
         val reading = ReadSetting.entries.map { setting ->
             SettingsSearchEntry(
                 id = setting.id,
@@ -89,7 +87,7 @@ fun SettingsSearchRouteScreen(
                 },
                 description = description,
                 keywords = when (item.page) {
-                    SettingsSearchPage.Theme, SettingsSearchPage.CustomTheme, SettingsSearchPage.ThemeManage, SettingsSearchPage.My ->
+                    SettingsSearchPage.Theme, SettingsSearchPage.My ->
                         resources.getString(R.string.settings_search_theme_keywords)
                     SettingsSearchPage.Other -> resources.getString(R.string.settings_search_advanced_keywords)
                     else -> ""

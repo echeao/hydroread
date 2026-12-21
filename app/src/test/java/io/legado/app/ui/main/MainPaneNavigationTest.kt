@@ -113,15 +113,15 @@ class MainPaneNavigationTest {
             entry<MainRouteHome> {}
             entry<MainRouteSettings> {}
             entry<MainRouteSettingsTheme> {}
-            entry<MainRouteSettingsCustomTheme> {}
+            entry<MainRouteSettingsCover> {}
             entry<MainRouteReadBook> {}
         }
         val settings = provider(MainRouteSettings)
         val theme = provider(MainRouteSettingsTheme)
-        val custom = provider(MainRouteSettingsCustomTheme)
+        val cover = provider(MainRouteSettingsCover)
         assertTrue(listDetailEntries(listOf(provider(MainRouteHome), settings)) != null)
         assertTrue(listDetailEntries(listOf(settings, theme)) != null)
-        assertTrue(listDetailEntries(listOf(theme, custom)) != null)
+        assertTrue(listDetailEntries(listOf(theme, cover)) != null)
         assertEquals(null, listDetailEntries(listOf(settings, provider(MainRouteReadBook("book")))))
     }
 

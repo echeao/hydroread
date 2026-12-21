@@ -1,4 +1,4 @@
-package io.legado.app.ui.config.bubble
+package io.legado.app.ui.book.read.sheet
 
 import android.graphics.Bitmap
 import android.util.LruCache

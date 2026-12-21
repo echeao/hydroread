@@ -81,8 +81,7 @@ class AppScaffoldInsetsTest {
                         AppUiConfiguration(appShell = AppShellSettings(useFloatingBottomBar = case.floatingPreference)),
                         applyBackground = false
                     ) {
-                        val colors =
-                            LocalLegadoThemeColors.current.copy(composeEngine = ThemeResolver.resolveComposeEngine(case.engine))
+                        val colors = LocalLegadoThemeColors.current
                         CompositionLocalProvider(LocalLegadoThemeColors provides colors) {
                             Box(
                                 Modifier

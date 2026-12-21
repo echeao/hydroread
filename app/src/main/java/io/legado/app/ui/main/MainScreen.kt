@@ -120,7 +120,6 @@ import io.legado.app.ui.main.bookshelf.BookshelfRouteScreen
 import io.legado.app.ui.main.bookshelf.BookshelfViewModel
 import io.legado.app.ui.main.my.MyRouteScreen
 import io.legado.app.ui.main.my.PrefClickEvent
-import io.legado.app.ui.theme.ComposeEngine
 import io.legado.app.ui.theme.HyperHaptics
 import io.legado.app.ui.theme.HyperShapes
 import io.legado.app.ui.theme.LegadoTheme
@@ -325,7 +324,6 @@ fun MainScreen(
     }
     val labelVisibilityMode = mainUiState.labelVisibilityMode
     val isUnlabeled = labelVisibilityMode == "unlabeled"
-    val engine = LegadoTheme.composeEngine
     val usePagerTopBar = false
     val showMainBottomNavigation = mainUiState.showBottomView && !usePagerTopBar
     val pagerTopBarTitles = destinations.map { stringResource(it.labelId) }
@@ -339,7 +337,7 @@ fun MainScreen(
     val useFloatingBottomBar =
         shouldUseHomePlaybackCapsule(
             onMainRoute = true, showBottomView = showMainBottomNavigation,
-            useFloatingBottomBar = ThemeResolver.useFloatingBottomBar(engine, mainUiState.useFloatingBottomBar),
+            useFloatingBottomBar = ThemeResolver.useFloatingBottomBar(mainUiState.useFloatingBottomBar),
             useRail = useRail,
         )
     val useLiquidGlass = useFloatingBottomBar &&

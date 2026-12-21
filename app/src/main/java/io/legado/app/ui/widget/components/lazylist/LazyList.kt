@@ -20,7 +20,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.widget.components.coui.rememberAppVerticalOverscrollEffect
+import io.legado.app.ui.widget.components.rememberAppVerticalOverscrollEffect
 
 /**
  * LazyColumn with scrollbar (non-controllable).

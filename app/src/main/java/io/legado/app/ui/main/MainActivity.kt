@@ -104,7 +104,6 @@ import io.legado.app.ui.book.readaloud.morph.LocalReadAloudMorph
 import io.legado.app.ui.book.readaloud.morph.rememberReadAloudMorphState
 import io.legado.app.ui.book.readaloud.player.ReadAloudPlayerViewModel
 import io.legado.app.ui.main.bookshelf.BookshelfCoverPreloader
-import io.legado.app.ui.theme.ComposeEngine
 import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.theme.LocalAppUiConfiguration
 import io.legado.app.ui.theme.ThemeResolver
@@ -221,9 +220,6 @@ open class MainActivity : BaseComposeActivity(), AudioPlay.CallBack {
 
         fun createRssSourceEditIntent(context: Context, sourceUrl: String? = null) =
             MainIntent.createRssSourceEditIntent(context, sourceUrl)
-
-        fun createBubbleManageIntent(context: Context) =
-            MainIntent.createBubbleManageIntent(context)
 
         fun createBookSourceDebugIntent(context: Context, sourceUrl: String?) =
             MainIntent.createBookSourceDebugIntent(context, sourceUrl)
@@ -736,7 +732,7 @@ open class MainActivity : BaseComposeActivity(), AudioPlay.CallBack {
         val currentRoute = backStack.lastOrNull()
         val onMainRoute = currentRoute is MainRouteHome
         val useFloatingBottomBar = ThemeResolver.useFloatingBottomBar(
-            LegadoTheme.composeEngine, configuration.appShell.useFloatingBottomBar,
+            configuration.appShell.useFloatingBottomBar,
         )
         // 横划顶栏接管主页导航后底栏隐藏，胶囊锚点必须回到全局胶囊（纯原生模式默认停用）。
         val pagerTopBarActive = false
