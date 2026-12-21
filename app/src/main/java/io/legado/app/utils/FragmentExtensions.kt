@@ -55,8 +55,11 @@ fun Fragment.startActivityForBook(
         requireContext().toastOnUi("暂不支持本地漫画阅读")
         return
     }
+    if (book.isVideo) {
+        requireContext().toastOnUi("氢阅读专注纯文本阅读，暂不支持视频播放")
+        return
+    }
     val intent = when {
-        book.isVideo -> MainActivity.createVideoPlayIntent(requireActivity(), book.bookUrl)
         book.isAudio -> MainActivity.createAudioPlayIntent(requireActivity(), book.bookUrl)
         else -> MainActivity.createReadBookIntent(requireActivity(), book.bookUrl)
     }

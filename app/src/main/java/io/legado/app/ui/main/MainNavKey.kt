@@ -181,17 +181,6 @@ data class MainRouteAudioPlay(
 ) : MainRoute
 
 @Serializable
-data class MainRouteVideoPlay(
-    val bookUrl: String? = null,
-    val inBookshelf: Boolean = true,
-    /** RSS 文章里的视频：从阅读页进入时只带定位信息，正文由会话按规则重新解析。 */
-    val rssOrigin: String? = null,
-    val rssLink: String? = null,
-    val rssSort: String? = null,
-    val rssTitle: String? = null,
-) : MainRoute
-
-@Serializable
 data class MainRouteSearch(
     val key: String?,
     val scopeRaw: String? = null
@@ -387,7 +376,6 @@ object MainRouteConst {
     const val ROUTE_BOOK_CACHE_MANAGE = "book/cache/manage"
     const val ROUTE_READ_BOOK = "book/read"
     const val ROUTE_AUDIO_PLAY = "book/read/audio"
-    const val ROUTE_VIDEO_PLAY = "book/read/video"
     const val ROUTE_SEARCH = "search"
     const val ROUTE_SEARCH_CONTENT = "book/searchContent"
     const val ROUTE_BOOK_INFO = "book/info"

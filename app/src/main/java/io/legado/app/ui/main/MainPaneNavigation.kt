@@ -11,7 +11,6 @@ import kotlin.reflect.KClass
 private val standaloneMainRoutes = setOf(
     MainRouteReadBook::class,
     MainRouteAudioPlay::class,
-    MainRouteVideoPlay::class,
     MainRouteReadAloudPlayer::class,
     MainRouteSearchContent::class,
     MainRouteSourceLogin::class,
