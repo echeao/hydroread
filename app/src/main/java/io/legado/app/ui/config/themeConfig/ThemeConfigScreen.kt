@@ -168,9 +168,9 @@ fun ThemeConfigScreen(
                     // 三段式深浅模式切换器（暗色默认锁定 OLED 纯黑）
                     SearchableSetting("theme.theme_mode") {
                         io.legado.app.ui.theme.HyperThemeModeSegmentedBar(
-                            selectedMode = appShell.themeMode,
-                            onSelectMode = { modeValue ->
-                                onIntent(ThemeConfigIntent.SetThemeMode(modeValue))
+                            selectedMode = io.legado.app.ui.theme.ThemeMode.fromStorageValue(appShell.themeMode),
+                            onSelectMode = { mode ->
+                                onIntent(ThemeConfigIntent.SetThemeMode(mode.storageValue))
                             },
                         )
                     }

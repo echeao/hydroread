@@ -195,6 +195,10 @@ val LocalLegadoThemeColors = staticCompositionLocalOf {
 /**
  * 全局主题访问入口（兼容既有业务页面调用，同时提供 [hyperColors] 消费家族原语）。
  */
+@Deprecated(
+    message = "请迁移至 HyperTheme 统一出口",
+    replaceWith = ReplaceWith("HyperTheme", "io.legado.app.ui.theme.HyperTheme"),
+)
 object LegadoTheme {
 
     val hyperColors: HyperColors
