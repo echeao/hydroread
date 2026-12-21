@@ -36,7 +36,6 @@ fragment = "1.9.0"
 
 libarchive = "1.1.6"
 lifecycle = "2.11.0"
-glide = "5.0.9"
 gson = "2.14.0"
 jsonPath = "3.0.0"
 ktor = "3.6.0"
@@ -181,7 +180,6 @@ media3-exoplayer-dash = { module = "androidx.media3:media3-exoplayer-dash", vers
 media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 
 markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }
-markwon-image-glide = { module = "io.noties.markwon:image-glide", version.ref = "markwon" }
 markwon-ext-tables = { module = "io.noties.markwon:ext-tables", version.ref = "markwon" }
 markwon-html = { module = "io.noties.markwon:html", version.ref = "markwon" }
 
@@ -205,11 +203,6 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
-glide-glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
-glide-okhttp= { module = "com.github.bumptech.glide:okhttp3-integration", version.ref ="glide" }
-glide-recyclerview={module="com.github.bumptech.glide:recyclerview-integration",version.ref="glide"}
-glide-ksp = { module = "com.github.bumptech.glide:ksp", version.ref = "glide" }
-glide-svg = { module = "com.github.qoqa:glide-svg", version = "4.0.2" }
 androidsvg = { module = "com.caverock:androidsvg-aar", version = "1.4" }
 
 splitties-appctx = { module = "com.louiscad.splitties:splitties-appctx", version.ref = "splitties" }

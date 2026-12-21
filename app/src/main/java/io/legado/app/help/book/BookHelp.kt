@@ -17,8 +17,8 @@ import io.legado.app.domain.gateway.DownloadCacheSettingsGateway
 import io.legado.app.domain.gateway.ReadSettingsGateway
 import io.legado.app.help.book.BookHelp.saveText
 import io.legado.app.help.book.BookHelp.saveToLocalTxt
-import io.legado.app.help.glide.progress.ProgressManager
-import io.legado.app.help.glide.progress.ProgressResponseBody
+import io.legado.app.help.coil.progress.ProgressManager
+import io.legado.app.help.coil.progress.ProgressResponseBody
 import io.legado.app.help.http.await
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.model.ParagraphBubbleRenderer

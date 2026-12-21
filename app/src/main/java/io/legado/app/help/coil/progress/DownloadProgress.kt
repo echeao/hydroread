@@ -1,4 +1,4 @@
-package io.legado.app.help.glide.progress
+package io.legado.app.help.coil.progress
 
 /**
  * 图片下载进度事件。

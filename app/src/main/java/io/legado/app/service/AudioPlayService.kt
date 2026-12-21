@@ -48,7 +48,11 @@ import io.legado.app.domain.model.PlaybackTimer
 import io.legado.app.help.MediaHelp
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.exoplayer.ExoPlayerHelper
-import io.legado.app.help.glide.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import io.legado.app.model.AudioPlay
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.analyzeRule.AnalyzeUrl.Companion.getMediaItem
@@ -168,13 +172,16 @@ class AudioPlayService : BaseService(),
         }
         doDs()
         execute {
-            ImageLoader
-                .loadBitmap(this@AudioPlayService, AudioPlay.book?.getDisplayCover())
-                .submit()
-                .get()
-        }.onSuccess {
-            if (it.width > 16 && it.height > 16) {
-                cover = it
+            val coverUrl = AudioPlay.book?.getDisplayCover() ?: return@execute null
+            val request = ImageRequest.Builder(this@AudioPlayService)
+                .data(coverUrl)
+                .allowHardware(false)
+                .build()
+            val result = SingletonImageLoader.get(this@AudioPlayService).execute(request)
+            (result as? SuccessResult)?.image?.toBitmap()
+        }.onSuccess { bitmap ->
+            if (bitmap != null && bitmap.width > 16 && bitmap.height > 16) {
+                cover = bitmap
                 upMediaMetadata()
                 upAudioPlayNotification()
             }

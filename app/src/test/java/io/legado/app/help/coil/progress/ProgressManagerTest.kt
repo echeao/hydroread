@@ -1,4 +1,4 @@
-package io.legado.app.help.glide.progress
+package io.legado.app.help.coil.progress
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
