@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hyper_theme_mode_system">跟隨系統</string>
+    <string name="hyper_theme_mode_light">淺色</string>
+    <string name="hyper_theme_mode_dark_oled">暗色純黑</string>
+
+    <string name="hyper_palette_warm_paper">暖紙素箋</string>
+    <string name="hyper_palette_pure_white">極簡純白</string>
+    <string name="hyper_palette_terracotta">柴米陶土</string>
+    <string name="hyper_palette_sea_salt">海鹽霧藍</string>
+    <string name="hyper_palette_bamboo">松間竹青</string>
+    <string name="hyper_palette_sakura">櫻落緋粉</string>
+    <string name="hyper_palette_wisteria">暮山紫藤</string>
+    <string name="hyper_palette_amber">曜石琥珀</string>
+</resources>
