@@ -3,7 +3,12 @@ package io.legado.app.api.controller
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.drawable.toBitmap
-import com.bumptech.glide.Glide
+import coil3.SingletonImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.size.Scale
+import coil3.toBitmap
 import com.google.gson.JsonParser
 import io.legado.app.R
 import io.legado.app.api.ReturnData
@@ -24,7 +29,6 @@ import io.legado.app.help.book.ContentProcessor
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.isUnsupportedLocalManga
 import io.legado.app.domain.gateway.BookshelfSettingsGateway
-import io.legado.app.help.glide.ImageLoader
 import io.legado.app.model.BookCover
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.ReadBook
@@ -37,11 +41,11 @@ import io.legado.app.utils.printOnDebug
 import io.legado.app.utils.stackTraceStr
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import splitties.init.appCtx
 import org.koin.core.context.GlobalContext
 import java.io.File
 import java.util.WeakHashMap
-import java.util.concurrent.TimeUnit
 
 object BookController {
 
@@ -87,22 +91,25 @@ object BookController {
     fun getCover(parameters: Map<String, List<String>>): ReturnData {
         val returnData = ReturnData()
         val coverPath = parameters["path"]?.firstOrNull()
-        val ftBitmap = ImageLoader.loadBitmap(appCtx, coverPath)
-            .override(84, 112)
-            .centerCrop()
-            .submit()
         return try {
-            returnData.setData(ftBitmap.get(3, TimeUnit.SECONDS))
+            val bitmap = runBlocking {
+                withTimeout(3_000L) {
+                    val request = ImageRequest.Builder(appCtx)
+                        .data(coverPath)
+                        .size(84, 112)
+                        .scale(Scale.FILL)
+                        .allowHardware(false)
+                        .build()
+                    val result = SingletonImageLoader.get(appCtx).execute(request)
+                    (result as? SuccessResult)?.image?.toBitmap()
+                        ?: throw IllegalStateException("cover load failed")
+                }
+            }
+            returnData.setData(bitmap)
         } catch (e: Exception) {
             try {
                 val defaultBitmap = defaultCoverCache.getOrPut(BookCover.defaultDrawable) {
-                    Glide.with(appCtx)
-                        .asBitmap()
-                        .load(BookCover.defaultDrawable.toBitmap())
-                        .override(84, 112)
-                        .centerCrop()
-                        .submit()
-                        .get()
+                    BookCover.defaultDrawable.toBitmap(width = 84, height = 112)
                 }
                 returnData.setData(defaultBitmap)
             } catch (e: Exception) {
