@@ -28,6 +28,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.widget.components.text.AppText
 
+private val PALETTE_ROWS: List<List<HyperThemePalette>> = HyperThemePalette.entries.chunked(4)
+
+// TODO(i18n): 将硬编码中文迁移至 strings.xml，并将 modeValue 收敛为强类型 ThemeMode 枚举
+private val THEME_MODES: List<Pair<String, String>> = listOf(
+    "0" to "跟随系统",
+    "1" to "浅色",
+    "2" to "暗色纯黑",
+)
+
 /**
  * HyperOS 4 家族 8 套主题色盘 4×2 选择网格。
  *
@@ -44,7 +53,6 @@ fun HyperThemePaletteGrid(
     modifier: Modifier = Modifier,
 ) {
     val hyperColors = LocalHyperColors.current
-    val palettes = HyperThemePalette.entries
     val activePalette = HyperThemePalette.fromId(activePaletteId)
     val view = LocalView.current
 
@@ -54,7 +62,7 @@ fun HyperThemePaletteGrid(
             .selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        palettes.chunked(4).forEach { rowPalettes ->
+        PALETTE_ROWS.forEach { rowPalettes ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -138,7 +146,6 @@ fun HyperThemeModeSegmentedBar(
 ) {
     val hyperColors = LocalHyperColors.current
     val view = LocalView.current
-    val modes = listOf("0" to "跟随系统", "1" to "浅色", "2" to "暗色纯黑")
 
     Row(
         modifier = modifier
@@ -149,7 +156,7 @@ fun HyperThemeModeSegmentedBar(
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        modes.forEach { (modeValue, label) ->
+        THEME_MODES.forEach { (modeValue, label) ->
             val selected = selectedMode == modeValue
             Box(
                 modifier = Modifier
