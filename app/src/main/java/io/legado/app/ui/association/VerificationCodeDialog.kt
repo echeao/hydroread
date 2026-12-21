@@ -8,20 +8,17 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.RequestOptions
-import com.bumptech.glide.request.target.Target
+import coil3.load
+import coil3.request.CachePolicy
+import coil3.request.allowHardware
+import coil3.request.error
+import coil3.toBitmap
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
 import io.legado.app.databinding.DialogVerificationCodeViewBinding
-import io.legado.app.help.glide.ImageLoader
-import io.legado.app.help.glide.OkHttpModelLoader
+import io.legado.app.help.coil.CoverExtras
 import io.legado.app.help.source.SourceVerificationHelp
 import io.legado.app.lib.dialogs.alert
-//import io.legado.app.lib.theme.primaryColor
 import io.legado.app.model.ImageProvider
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.utils.setLayout
@@ -65,7 +62,6 @@ class VerificationCodeDialog() : BaseDialogFragment(R.layout.dialog_verification
         initMenu()
         val arguments = arguments ?: return@run
         viewModel.initData(arguments)
-        //toolBar.setBackgroundColor(primaryColor)
         toolBar.subtitle = arguments.getString("sourceName")
         sourceOrigin = arguments.getString("sourceOrigin")
         val imageUrl = arguments.getString("imageUrl") ?: return@run
@@ -78,42 +74,24 @@ class VerificationCodeDialog() : BaseDialogFragment(R.layout.dialog_verification
     private fun initMenu() {
         binding.toolBar.setOnMenuItemClickListener(this)
         binding.toolBar.inflateMenu(R.menu.verification_code)
-        //binding.toolBar.menu.applyTint(requireContext())
     }
 
-    @SuppressLint("CheckResult")
     private fun loadImage(url: String, sourceUrl: String?) {
         ImageProvider.remove(url)
-        ImageLoader.loadBitmap(requireContext(), url).apply {
-            sourceUrl?.let {
-                apply(RequestOptions().set(OkHttpModelLoader.sourceOriginOption, it))
-            }
-        }.error(R.drawable.image_loading_error)
-            .diskCacheStrategy(DiskCacheStrategy.NONE)
-            .skipMemoryCache(true)
-            .listener(object : RequestListener<Bitmap> {
-                override fun onLoadFailed(
-                    e: GlideException?,
-                    model: Any?,
-                    target: Target<Bitmap?>,
-                    isFirstResource: Boolean
-                ): Boolean {
-                    return false
+        binding.verificationCodeImageView.load(url) {
+            sourceUrl?.let { extras[CoverExtras.SourceOrigin] = it }
+            error(R.drawable.image_loading_error)
+            diskCachePolicy(CachePolicy.DISABLED)
+            memoryCachePolicy(CachePolicy.DISABLED)
+            allowHardware(false)
+            listener(
+                onSuccess = { _, result ->
+                    val bitmap = result.image.toBitmap()
+                    val config = bitmap.config ?: Bitmap.Config.ARGB_8888
+                    ImageProvider.put(url, bitmap.copy(config, true)) // 传给 PhotoDialog
                 }
-
-                override fun onResourceReady(
-                    resource: Bitmap,
-                    model: Any,
-                    target: Target<Bitmap?>?,
-                    dataSource: DataSource,
-                    isFirstResource: Boolean
-                ): Boolean {
-                    val bitmap = resource.copy(resource.config!!, true)
-                    ImageProvider.put(url, bitmap) // 传给 PhotoDialog
-                    return false
-                }
-            })
-            .into(binding.verificationCodeImageView)
+            )
+        }
     }
 
     @SuppressLint("InflateParams")

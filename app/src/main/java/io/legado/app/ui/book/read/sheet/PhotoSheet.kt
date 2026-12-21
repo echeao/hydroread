@@ -12,13 +12,14 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
-import com.bumptech.glide.request.RequestOptions
+import coil3.asImage
+import coil3.load
+import coil3.request.CachePolicy
+import coil3.request.error
+import coil3.size.Size
 import io.legado.app.R
 import io.legado.app.help.book.BookHelp
-import io.legado.app.help.glide.ImageLoader
-import io.legado.app.help.glide.OkHttpModelLoader
+import io.legado.app.help.coil.CoverExtras
 import io.legado.app.model.BookCover
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.ReadBook
@@ -74,28 +75,20 @@ fun PhotoSheet(
                             BookHelp.getImage(book, src)
                         }
                         if (file?.exists() == true) {
-                            ImageLoader.load(ctx, file)
-                                .error(R.drawable.image_loading_error)
-                                .dontTransform()
-                                .downsample(DownsampleStrategy.NONE)
-                                .diskCacheStrategy(DiskCacheStrategy.NONE)
-                                .into(this)
+                            load(file) {
+                                error(R.drawable.image_loading_error)
+                                size(Size.ORIGINAL)
+                                diskCachePolicy(CachePolicy.DISABLED)
+                            }
                         } else {
                             // Load from URL
-                            val request = ImageLoader.load(ctx, src).apply {
+                            load(src) {
                                 sourceOrigin?.let { origin ->
-                                    apply(
-                                        RequestOptions().set(
-                                            OkHttpModelLoader.sourceOriginOption,
-                                            origin
-                                        )
-                                    )
+                                    extras[CoverExtras.SourceOrigin] = origin
                                 }
+                                error(BookCover.defaultDrawable.asImage())
+                                size(Size.ORIGINAL)
                             }
-                            request.error(BookCover.defaultDrawable)
-                                .dontTransform()
-                                .downsample(DownsampleStrategy.NONE)
-                                .into(this)
                         }
                     }
 

@@ -1,20 +1,20 @@
 package io.legado.app.ui.widget.dialog
 
-import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
-import com.bumptech.glide.request.RequestOptions
+import coil3.asImage
+import coil3.load
+import coil3.request.CachePolicy
+import coil3.request.error
+import coil3.size.Size
 import io.legado.app.R
 import io.legado.app.base.BaseBottomSheetDialogFragment
 import io.legado.app.databinding.DialogPhotoViewBinding
 import io.legado.app.help.book.BookHelp
-import io.legado.app.help.glide.ImageLoader
-import io.legado.app.help.glide.OkHttpModelLoader
+import io.legado.app.help.coil.CoverExtras
 import io.legado.app.model.BookCover
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.ReadBook
@@ -45,7 +45,6 @@ class PhotoDialog() : BaseBottomSheetDialogFragment(R.layout.dialog_photo_view) 
 
     private val binding by viewBinding(DialogPhotoViewBinding::bind)
 
-    @SuppressLint("CheckResult")
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         val arguments = arguments ?: return
         val src = arguments.getString("src") ?: return
@@ -57,21 +56,18 @@ class PhotoDialog() : BaseBottomSheetDialogFragment(R.layout.dialog_photo_view) 
             BookHelp.getImage(book, src)
         }
         if (file?.exists() == true) {
-            ImageLoader.load(requireContext(), file)
-                .error(R.drawable.image_loading_error)
-                .dontTransform()
-                .downsample(DownsampleStrategy.NONE)
-                .diskCacheStrategy(DiskCacheStrategy.NONE)
-                .into(binding.photoView)
+            binding.photoView.load(file) {
+                error(R.drawable.image_loading_error)
+                size(Size.ORIGINAL)
+                diskCachePolicy(CachePolicy.DISABLED)
+            }
         } else {
-            ImageLoader.load(requireContext(), src).apply {
-                arguments.getString("sourceOrigin")?.let { sourceOrigin ->
-                    apply(RequestOptions().set(OkHttpModelLoader.sourceOriginOption, sourceOrigin))
-                }
-            }.error(BookCover.defaultDrawable)
-                .dontTransform()
-                .downsample(DownsampleStrategy.NONE)
-                .into(binding.photoView)
+            val sourceOrigin = arguments.getString("sourceOrigin")
+            binding.photoView.load(src) {
+                sourceOrigin?.let { extras[CoverExtras.SourceOrigin] = it }
+                error(BookCover.defaultDrawable.asImage())
+                size(Size.ORIGINAL)
+            }
         }
         binding.photoView.setOnLongClickListener {
             saveCurrentImage()

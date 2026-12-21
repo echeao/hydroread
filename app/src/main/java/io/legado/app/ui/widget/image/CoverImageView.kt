@@ -6,24 +6,20 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.AttributeSet
 import android.view.ViewGroup
 import androidx.appcompat.widget.AppCompatImageView
-import androidx.core.graphics.withSave
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.RequestOptions
-import com.bumptech.glide.request.target.Target
+import coil3.SingletonImageLoader
+import coil3.asImage
+import coil3.request.ImageRequest
+import coil3.request.target
 import io.legado.app.constant.AppPattern
 import io.legado.app.domain.gateway.AppShellSettingsGateway
 import io.legado.app.domain.gateway.CoverSettingsGateway
-import io.legado.app.help.glide.ImageLoader
-import io.legado.app.help.glide.OkHttpModelLoader
+import io.legado.app.help.coil.CoverExtras
 import io.legado.app.model.BookCover
 import io.legado.app.utils.isNightMode
 import io.legado.app.utils.spToPx
@@ -227,37 +223,9 @@ class CoverImageView @JvmOverloads constructor(
         }
     }
 
-
     fun setHeight(height: Int) {
         val width = height * 5 / 7
         minimumWidth = width
-    }
-
-    private val glideListener by lazy {
-        object : RequestListener<Drawable> {
-
-            override fun onLoadFailed(
-                e: GlideException?,
-                model: Any?,
-                target: Target<Drawable>,
-                isFirstResource: Boolean
-            ): Boolean {
-                defaultCover = true
-                return false
-            }
-
-            override fun onResourceReady(
-                resource: Drawable,
-                model: Any,
-                target: Target<Drawable>?,
-                dataSource: DataSource,
-                isFirstResource: Boolean
-            ): Boolean {
-                defaultCover = false
-                return false
-            }
-
-        }
     }
 
     fun load(
@@ -266,8 +234,8 @@ class CoverImageView @JvmOverloads constructor(
         author: String? = null,
         loadOnlyWifi: Boolean = false,
         sourceOrigin: String? = null,
-        fragment: Fragment? = null,
-        lifecycle: Lifecycle? = null,
+        @Suppress("UNUSED_PARAMETER") fragment: Fragment? = null,
+        @Suppress("UNUSED_PARAMETER") lifecycle: Lifecycle? = null,
         onLoadFinish: (() -> Unit)? = null
     ) {
         this.bitmapPath = path
@@ -275,51 +243,37 @@ class CoverImageView @JvmOverloads constructor(
         this.author = author?.replace(AppPattern.bdRegex, "")?.trim()
         defaultCover = true
         invalidate()
+        scaleType = ScaleType.CENTER_CROP
         if (coverSettings.useDefaultCover) {
-            ImageLoader.load(context, BookCover.defaultDrawable)
-                .centerCrop()
-                .into(this)
+            setImageDrawable(BookCover.defaultDrawable)
+            onLoadFinish?.invoke()
         } else {
-            var options = RequestOptions().set(OkHttpModelLoader.loadOnlyWifiOption, loadOnlyWifi)
-            if (sourceOrigin != null) {
-                options = options.set(OkHttpModelLoader.sourceOriginOption, sourceOrigin)
-            }
-            var builder = if (fragment != null && lifecycle != null) {
-                ImageLoader.load(fragment, lifecycle, path)
-            } else {
-                ImageLoader.load(context, path)//Glide自动识别http://,content://和file://
-            }
-            builder = builder.apply(options)
-                .placeholder(BookCover.defaultDrawable)
-                .error(BookCover.defaultDrawable)
-                .listener(glideListener)
-            if (onLoadFinish != null) {
-                builder = builder.addListener(object : RequestListener<Drawable> {
-                    override fun onLoadFailed(
-                        e: GlideException?,
-                        model: Any?,
-                        target: Target<Drawable?>,
-                        isFirstResource: Boolean
-                    ): Boolean {
-                        onLoadFinish.invoke()
-                        return false
+            val defaultImage = BookCover.defaultDrawable.asImage()
+            val request = ImageRequest.Builder(context)
+                .data(path)
+                .target(this)
+                .placeholder(defaultImage)
+                .error(defaultImage)
+                .apply {
+                    extras[CoverExtras.LoadOnlyWifi] = loadOnlyWifi
+                    if (sourceOrigin != null) {
+                        extras[CoverExtras.SourceOrigin] = sourceOrigin
                     }
-
-                    override fun onResourceReady(
-                        resource: Drawable,
-                        model: Any,
-                        target: Target<Drawable?>?,
-                        dataSource: DataSource,
-                        isFirstResource: Boolean
-                    ): Boolean {
-                        onLoadFinish.invoke()
-                        return false
+                }
+                .listener(
+                    onError = { _, _ ->
+                        defaultCover = true
+                        invalidate()
+                        onLoadFinish?.invoke()
+                    },
+                    onSuccess = { _, _ ->
+                        defaultCover = false
+                        invalidate()
+                        onLoadFinish?.invoke()
                     }
-                })
-            }
-            builder
-                .centerCrop()
-                .into(this)
+                )
+                .build()
+            SingletonImageLoader.get(context).enqueue(request)
         }
     }
 

@@ -235,13 +235,7 @@ fun ThemeConfigScreen(
                             onIntent(ThemeConfigIntent.ShowSheet(ThemeConfigSheet.NavigationOrder))
                         },
                         navigationLayout = { appearance ->
-                            BottomBarSettingsSection(
-                                appShell = appShell,
-                                theme = theme,
-                                useNavigationRail = useNavigationRail,
-                                onIntent = onIntent,
-                                navigationAppearance = appearance,
-                            )
+                            appearance()
                         },
                     )
                 }
