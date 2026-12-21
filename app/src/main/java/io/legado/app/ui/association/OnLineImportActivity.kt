@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.legado.app.R
 import io.legado.app.base.BaseComposeActivity
-import io.legado.app.feature.rss.source.RssSourceImportDialog
+import io.legado.app.ui.rss.source.RssSourceImportDialog
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.ui.main.MainActivity
 import io.legado.app.utils.showDialogFragment

@@ -1,4 +1,4 @@
-package io.legado.app.feature.rss.source
+package io.legado.app.ui.rss.source
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

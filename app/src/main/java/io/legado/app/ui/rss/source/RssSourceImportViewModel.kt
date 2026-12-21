@@ -1,4 +1,4 @@
-package io.legado.app.feature.rss.source
+package io.legado.app.ui.rss.source
 
 import android.app.Application
 import androidx.compose.runtime.Stable
