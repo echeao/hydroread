@@ -1,7 +1,7 @@
 package io.legado.app.ui.main
 
 import androidx.navigation3.runtime.NavKey
-import io.legado.app.feature.settings.reading.ReadSetting
+import io.legado.app.ui.config.settings.reading.ReadSetting
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*

@@ -1,7 +1,7 @@
 package io.legado.app.ui.config.themeConfig
 
-import io.legado.app.feature.settings.search.SearchableSetting
-import io.legado.app.feature.settings.search.SearchableSettingsList
+import io.legado.app.ui.config.settings.search.SearchableSetting
+import io.legado.app.ui.config.settings.search.SearchableSettingsList
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility

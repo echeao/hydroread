@@ -1,4 +1,4 @@
-package io.legado.app.feature.settings.reading
+package io.legado.app.ui.config.settings.reading
 
 import androidx.annotation.StringRes
 import io.legado.app.R

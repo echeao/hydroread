@@ -1,4 +1,4 @@
-package io.legado.app.feature.settings.search
+package io.legado.app.ui.config.settings.search
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Stable

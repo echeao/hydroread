@@ -2,8 +2,8 @@ package io.legado.app.ui.config.ai
 
 import androidx.compose.foundation.lazy.LazyColumn
 
-import io.legado.app.feature.settings.search.SearchableSetting
-import io.legado.app.feature.settings.search.SearchableSettingsList
+import io.legado.app.ui.config.settings.search.SearchableSetting
+import io.legado.app.ui.config.settings.search.SearchableSettingsList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState

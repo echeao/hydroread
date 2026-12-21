@@ -1,4 +1,4 @@
-package io.legado.app.feature.settings.search
+package io.legado.app.ui.config.settings.search
 
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -18,7 +18,7 @@ import io.legado.app.domain.model.settings.AppShellSettings
 import io.legado.app.domain.model.settings.AppUiConfiguration
 import io.legado.app.domain.model.settings.NavigationAnimationStyle
 import io.legado.app.domain.model.settings.TextAnimationLevel
-import io.legado.app.feature.settings.reading.ReadSetting
+import io.legado.app.ui.config.settings.reading.ReadSetting
 import io.legado.app.ui.config.otherConfig.OtherConfigIntent
 import io.legado.app.ui.config.otherConfig.OtherConfigScreen
 import io.legado.app.ui.config.otherConfig.OtherConfigUiState

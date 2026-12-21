@@ -136,11 +136,11 @@ import io.legado.app.ui.book.toc.rule.preview.TxtTocRulePreviewRouteScreen
 import io.legado.app.ui.browser.WebViewModel
 import io.legado.app.ui.browser.WebViewRouteScreen
 import io.legado.app.ui.config.ConfigNavScreen
-import io.legado.app.feature.settings.search.SettingsSearchRouteScreen
-import io.legado.app.feature.settings.search.SettingsSearchCatalog
-import io.legado.app.feature.settings.search.SettingsSearchPage
-import io.legado.app.feature.settings.search.SettingsSearchTargetScope
-import io.legado.app.feature.settings.reading.ReadSetting
+import io.legado.app.ui.config.settings.search.SettingsSearchRouteScreen
+import io.legado.app.ui.config.settings.search.SettingsSearchCatalog
+import io.legado.app.ui.config.settings.search.SettingsSearchPage
+import io.legado.app.ui.config.settings.search.SettingsSearchTargetScope
+import io.legado.app.ui.config.settings.reading.ReadSetting
 import io.legado.app.ui.config.ai.AiConfigRouteScreen
 import io.legado.app.ui.config.ai.AiModelEditRouteScreen
 import io.legado.app.ui.config.ai.AiProviderEditRouteScreen

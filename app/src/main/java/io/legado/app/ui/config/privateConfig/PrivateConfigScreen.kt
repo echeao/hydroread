@@ -1,7 +1,7 @@
 package io.legado.app.ui.config.privateConfig
 
-import io.legado.app.feature.settings.search.SearchableSetting
-import io.legado.app.feature.settings.search.SearchableSettingsList
+import io.legado.app.ui.config.settings.search.SearchableSetting
+import io.legado.app.ui.config.settings.search.SearchableSettingsList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

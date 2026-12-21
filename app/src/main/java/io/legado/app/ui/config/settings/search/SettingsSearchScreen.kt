@@ -1,4 +1,4 @@
-package io.legado.app.feature.settings.search
+package io.legado.app.ui.config.settings.search
 
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.legado.app.R
-import io.legado.app.feature.settings.reading.ReadSetting
+import io.legado.app.ui.config.settings.reading.ReadSetting
 import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.theme.adaptiveContentPadding
 import io.legado.app.ui.theme.adaptiveHorizontalPadding

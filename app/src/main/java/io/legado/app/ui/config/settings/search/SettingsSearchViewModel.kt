@@ -1,4 +1,4 @@
-package io.legado.app.feature.settings.search
+package io.legado.app.ui.config.settings.search
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

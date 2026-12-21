@@ -17,9 +17,9 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
-import io.legado.app.feature.settings.reading.ReadSetting
-import io.legado.app.feature.settings.reading.ReadSettingSection
-import io.legado.app.feature.settings.search.SettingSearchTarget
+import io.legado.app.ui.config.settings.reading.ReadSetting
+import io.legado.app.ui.config.settings.reading.ReadSettingSection
+import io.legado.app.ui.config.settings.search.SettingSearchTarget
 import io.legado.app.ui.book.read.sheet.ClickActionConfigSheet
 import io.legado.app.ui.book.read.sheet.EyeProtectionConfigSheet
 import io.legado.app.ui.theme.adaptiveContentPadding

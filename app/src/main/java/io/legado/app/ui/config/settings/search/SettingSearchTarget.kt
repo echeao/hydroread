@@ -1,4 +1,4 @@
-package io.legado.app.feature.settings.search
+package io.legado.app.ui.config.settings.search
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes

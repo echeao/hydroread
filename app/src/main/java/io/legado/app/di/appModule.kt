@@ -1,7 +1,7 @@
 package io.legado.app.di
 
 import android.os.Build
-import io.legado.app.feature.settings.search.SettingsSearchViewModel
+import io.legado.app.ui.config.settings.search.SettingsSearchViewModel
 import io.legado.app.domain.gateway.AiImageGateway
 import io.legado.app.data.repository.ai.AiImageRepository
 import coil3.ImageLoader
