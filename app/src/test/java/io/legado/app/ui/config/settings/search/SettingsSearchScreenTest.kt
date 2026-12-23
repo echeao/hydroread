@@ -58,7 +58,7 @@ class SettingsSearchScreenTest {
             }
         }
         compose.onNodeWithText(app.getString(R.string.settings_search_prompt)).assertIsDisplayed()
-        val setting = if (browseAll) ReadSetting.MenuIcons else ReadSetting.VolumeKeys
+        val setting = if (browseAll) ReadSetting.TocSplitLength else ReadSetting.VolumeKeys
         val title = app.getString(setting.titleRes)
         val query = if (browseAll) app.getString(R.string.read_config) else title
         compose.onNode(hasSetTextAction()).performTextInput(query)

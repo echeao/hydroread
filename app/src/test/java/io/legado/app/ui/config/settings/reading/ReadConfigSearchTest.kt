@@ -79,10 +79,10 @@ class ReadConfigSearchTest {
         compose.onNodeWithText(RuntimeEnvironment.getApplication().getString(R.string.volume_key_page))
             .performClick()
         assertEquals(ReadConfigIntent.VolumeKeyPageChanged(false), lastIntent)
-        compose.runOnIdle { target.value = ReadSetting.MenuIcons.id }
-        compose.onNodeWithTag("setting:${ReadSetting.MenuIcons.id}").assertIsDisplayed()
+        compose.runOnIdle { target.value = ReadSetting.TocSplitLength.id }
+        compose.onNodeWithTag("setting:${ReadSetting.TocSplitLength.id}").assertIsDisplayed()
         restore.emulateSavedInstanceStateRestore()
-        compose.onNodeWithTag("setting:${ReadSetting.MenuIcons.id}").assertIsDisplayed()
+        compose.onNodeWithTag("setting:${ReadSetting.TocSplitLength.id}").assertIsDisplayed()
         compose.runOnIdle { target.value = ReadSetting.Orientation.id }
         compose.onNodeWithTag("setting:${ReadSetting.Orientation.id}").assertIsDisplayed()
     }

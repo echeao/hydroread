@@ -54,7 +54,7 @@ class SettingsSearchNavigationTest {
     }
 
     @Test fun `new target route survives serialization and legacy route remains an object`() {
-        val target: MainRoute = MainRouteSettingsReadTarget(ReadSetting.MenuIcons.id)
+        val target: MainRoute = MainRouteSettingsReadTarget(ReadSetting.TocSplitLength.id)
         assertEquals(target, Json.decodeFromString<MainRoute>(Json.encodeToString(target)))
         val legacy: MainRoute = MainRouteSettingsRead
         assertEquals(legacy, Json.decodeFromString<MainRoute>(Json.encodeToString(legacy)))
