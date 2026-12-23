@@ -6,9 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -16,15 +13,12 @@ import androidx.lifecycle.SavedStateHandle
 import io.legado.app.R
 import io.legado.app.domain.model.settings.AppShellSettings
 import io.legado.app.domain.model.settings.AppUiConfiguration
-import io.legado.app.domain.model.settings.NavigationAnimationStyle
-import io.legado.app.domain.model.settings.TextAnimationLevel
-import io.legado.app.ui.config.settings.reading.ReadSetting
 import io.legado.app.ui.config.otherConfig.OtherConfigIntent
 import io.legado.app.ui.config.otherConfig.OtherConfigScreen
 import io.legado.app.ui.config.otherConfig.OtherConfigUiState
-import io.legado.app.ui.config.themeConfig.ThemeConfigScreen
+import io.legado.app.ui.config.settings.reading.ReadSetting
 import io.legado.app.ui.config.themeConfig.ThemeConfigIntent
-import io.legado.app.ui.config.themeConfig.ThemeConfigSheet
+import io.legado.app.ui.config.themeConfig.ThemeConfigScreen
 import io.legado.app.ui.config.themeConfig.ThemeConfigUiState
 import io.legado.app.ui.main.MainDestination
 import io.legado.app.ui.theme.AppTheme
@@ -114,21 +108,37 @@ class ExtendedSettingsSearchTest {
     }
 
     @Test
-    fun `text animation level can be selected and previewed in Material`() =
-        selectTextAnimation("material")
-
-    private fun selectTextAnimation(engine: String) {
+    fun `default home page remains selectable and removed geek options are absent from catalog`() {
         val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
-        val target = requireNotNull(SettingsSearchCatalog.find("theme.text_animation_level"))
-        var shell by mutableStateOf(AppShellSettings(composeEngine = engine))
+        for (removedId in listOf(
+            "theme.main_navigation_settings",
+            "theme.nav_label_mode",
+            "theme.theme_config_nav_icons",
+            "theme.tabletInterface",
+            "theme.multi_pane_layout",
+            "theme.navigation_animation",
+            "theme.predictive_back",
+            "theme.reader_shared_element",
+            "theme.text_animation_level",
+            "theme.book_info_follow_cover_color",
+            "cover.cover_show_shadow",
+            "cover.text_color.day",
+            "cover.cover_show_name.night",
+            "other.anti_alias",
+            "other.record_heap_dump_t",
+        )) {
+            assertNull("Removed setting should not remain in catalog: $removedId", SettingsSearchCatalog.find(removedId))
+        }
+        val target = requireNotNull(SettingsSearchCatalog.find("theme.default_home_page"))
+        var shell by mutableStateOf(AppShellSettings())
         compose.setContent {
             AppTheme(AppUiConfiguration(appShell = shell)) {
                 SettingsSearchTargetScope(target) {
                     ThemeConfigScreen(
                         ThemeConfigUiState(appShell = shell),
                         { intent ->
-                            if (intent is ThemeConfigIntent.SetTextAnimationLevel) {
-                                shell = shell.copy(textAnimationLevel = intent.level)
+                            if (intent is ThemeConfigIntent.SetDefaultHomePage) {
+                                shell = shell.copy(defaultHomePage = intent.route)
                             }
                         },
                         {}, {}, {},
@@ -136,152 +146,21 @@ class ExtendedSettingsSearchTest {
                 }
             }
         }
-        val row = hasAnyAncestor(hasTestTag("setting:theme.text_animation_level"))
-        compose.onNode(hasText(app.getString(R.string.text_animation_level)) and hasClickAction() and row)
+        val row = hasAnyAncestor(hasTestTag("setting:theme.default_home_page"))
+        compose.onNode(hasText(app.getString(R.string.default_home_page)) and hasClickAction() and row)
+            .assertIsDisplayed()
             .performTouchInput { click() }
-        compose.onNodeWithText(app.getString(R.string.text_animation_strong)).assertIsDisplayed().performClick()
-        compose.runOnIdle {
-            assertEquals(TextAnimationLevel.Strong, shell.textAnimationLevel)
-            assertEquals(engine, shell.composeEngine)
-        }
-    }
-
-    @Test
-    fun `navigation animation dropdown selects smooth slide in native theme`() =
-        selectNavigationAnimation("material")
-
-    private fun selectNavigationAnimation(engine: String) {
-        val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
-        val target = requireNotNull(SettingsSearchCatalog.find("theme.navigation_animation"))
-        var shell by mutableStateOf(AppShellSettings(composeEngine = engine))
-        compose.setContent {
-            AppTheme(AppUiConfiguration(appShell = shell)) {
-                SettingsSearchTargetScope(target) {
-                    ThemeConfigScreen(
-                        ThemeConfigUiState(appShell = shell),
-                        { intent ->
-                            if (intent is ThemeConfigIntent.SetNavigationAnimationStyle) {
-                                shell = shell.copy(navigationAnimationStyle = intent.style)
-                            }
-                        },
-                        {}, {}, {},
-                    )
-                }
-            }
-        }
-        val row = hasAnyAncestor(hasTestTag("setting:theme.navigation_animation"))
-        compose.onNode(hasText(app.getString(R.string.navigation_animation)) and hasClickAction() and row)
-            .performTouchInput { click() }
-        compose.onNodeWithText("AOSP").assertDoesNotExist()
-        compose.onNodeWithText(app.getString(R.string.navigation_animation_scale)).assertIsDisplayed()
-        // 导航动画枚举沿用 NavigationAnimationStyle.Miuix，前端已去品牌化为「柔和滑动」
-        compose.onNode(hasText("柔和滑动") and hasClickAction())
+        compose.onNode(hasText(app.getString(MainDestination.Explore.labelId)) and hasClickAction())
             .assertIsDisplayed()
             .performTouchInput { click() }
         compose.runOnIdle {
-            assertEquals(NavigationAnimationStyle.Miuix, shell.navigationAnimationStyle)
-            assertEquals(engine, shell.composeEngine)
+            assertEquals(MainDestination.Explore.route, shell.defaultHomePage)
         }
     }
 
-    @Test
-    fun `dragging a navigation item reorders it within the Material navigation order sheet`() =
-        verifyNavigationReorder("material")
-
-    private fun verifyNavigationReorder(engine: String) {
-        val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
-        val target = requireNotNull(SettingsSearchCatalog.find("theme.main_navigation_settings"))
-        var shell by mutableStateOf(AppShellSettings(composeEngine = engine, showHome = false))
-        var sheet by mutableStateOf<ThemeConfigSheet?>(null)
-        val events = mutableListOf<ThemeConfigIntent>()
-        compose.setContent {
-            AppTheme(AppUiConfiguration(appShell = shell)) {
-                SettingsSearchTargetScope(target) {
-                    ThemeConfigScreen(
-                        ThemeConfigUiState(appShell = shell, activeSheet = sheet),
-                        { intent ->
-                            events += intent
-                            when (intent) {
-                                is ThemeConfigIntent.ShowSheet -> sheet = intent.sheet
-                                ThemeConfigIntent.DismissSheet -> sheet = null
-                                is ThemeConfigIntent.SetMainNavigationOrder ->
-                                    shell = shell.copy(mainNavigationOrder = intent.routes)
-                                is ThemeConfigIntent.SetMainDestinationVisible -> {
-                                    assertEquals(MainDestination.Explore.route, intent.route)
-                                    shell = shell.copy(showDiscovery = intent.visible)
-                                }
-                                else -> Unit
-                            }
-                        },
-                        {}, {}, {},
-                    )
-                }
-            }
-        }
-        val entry = hasAnyAncestor(hasTestTag("setting:theme.main_navigation_settings"))
-        val exploreTitle = app.getString(MainDestination.Explore.labelId)
-        val bookshelfTitle = app.getString(MainDestination.Bookshelf.labelId)
-        val exploreSwitch = compose.onNodeWithContentDescription(
-            app.getString(R.string.theme_navigation_item_visibility, exploreTitle),
-        )
-        exploreSwitch.assertDoesNotExist()
-        compose.onNode(hasClickAction() and entry).performClick()
-        exploreSwitch.assertIsOn()
-        for (destination in listOf(MainDestination.Bookshelf, MainDestination.My)) {
-            val title = app.getString(destination.labelId)
-            compose.onNodeWithContentDescription(app.getString(R.string.theme_navigation_item_visibility, title))
-                .assertIsOn()
-                .assertIsNotEnabled()
-        }
-        val exploreRow = compose.onNodeWithContentDescription(app.getString(R.string.a11y_reorder_named, exploreTitle))
-        val bookshelfRow = compose.onNodeWithContentDescription(app.getString(R.string.a11y_reorder_named, bookshelfTitle))
-        MainDestination.mainDestinations.forEach { destination ->
-            val title = app.getString(destination.labelId)
-            compose.onNodeWithContentDescription(app.getString(R.string.a11y_reorder_named, title))
-                .assertIsDisplayed()
-                .assert(!hasClickAction())
-        }
-        compose.runOnIdle { assertEquals(listOf(ThemeConfigIntent.ShowSheet(ThemeConfigSheet.NavigationOrder)), events) }
-        val distance = exploreRow.fetchSemanticsNode().boundsInRoot.center.y -
-            bookshelfRow.fetchSemanticsNode().boundsInRoot.center.y
-        bookshelfRow.performTouchInput { down(center) }
-        compose.mainClock.advanceTimeBy(650)
-        bookshelfRow.performTouchInput { moveBy(Offset(0f, distance)) }
-        compose.mainClock.advanceTimeBy(100)
-        bookshelfRow.performTouchInput { up() }
-
-        compose.runOnIdle {
-            assertEquals("explore,bookshelf,my", shell.mainNavigationOrder)
-            assertTrue(events.drop(1).all { it is ThemeConfigIntent.SetMainNavigationOrder })
-        }
-        exploreRow.assert(
-            SemanticsMatcher.expectValue(
-                SemanticsProperties.StateDescription,
-                app.getString(R.string.a11y_reorder_position, 1, MainDestination.mainDestinations.size),
-            ),
-        )
-
-        exploreSwitch.performTouchInput { click() }
-        exploreSwitch.assertIsOff()
-        compose.runOnIdle {
-            assertEquals("explore,bookshelf,my", shell.mainNavigationOrder)
-            assertEquals(listOf(ThemeConfigIntent.SetMainDestinationVisible(MainDestination.Explore.route, false)),
-                events.filterIsInstance<ThemeConfigIntent.SetMainDestinationVisible>())
-        }
-
-        val moveDown = exploreRow.fetchSemanticsNode().config[SemanticsActions.CustomActions]
-            .single { it.label == app.getString(R.string.a11y_move_down) }
-        compose.runOnIdle {
-            assertTrue(moveDown.action())
-            assertEquals("bookshelf,explore,my", shell.mainNavigationOrder)
-        }
-    }
-
-    private fun assertThemeUnchanged(events: List<ThemeConfigIntent>, shell: AppShellSettings = AppShellSettings()) {
-        for (event in events) when (event) {
-            ThemeConfigIntent.DismissSheet -> Unit
-            is ThemeConfigIntent.SetMainNavigationOrder -> assertEquals(shell.mainNavigationOrder, event.routes)
-            else -> fail("Unexpected setting mutation: $event")
+    private fun assertThemeUnchanged(events: List<ThemeConfigIntent>) {
+        for (event in events) {
+            fail("Unexpected setting mutation: $event")
         }
     }
 
@@ -324,7 +203,7 @@ class ExtendedSettingsSearchTest {
             compose.onNode(hasText(title) and hasClickAction() and
                 hasAnyAncestor(hasTestTag("settings-search-result:$id"))).performClick()
             compose.onNodeWithTag("setting:$id").assertIsDisplayed()
-            assertThemeUnchanged(themeEvents, shell)
+            assertThemeUnchanged(themeEvents)
             assertTrue(otherEvents.isEmpty())
             restore.emulateSavedInstanceStateRestore()
             compose.onNodeWithTag("setting:$id").assertIsDisplayed()

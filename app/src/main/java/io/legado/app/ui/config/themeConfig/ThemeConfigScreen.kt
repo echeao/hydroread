@@ -1,115 +1,72 @@
 package io.legado.app.ui.config.themeConfig
 
-import io.legado.app.ui.config.settings.search.SearchableSetting
-import io.legado.app.ui.config.settings.search.SearchableSettingsList
-import android.annotation.SuppressLint
-import android.content.Context
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BrightnessMedium
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
 import io.legado.app.R
-import io.legado.app.domain.model.settings.NavigationAnimationStyle
-import io.legado.app.domain.model.settings.TextAnimationLevel
+import io.legado.app.domain.model.settings.AppShellSettings
 import io.legado.app.domain.model.settings.ThemeSettings
 import io.legado.app.domain.model.settings.isEyeProtectionConfigured
-import io.legado.app.ui.theme.LegadoTheme
-import io.legado.app.ui.theme.ThemeResolver
+import io.legado.app.ui.config.settings.search.SearchableSetting
+import io.legado.app.ui.config.settings.search.SearchableSettingsList
+import io.legado.app.ui.main.MainDestination
+import io.legado.app.ui.theme.HyperShapes
+import io.legado.app.ui.theme.HyperThemeModeSegmentedBar
+import io.legado.app.ui.theme.HyperThemePaletteGrid
+import io.legado.app.ui.theme.LocalHyperColors
+import io.legado.app.ui.theme.ThemeMode
 import io.legado.app.ui.theme.adaptiveContentPadding
-import io.legado.app.ui.theme.resolveHyperColors
-import io.legado.app.ui.theme.toMaterialColorScheme
 import io.legado.app.ui.widget.components.AppScaffold
 import io.legado.app.ui.widget.components.FontFolderState
 import io.legado.app.ui.widget.components.FontSelectSheet
 import io.legado.app.ui.widget.components.SplicedColumnGroup
 import io.legado.app.ui.widget.components.alert.AppAlertDialog
-import io.legado.app.ui.widget.components.card.InfoCard
-import io.legado.app.ui.widget.components.dialog.ColorPickerSheet
 import io.legado.app.ui.widget.components.dialog.TimePickerDialog
-import io.legado.app.ui.widget.components.icon.AppIcon
-import io.legado.app.ui.widget.components.icon.AppIcons
 import io.legado.app.ui.widget.components.modalBottomSheet.SheetAction
 import io.legado.app.ui.widget.components.settingItem.ClickableSettingItem
 import io.legado.app.ui.widget.components.settingItem.DropdownListSettingItem
 import io.legado.app.ui.widget.components.settingItem.SliderSettingItem
 import io.legado.app.ui.widget.components.settingItem.SwitchSettingItem
-import io.legado.app.ui.widget.components.text.AppText
 import io.legado.app.ui.widget.components.topbar.GlassMediumFlexibleTopAppBar
 import io.legado.app.ui.widget.components.topbar.GlassTopAppBarDefaults
 import io.legado.app.ui.widget.components.topbar.TopBarNavigationButton
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThemeConfigScreen(
     state: ThemeConfigUiState,
     onIntent: (ThemeConfigIntent) -> Unit,
     onBackClick: () -> Unit,
-    onNavigateToCustomTheme: () -> Unit,
-    onNavigateToThemeManage: () -> Unit,
-    useNavigationRail: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") onNavigateToCustomTheme: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onNavigateToThemeManage: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") useNavigationRail: Boolean = false,
 ) {
     val appShell = state.appShell
     val theme = state.theme
     val scrollBehavior = GlassTopAppBarDefaults.defaultScrollBehavior()
-    val context = LocalContext.current
     val resources = LocalResources.current
     fun updateTheme(transform: (ThemeSettings) -> ThemeSettings) =
         onIntent(ThemeConfigIntent.UpdateTheme(transform))
     val fontFolderState = remember(state.fontFolder) {
-        FontFolderState.Loaded(state.fontFolder.takeIf { it.isNotEmpty() }?.let(android.net.Uri::parse))
+        FontFolderState.Loaded(state.fontFolder.takeIf { it.isNotEmpty() }?.let(Uri::parse))
     }
 
     AppScaffold(
@@ -132,21 +89,21 @@ fun ThemeConfigScreen(
             )
         ) {
             item("theme-palette") {
-                val hyperColors = io.legado.app.ui.theme.LocalHyperColors.current
+                val hyperColors = LocalHyperColors.current
 
                 // HyperOS 4 家族外观卡：与首次启动引导页同源的 8 套主题色盘 4×2 网格 + 三段式深浅切换器
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
-                        .clip(io.legado.app.ui.theme.HyperShapes.Card)
+                        .clip(HyperShapes.Card)
                         .background(hyperColors.surfaceCard)
                         .then(
                             if (hyperColors.isDark) {
                                 Modifier.border(
                                     0.5.dp,
                                     hyperColors.hairline,
-                                    io.legado.app.ui.theme.HyperShapes.Card,
+                                    HyperShapes.Card,
                                 )
                             } else {
                                 Modifier
@@ -156,7 +113,7 @@ fun ThemeConfigScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     SearchableSetting("theme.theme") {
-                        io.legado.app.ui.theme.HyperThemePaletteGrid(
+                        HyperThemePaletteGrid(
                             activePaletteId = theme.appTheme,
                             onSelectPalette = { paletteId ->
                                 onIntent(ThemeConfigIntent.SelectTheme(paletteId))
@@ -166,8 +123,8 @@ fun ThemeConfigScreen(
 
                     // 三段式深浅模式切换器（暗色默认锁定 OLED 纯黑）
                     SearchableSetting("theme.theme_mode") {
-                        io.legado.app.ui.theme.HyperThemeModeSegmentedBar(
-                            selectedMode = io.legado.app.ui.theme.ThemeMode.fromStorageValue(appShell.themeMode),
+                        HyperThemeModeSegmentedBar(
+                            selectedMode = ThemeMode.fromStorageValue(appShell.themeMode),
                             onSelectMode = { mode ->
                                 onIntent(ThemeConfigIntent.SetThemeMode(mode.storageValue))
                             },
@@ -175,7 +132,6 @@ fun ThemeConfigScreen(
                     }
                 }
 
-                // 氢阅读统一采用 HyperOS 4 家族 8 套色盘 + 默认 OLED 纯黑暗色，移除旧重构提示横幅与冗余纯黑开关
                 SplicedColumnGroup {
                     SearchableSetting("theme.change_icon") {
                         ClickableSettingItem(
@@ -189,8 +145,8 @@ fun ThemeConfigScreen(
                 }
             }
 
-            item("theme-fonts-background") {
-                SplicedColumnGroup(title = stringResource(R.string.theme_fonts_and_background)) {
+            item("theme-fonts") {
+                SplicedColumnGroup(title = "字体与字号") {
                     SearchableSetting("theme.font_setting") {
                         ClickableSettingItem(
                             title = stringResource(R.string.font_setting),
@@ -214,112 +170,40 @@ fun ThemeConfigScreen(
                             }
                         )
                     }
-                    // 氢阅读移除全局外壳背景图配置，仅保留阅读器内部纸张背景
                 }
             }
 
-            // 氢阅读统一收敛 HyperOS 4 顶栏与卡片几何规范，移除历史顶栏透明度/卡片描边/圆角魔改区块
-            item("theme-home-navigation") {
-                SplicedColumnGroup(title = stringResource(R.string.main_navigation_settings)) {
-                    MainNavigationSettingsSection(
-                        settings = appShell,
-                        onSetDefault = { onIntent(ThemeConfigIntent.SetDefaultHomePage(it)) },
-                        onSetLabelVisibilityMode = {
-                            onIntent(ThemeConfigIntent.SetLabelVisibilityMode(it))
-                        },
-                        onOpenNavIcons = {
-                            onIntent(ThemeConfigIntent.ShowSheet(ThemeConfigSheet.NavIcons))
-                        },
-                        onOpenNavigationOrder = {
-                            onIntent(ThemeConfigIntent.ShowSheet(ThemeConfigSheet.NavigationOrder))
-                        },
-                        navigationLayout = { appearance ->
-                            appearance()
-                        },
-                    )
-                }
-            }
+            item("theme-general-display") {
+                val visibleDestinations = MainDestination.ordered(appShell.mainNavigationOrder)
+                    .filter { it.isVisibleInAppShell(appShell) }
+                val selectedDefaultHome = appShell.defaultHomePage.takeIf { route ->
+                    visibleDestinations.any { it.route == route }
+                } ?: MainDestination.Bookshelf.route
 
-            item("theme-layout-motion") {
-                SplicedColumnGroup(title = stringResource(R.string.theme_layout_and_motion)) {
+                SplicedColumnGroup(title = "常规显示") {
+                    SearchableSetting("theme.default_home_page") {
+                        DropdownListSettingItem(
+                            title = stringResource(R.string.default_home_page),
+                            selectedValue = selectedDefaultHome,
+                            displayEntries = visibleDestinations
+                                .map { stringResource(it.labelId) }
+                                .toTypedArray(),
+                            entryValues = visibleDestinations
+                                .map { it.route }
+                                .toTypedArray(),
+                            onValueChange = {
+                                onIntent(ThemeConfigIntent.SetDefaultHomePage(it))
+                            },
+                        )
+                    }
                     SearchableSetting("theme.show_status") {
                         SwitchSettingItem(
                             title = stringResource(R.string.show_status),
                             checked = appShell.showStatusBar,
                             onCheckedChange = {
-                                onIntent(
-                                    ThemeConfigIntent.SetShowStatusBar(it)
-                                )
+                                onIntent(ThemeConfigIntent.SetShowStatusBar(it))
                             }
                         )
-                    }
-                    SearchableSetting("theme.tabletInterface") {
-                        DropdownListSettingItem(
-                            title = stringResource(R.string.tabletInterface),
-                            selectedValue = appShell.tabletInterface,
-                            displayEntries = stringArrayResource(R.array.tabletInterface),
-                            entryValues = stringArrayResource(R.array.tabletInterface_value),
-                            onValueChange = {
-                                onIntent(
-                                    ThemeConfigIntent.SetTabletInterface(it)
-                                )
-                            }
-                        )
-                    }
-                    SearchableSetting("theme.multi_pane_layout") {
-                        DropdownListSettingItem(
-                            title = stringResource(R.string.multi_pane_layout),
-                            selectedValue = appShell.multiPaneMode,
-                            displayEntries = stringArrayResource(R.array.multi_pane_layout_entries),
-                            entryValues = stringArrayResource(R.array.multi_pane_layout_values),
-                            onValueChange = { onIntent(ThemeConfigIntent.SetMultiPaneMode(it)) },
-                        )
-                    }
-                    SearchableSetting("theme.navigation_animation") {
-                        val styles = NavigationAnimationStyle.entries
-                        DropdownListSettingItem(
-                            title = stringResource(R.string.navigation_animation),
-                            selectedValue = appShell.navigationAnimationStyle.storedValue,
-                            displayEntries = styles.map { style ->
-                                when (style) {
-                                    NavigationAnimationStyle.Default -> stringResource(R.string.text_default)
-                                    // 沿用底层存储枚举值，前端展示去品牌化为「柔和滑动」
-                                    NavigationAnimationStyle.Miuix -> "柔和滑动"
-                                    NavigationAnimationStyle.Scale -> stringResource(R.string.navigation_animation_scale)
-                                }
-                            }.toTypedArray(),
-                            entryValues = styles.map { it.storedValue }.toTypedArray(),
-                            onValueChange = {
-                                onIntent(ThemeConfigIntent.SetNavigationAnimationStyle(
-                                    NavigationAnimationStyle.fromStoredValue(it)
-                                ))
-                            }
-                        )
-                    }
-                    SearchableSetting("theme.predictive_back") {
-                        SwitchSettingItem(
-                            title = stringResource(R.string.predictive_back),
-                            description = stringResource(R.string.predictive_back_summary),
-                            checked = appShell.predictiveBackEnabled,
-                            onCheckedChange = {
-                                onIntent(
-                                    ThemeConfigIntent.SetPredictiveBackEnabled(it)
-                                )
-                            }
-                        )
-                    }
-                    SearchableSetting("theme.reader_shared_element") {
-                        SwitchSettingItem(
-                            title = stringResource(R.string.reader_shared_element),
-                            description = stringResource(R.string.reader_shared_element_summary),
-                            checked = appShell.readerSharedElementEnabled,
-                            onCheckedChange = {
-                                onIntent(ThemeConfigIntent.SetReaderSharedElementEnabled(it))
-                            }
-                        )
-                    }
-                    TextAnimationSettings(appShell.textAnimationLevel) { level ->
-                        onIntent(ThemeConfigIntent.SetTextAnimationLevel(level))
                     }
                 }
             }
@@ -418,55 +302,6 @@ fun ThemeConfigScreen(
                 }
             }
 
-            item("theme-book-details") {
-                SplicedColumnGroup(title = stringResource(R.string.book_info_page)) {
-                    SearchableSetting("theme.book_info_follow_cover_color") {
-                        SwitchSettingItem(
-                            title = stringResource(R.string.book_info_follow_cover_color),
-                            description = stringResource(R.string.book_info_follow_cover_color_summary),
-                            checked = theme.bookInfoFollowCoverColor,
-                            onCheckedChange = { value ->
-                                updateTheme { it.copy(bookInfoFollowCoverColor = value) }
-                            }
-                        )
-                    }
-                    SearchableSetting("theme.book_info_network_cover_background") {
-                        DropdownListSettingItem(
-                            title = stringResource(R.string.book_info_network_cover_background),
-                            selectedValue = theme.bookInfoNetworkCoverBackground,
-                            displayEntries = stringArrayResource(R.array.book_info_background_blur_entries),
-                            entryValues = stringArrayResource(R.array.book_info_background_blur_values),
-                            onValueChange = { value ->
-                                updateTheme { it.copy(bookInfoNetworkCoverBackground = value) }
-                            }
-                        )
-                    }
-                    SearchableSetting("theme.book_info_default_cover_background") {
-                        DropdownListSettingItem(
-                            title = stringResource(R.string.book_info_default_cover_background),
-                            selectedValue = theme.bookInfoDefaultCoverBackground,
-                            displayEntries = stringArrayResource(R.array.book_info_background_blur_entries),
-                            entryValues = stringArrayResource(R.array.book_info_background_blur_values),
-                            onValueChange = { value ->
-                                updateTheme { it.copy(bookInfoDefaultCoverBackground = value) }
-                            }
-                        )
-                    }
-                }
-                SplicedColumnGroup(title = stringResource(R.string.theme_book_relationships)) {
-                    SearchableSetting("theme.book_info_author_search_fallback") {
-                        SwitchSettingItem(
-                            title = stringResource(R.string.book_info_author_search_fallback),
-                            description = stringResource(R.string.book_info_author_search_fallback_summary),
-                            checked = theme.bookInfoAuthorSearchFallback,
-                            onCheckedChange = { value ->
-                                updateTheme { it.copy(bookInfoAuthorSearchFallback = value) }
-                            }
-                        )
-                    }
-                }
-            }
-
             item("theme-reset-defaults") {
                 SplicedColumnGroup {
                     SearchableSetting("theme.theme_config_reset_defaults") {
@@ -514,164 +349,11 @@ fun ThemeConfigScreen(
         )
     }
 
-
-    val backgroundImageSheet = state.activeSheet as? ThemeConfigSheet.BackgroundImage
-    val backgroundImageTarget = backgroundImageSheet?.target
-    fun requestImage(dark: Boolean) {
-        when (backgroundImageTarget) {
-            BackgroundImageTarget.App ->
-                onIntent(ThemeConfigIntent.RequestBackgroundImage(dark))
-
-            BackgroundImageTarget.LargeContainer ->
-                onIntent(
-                    ThemeConfigIntent.RequestContainerBackgroundImage(
-                        ContainerBackgroundTarget.LargeContainer,
-                        dark
-                    )
-                )
-
-            BackgroundImageTarget.Item ->
-                onIntent(
-                    ThemeConfigIntent.RequestContainerBackgroundImage(
-                        ContainerBackgroundTarget.Item,
-                        dark
-                    )
-                )
-
-            null -> Unit
-        }
-    }
-
-    fun removeImage(dark: Boolean) {
-        when (backgroundImageTarget) {
-            BackgroundImageTarget.App ->
-                onIntent(ThemeConfigIntent.RemoveBackground(dark))
-
-            BackgroundImageTarget.LargeContainer ->
-                onIntent(
-                    ThemeConfigIntent.RemoveContainerBackground(
-                        ContainerBackgroundTarget.LargeContainer,
-                        dark
-                    )
-                )
-
-            BackgroundImageTarget.Item ->
-                onIntent(
-                    ThemeConfigIntent.RemoveContainerBackground(
-                        ContainerBackgroundTarget.Item,
-                        dark
-                    )
-                )
-
-            null -> Unit
-        }
-    }
-    BackgroundImageManageSheet(
-        show = backgroundImageSheet != null,
-        onDismissRequest = { onIntent(ThemeConfigIntent.DismissSheet) },
-        title = when (backgroundImageTarget) {
-            BackgroundImageTarget.App -> stringResource(R.string.background_image)
-            BackgroundImageTarget.LargeContainer -> "大容器背景图片"
-            BackgroundImageTarget.Item -> "项目背景图片"
-            null -> ""
-        },
-        lightPath = when (backgroundImageTarget) {
-            BackgroundImageTarget.App -> theme.backgroundImageLight
-            BackgroundImageTarget.LargeContainer -> theme.largeContainerBackgroundImageLight
-            BackgroundImageTarget.Item -> theme.itemBackgroundImageLight
-            null -> null
-        },
-        darkPath = when (backgroundImageTarget) {
-            BackgroundImageTarget.App -> theme.backgroundImageDark
-            BackgroundImageTarget.LargeContainer -> theme.largeContainerBackgroundImageDark
-            BackgroundImageTarget.Item -> theme.itemBackgroundImageDark
-            null -> null
-        },
-        extraOption = when (backgroundImageTarget) {
-            BackgroundImageTarget.App -> BackgroundImageExtraOption.Blur(
-                lightTitle = "日间背景图片虚化",
-                darkTitle = "夜间背景图片虚化",
-                lightValue = theme.backgroundImageBlurring,
-                darkValue = theme.backgroundImageDarkBlurring,
-                onLightChange = { value -> updateTheme { it.copy(backgroundImageBlurring = value) } },
-                onDarkChange = { value -> updateTheme { it.copy(backgroundImageDarkBlurring = value) } },
-            )
-
-            BackgroundImageTarget.LargeContainer -> BackgroundImageExtraOption.Opacity(
-                title = "大容器背景图透明度",
-                value = theme.appColumnBackgroundOpacity,
-                onValueChange = { value -> updateTheme { it.copy(appColumnBackgroundOpacity = value) } },
-            )
-
-            BackgroundImageTarget.Item -> BackgroundImageExtraOption.Opacity(
-                title = "项目背景图透明度",
-                value = theme.glassCardBackgroundOpacity,
-                onValueChange = { value -> updateTheme { it.copy(glassCardBackgroundOpacity = value) } },
-            )
-
-            null -> null
-        },
-        onSelectLight = { requestImage(false) },
-        onSelectDark = { requestImage(true) },
-        onRemoveLight = { removeImage(false) },
-        onRemoveDark = { removeImage(true) },
-    )
-
-    MainNavigationOrderSheet(
-        show = state.activeSheet == ThemeConfigSheet.NavigationOrder,
-        settings = appShell,
-        onDismissRequest = { onIntent(ThemeConfigIntent.DismissSheet) },
-        onSetVisible = { route, visible ->
-            onIntent(ThemeConfigIntent.SetMainDestinationVisible(route, visible))
-        },
-        onSetOrder = { onIntent(ThemeConfigIntent.SetMainNavigationOrder(it)) },
-    )
-
-    NavIconManageSheet(
-        show = state.activeSheet == ThemeConfigSheet.NavIcons,
-        settings = appShell,
-        onDismissRequest = { onIntent(ThemeConfigIntent.DismissSheet) },
-        onSelectIcon = { onIntent(ThemeConfigIntent.RequestNavigationIcon(it)) },
-        onClearIcon = { onIntent(ThemeConfigIntent.SelectNavigationIcon(it, "")) },
-    )
-
-
     LauncherIconPickerSheet(
         show = state.activeSheet == ThemeConfigSheet.LauncherIcon,
         selectedValue = appShell.launcherIcon,
         onDismissRequest = { onIntent(ThemeConfigIntent.DismissSheet) },
         onValueChange = { onIntent(ThemeConfigIntent.SelectLauncherIcon(it)) }
-    )
-
-    ColorPickerSheet(
-        show = state.activeSheet == ThemeConfigSheet.DividerColor,
-        initialColor = theme.itemDividerColor,
-        onDismissRequest = { onIntent(ThemeConfigIntent.DismissSheet) },
-        onColorSelected = { value ->
-            updateTheme { it.copy(itemDividerColor = value) }
-            onIntent(ThemeConfigIntent.DismissSheet)
-        }
-    )
-
-    val baseCardBorderColorSheet = state.activeSheet as? ThemeConfigSheet.BaseCardBorderColor
-    ColorPickerSheet(
-        show = baseCardBorderColorSheet != null,
-        initialColor = if (baseCardBorderColorSheet?.dark == true) {
-            theme.baseCardBorderColorNight
-        } else {
-            theme.baseCardBorderColor
-        },
-        onDismissRequest = { onIntent(ThemeConfigIntent.DismissSheet) },
-        onColorSelected = { value ->
-            updateTheme {
-                if (baseCardBorderColorSheet?.dark == true) {
-                    it.copy(baseCardBorderColorNight = value)
-                } else {
-                    it.copy(baseCardBorderColor = value)
-                }
-            }
-            onIntent(ThemeConfigIntent.DismissSheet)
-        }
     )
 
     FontSelectSheet(
@@ -694,31 +376,11 @@ fun ThemeConfigScreen(
         folderContentDescription = stringResource(R.string.select_folder),
         emptyText = stringResource(R.string.theme_config_no_font_files),
     )
-
 }
 
-@Composable
-private fun TextAnimationSettings(
-    level: TextAnimationLevel,
-    onLevelChange: (TextAnimationLevel) -> Unit,
-) {
-    SearchableSetting("theme.text_animation_level") {
-        DropdownListSettingItem(
-            title = stringResource(R.string.text_animation_level),
-            selectedValue = level.storedValue,
-            displayEntries = TextAnimationLevel.entries.map {
-                stringResource(
-                    when (it) {
-                        TextAnimationLevel.Slide -> R.string.text_animation_slide
-                        TextAnimationLevel.Off -> R.string.close
-                        TextAnimationLevel.Subtle -> R.string.text_animation_subtle
-                        TextAnimationLevel.Standard -> R.string.text_animation_standard
-                        TextAnimationLevel.Strong -> R.string.text_animation_strong
-                    }
-                )
-            }.toTypedArray(),
-            entryValues = TextAnimationLevel.entries.map { it.storedValue }.toTypedArray(),
-            onValueChange = { onLevelChange(TextAnimationLevel.fromStoredValue(it)) },
-        )
-    }
+private fun MainDestination.isVisibleInAppShell(settings: AppShellSettings): Boolean = when (this) {
+    MainDestination.Home -> settings.showHome
+    MainDestination.Explore -> settings.showDiscovery
+    MainDestination.Rss -> settings.showRss
+    MainDestination.Bookshelf, MainDestination.My -> true
 }

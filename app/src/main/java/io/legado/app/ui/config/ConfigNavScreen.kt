@@ -86,11 +86,13 @@ fun ConfigNavScreen(
                 SplicedColumnGroup(title = "显示与阅读") {
                     ClickableSettingItem(
                         title = stringResource(R.string.theme_setting),
+                        description = "配色方案、深浅模式、字体与护眼",
                         imageVector = Icons.Outlined.Palette,
                         onClick = onNavigateToTheme,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.read_config),
+                        description = "屏幕方向、翻页控制与亮度调节",
                         imageVector = Icons.AutoMirrored.Outlined.MenuBook,
                         onClick = onNavigateToRead,
                     )
@@ -102,6 +104,7 @@ fun ConfigNavScreen(
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.cover_config),
+                        description = "封面加载策略、默认封面与角标显示",
                         imageVector = Icons.Outlined.Image,
                         onClick = onNavigateToCover,
                     )
@@ -113,11 +116,13 @@ fun ConfigNavScreen(
                 SplicedColumnGroup(title = "数据与同步") {
                     ClickableSettingItem(
                         title = stringResource(R.string.download_cache_config),
+                        description = "离线缓存并发、预下载与空间清理",
                         imageVector = Icons.Outlined.Download,
                         onClick = onNavigateToDownloadCache,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.backup_restore),
+                        description = "WebDAV 云端同步与本地备份恢复",
                         imageVector = Icons.Outlined.CloudSync,
                         onClick = onNavigateToBackup,
                     )
@@ -129,16 +134,19 @@ fun ConfigNavScreen(
                 SplicedColumnGroup(title = "高级与隐私") {
                     ClickableSettingItem(
                         title = stringResource(R.string.ai_config),
+                        description = "模型服务配置、章节摘要与提示词",
                         imageVector = Icons.Outlined.AutoAwesome,
                         onClick = onNavigateToAi,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.privacy),
+                        description = "本地锁屏验证、通知与后台权限",
                         imageVector = Icons.Outlined.Security,
                         onClick = onNavigateToPrivate,
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.other_setting),
+                        description = "语言、启动行为、书库目录与系统维护",
                         imageVector = Icons.Outlined.Tune,
                         onClick = onNavigateToOther,
                     )

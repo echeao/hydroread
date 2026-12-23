@@ -76,6 +76,10 @@ class CoverConfigViewModel(
                 updateSettings { it.copy(showNameDark = intent.value) }
             is CoverConfigIntent.SetShowAuthorDark ->
                 updateSettings { it.copy(showAuthorDark = intent.value) }
+            is CoverConfigIntent.SetShowDefaultCoverName ->
+                updateSettings { it.copy(showName = intent.value, showNameDark = intent.value) }
+            is CoverConfigIntent.SetShowDefaultCoverAuthor ->
+                updateSettings { it.copy(showAuthor = intent.value, showAuthorDark = intent.value) }
             is CoverConfigIntent.SetTextColor ->
                 updateSettings { it.copy(textColor = intent.value) }
             is CoverConfigIntent.SetShadowColor ->

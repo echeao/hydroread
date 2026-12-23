@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.invalidateDraw
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -89,10 +90,15 @@ data class HyperHighlightIndication(
         override fun onAttach() {
             coroutineScope.launch {
                 interactionSource.interactions.collectLatest { interaction ->
-                    when (interaction) {
-                        is PressInteraction.Press -> isPressed = true
+                    val next = when (interaction) {
+                        is PressInteraction.Press -> true
                         is PressInteraction.Release,
-                        is PressInteraction.Cancel -> isPressed = false
+                        is PressInteraction.Cancel -> false
+                        else -> isPressed
+                    }
+                    if (next != isPressed) {
+                        isPressed = next
+                        invalidateDraw()
                     }
                 }
             }

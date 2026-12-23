@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.toArgb
@@ -46,6 +47,8 @@ class HyperBackdropState(
     var sourceRootOffset by mutableStateOf(Offset.Zero)
         internal set
 
+    private var rawVersion: Long = 0L
+
     /** 源层内容版本号：由滚动或内容重绘驱动递增 */
     var sourceVersion by mutableLongStateOf(0L)
         internal set
@@ -54,8 +57,13 @@ class HyperBackdropState(
     var samplingEnabled by mutableStateOf(true)
         internal set
 
+    internal fun markSourceDirty() {
+        rawVersion += 1L
+        sourceVersion = rawVersion
+    }
+
     fun invalidate() {
-        sourceVersion++
+        markSourceDirty()
     }
 }
 
@@ -138,13 +146,14 @@ fun Modifier.hyperBlurSource(
                 state.sourceRootOffset = pos
             }
         }
+        .graphicsLayer()
         .drawWithContent {
             val layer = state.sourceLayer
             layer.record {
                 drawRect(color = baseColor)
                 this@drawWithContent.drawContent()
             }
-            state.sourceVersion++
+            state.markSourceDirty()
             drawLayer(layer)
         }
 }
@@ -217,6 +226,7 @@ fun Modifier.hyperGlassSurface(
                 overlayRootOffset = pos
             }
         }
+        .graphicsLayer()
         .drawBehind {
             val w = size.width.toInt()
             val h = size.height.toInt()

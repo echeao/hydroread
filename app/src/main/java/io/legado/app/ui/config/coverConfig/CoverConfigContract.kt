@@ -44,6 +44,8 @@ sealed interface CoverConfigIntent {
     data class SetShowAuthor(val value: Boolean) : CoverConfigIntent
     data class SetShowNameDark(val value: Boolean) : CoverConfigIntent
     data class SetShowAuthorDark(val value: Boolean) : CoverConfigIntent
+    data class SetShowDefaultCoverName(val value: Boolean) : CoverConfigIntent
+    data class SetShowDefaultCoverAuthor(val value: Boolean) : CoverConfigIntent
     data class SetTextColor(val value: Int) : CoverConfigIntent
     data class SetShadowColor(val value: Int) : CoverConfigIntent
     data class SetTextColorDark(val value: Int) : CoverConfigIntent

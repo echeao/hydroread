@@ -22,6 +22,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,7 +72,24 @@ fun GlassMediumFlexibleTopAppBar(
 
     val containerColor = GlassDefaults.secondaryColorOr { GlassTopAppBarDefaults.containerColor() }
     val scrolledColor = GlassDefaults.secondaryColorOr { GlassTopAppBarDefaults.scrolledContainerColor() }
-    val fraction = scrollBehavior?.collapsedFraction ?: 0f
+    val m3State = (scrollBehavior as? M3GlassScrollBehavior)?.m3Behavior?.state
+    if (navigationIcon == null && m3State != null) {
+        // 固定 52dp 一级 Tab 顶栏不会挂载 M3 MediumFlexibleTopAppBar，
+        // 必须主动将 heightOffsetLimit 锁为 0f，避免 ExitUntilCollapsedScrollBehavior 的 onPreScroll 吞噬全部上滑手势
+        SideEffect {
+            if (m3State.heightOffsetLimit != 0f) {
+                m3State.heightOffsetLimit = 0f
+            }
+            if (m3State.heightOffset != 0f) {
+                m3State.heightOffset = 0f
+            }
+        }
+    }
+    val fraction = if (navigationIcon == null && m3State != null) {
+        m3State.overlappedFraction.coerceIn(0f, 1f)
+    } else {
+        scrollBehavior?.collapsedFraction ?: 0f
+    }
     val animatedColor = lerp(containerColor, scrolledColor, fraction)
 
     val finalModifier = if (configuration.isEInkTheme) {
