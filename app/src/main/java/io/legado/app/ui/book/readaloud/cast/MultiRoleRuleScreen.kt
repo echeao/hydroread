@@ -21,20 +21,18 @@ import io.legado.app.ui.widget.components.topbar.TopBarNavigationButton
 /**
  * 朗读设置 hub（设置 → 朗读设置）。
  *
- * 只做菜单跳转：声音池、背景音乐池、变声器、胶囊外观、引擎、角色识别各自是独立页面。
- * 角色声音池 / 背景音乐池 / 朗读胶囊外观在阅读界面的「朗读设置」卡片里也各有一个入口
- * （角色与配乐 / 常规 tab）；这里是设置侧的完整入口，两处指向同一批页面。
+ * 精简保留语音引擎与音色、朗读悬浮胶囊外观两个核心入口；其余多角色与配乐回调保留签名以兼容导航调用方。
  */
 @Composable
 fun MultiRoleRuleRouteScreen(
     onBackClick: () -> Unit,
-    onNavigateToVoicePool: () -> Unit,
-    onNavigateToRecognition: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onNavigateToVoicePool: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onNavigateToRecognition: () -> Unit,
     onNavigateToEngines: () -> Unit,
-    onNavigateToBgmPool: () -> Unit,
-    onNavigateToVoiceEffect: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onNavigateToBgmPool: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onNavigateToVoiceEffect: () -> Unit,
     onNavigateToCapsuleStyle: () -> Unit,
-    onNavigateToRegexCast: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onNavigateToRegexCast: () -> Unit,
 ) {
     val scrollBehavior = GlassTopAppBarDefaults.defaultScrollBehavior()
     AppScaffold(
@@ -56,36 +54,8 @@ fun MultiRoleRuleRouteScreen(
                 bottom = 120.dp,
             ),
         ) {
-            item {
+            item("aloud-general") {
                 SplicedColumnGroup {
-                    SearchableSetting("aloud.cast_voice_pool") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.cast_voice_pool),
-                            description = stringResource(R.string.cast_voice_pool_summary),
-                            onClick = onNavigateToVoicePool,
-                        )
-                    }
-                    SearchableSetting("aloud.cast_bgm_pool") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.cast_bgm_pool),
-                            description = stringResource(R.string.cast_bgm_pool_summary),
-                            onClick = onNavigateToBgmPool,
-                        )
-                    }
-                    SearchableSetting("aloud.voice_effect") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.voice_effect),
-                            description = stringResource(R.string.voice_effect_hub_summary),
-                            onClick = onNavigateToVoiceEffect,
-                        )
-                    }
-                    SearchableSetting("aloud.capsule_style_title") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.capsule_style_title),
-                            description = stringResource(R.string.capsule_style_hub_summary),
-                            onClick = onNavigateToCapsuleStyle,
-                        )
-                    }
                     SearchableSetting("aloud.read_aloud_engines_and_voices") {
                         ClickableSettingItem(
                             title = stringResource(R.string.read_aloud_engines_and_voices),
@@ -93,18 +63,11 @@ fun MultiRoleRuleRouteScreen(
                             onClick = onNavigateToEngines,
                         )
                     }
-                    SearchableSetting("aloud.multi_role_recognition") {
+                    SearchableSetting("aloud.capsule_style_title") {
                         ClickableSettingItem(
-                            title = stringResource(R.string.multi_role_recognition),
-                            description = stringResource(R.string.multi_role_recognition_summary),
-                            onClick = onNavigateToRecognition,
-                        )
-                    }
-                    SearchableSetting("aloud.regex_cast_rule") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.regex_cast_rule),
-                            description = stringResource(R.string.regex_cast_rule_summary),
-                            onClick = onNavigateToRegexCast,
+                            title = stringResource(R.string.capsule_style_title),
+                            description = stringResource(R.string.capsule_style_hub_summary),
+                            onClick = onNavigateToCapsuleStyle,
                         )
                     }
                 }

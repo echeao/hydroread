@@ -98,7 +98,7 @@ fun ConfigNavScreen(
                     )
                     ClickableSettingItem(
                         title = stringResource(R.string.aloud_config),
-                        description = stringResource(R.string.multi_role_rule_summary),
+                        description = "语音引擎、音色与朗读悬浮胶囊",
                         imageVector = Icons.Outlined.RecordVoiceOver,
                         onClick = onNavigateToReadAloud,
                     )

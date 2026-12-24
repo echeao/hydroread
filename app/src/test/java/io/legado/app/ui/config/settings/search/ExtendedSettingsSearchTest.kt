@@ -139,6 +139,11 @@ class ExtendedSettingsSearchTest {
             "backup.backup_ignore",
             "backup.menu_import_old_version",
             "backup.only_latest_backup_t",
+            "aloud.cast_voice_pool",
+            "aloud.cast_bgm_pool",
+            "aloud.voice_effect",
+            "aloud.multi_role_recognition",
+            "aloud.regex_cast_rule",
         )) {
             assertNull("Removed setting should not remain in catalog: $removedId", SettingsSearchCatalog.find(removedId))
         }
