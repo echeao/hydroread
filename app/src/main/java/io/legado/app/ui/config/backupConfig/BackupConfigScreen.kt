@@ -167,7 +167,7 @@ fun BackupConfigScreen(
                 bottom = 120.dp,
             ),
         ) {
-            item {
+            item("backup-webdav") {
                 SplicedColumnGroup(title = stringResource(R.string.web_dav_set)) {
                     SearchableSetting("backup.web_dav_url") {
                         InputSettingItem(
@@ -183,22 +183,6 @@ fun BackupConfigScreen(
                             title = stringResource(R.string.web_dav_account),
                             description = stringResource(R.string.web_dav_account_d),
                             onClick = { onIntent(BackupConfigIntent.OpenWebDavAuth) },
-                        )
-                    }
-                    SearchableSetting("backup.sub_dir") {
-                        InputSettingItem(
-                            title = stringResource(R.string.sub_dir),
-                            value = settings.webDavDir,
-                            defaultValue = "legado",
-                            onConfirm = { onIntent(BackupConfigIntent.SetWebDavDir(it)) },
-                        )
-                    }
-                    SearchableSetting("backup.webdav_device_name") {
-                        InputSettingItem(
-                            title = stringResource(R.string.webdav_device_name),
-                            value = settings.webDavDeviceName,
-                            defaultValue = "",
-                            onConfirm = { onIntent(BackupConfigIntent.SetWebDavDeviceName(it)) },
                         )
                     }
                     SearchableSetting("backup.test_sync_t") {
@@ -249,6 +233,8 @@ fun BackupConfigScreen(
                         )
                     }
                 }
+            }
+            item("backup-local") {
                 SplicedColumnGroup(title = stringResource(R.string.backup_restore)) {
                     SearchableSetting("backup.backup_path") {
                         ClickableSettingItem(
@@ -282,28 +268,6 @@ fun BackupConfigScreen(
                             title = stringResource(R.string.restore_ignore),
                             description = stringResource(R.string.restore_ignore_summary),
                             onClick = { onIntent(BackupConfigIntent.OpenIgnoreDialog) },
-                        )
-                    }
-                    SearchableSetting("backup.backup_ignore") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.backup_ignore),
-                            description = stringResource(R.string.backup_ignore_summary),
-                            onClick = { onIntent(BackupConfigIntent.OpenBackupIgnoreDialog) },
-                        )
-                    }
-                    SearchableSetting("backup.menu_import_old_version") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.menu_import_old_version),
-                            description = stringResource(R.string.import_old_summary),
-                            onClick = { onIntent(BackupConfigIntent.RequestImportOldData) },
-                        )
-                    }
-                    SearchableSetting("backup.only_latest_backup_t") {
-                        SwitchSettingItem(
-                            title = stringResource(R.string.only_latest_backup_t),
-                            description = stringResource(R.string.only_latest_backup_s),
-                            checked = settings.onlyLatestBackup,
-                            onCheckedChange = { onIntent(BackupConfigIntent.SetOnlyLatestBackup(it)) },
                         )
                     }
                 }
@@ -386,30 +350,6 @@ private fun BackupConfigSheets(
         },
         onConfirm = { onIntent(BackupConfigIntent.SaveIgnoreItems) },
         onDismissRequest = { onIntent(BackupConfigIntent.SaveIgnoreItems) },
-    )
-    IgnoreItemsSheet(
-        show = state.activeSheet == BackupConfigSheet.IgnoreBackupItems,
-        title = stringResource(R.string.backup_ignore),
-        ignoreItems = state.backupIgnoreItems,
-        dbIgnoreItems = state.backupDbIgnoreItems,
-        onToggleIgnoreItem = { key, value ->
-            onIntent(
-                BackupConfigIntent.ToggleBackupIgnoreItem(
-                    key,
-                    value
-                )
-            )
-        },
-        onToggleDbIgnoreItem = { key, value ->
-            onIntent(
-                BackupConfigIntent.ToggleBackupDbIgnoreItem(
-                    key,
-                    value
-                )
-            )
-        },
-        onConfirm = { onIntent(BackupConfigIntent.SaveBackupIgnoreItems) },
-        onDismissRequest = { onIntent(BackupConfigIntent.SaveBackupIgnoreItems) },
     )
 }
 

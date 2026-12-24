@@ -16,6 +16,9 @@ import io.legado.app.domain.model.settings.AppUiConfiguration
 import io.legado.app.ui.config.otherConfig.OtherConfigIntent
 import io.legado.app.ui.config.otherConfig.OtherConfigScreen
 import io.legado.app.ui.config.otherConfig.OtherConfigUiState
+import io.legado.app.ui.config.privateConfig.PrivateConfigIntent
+import io.legado.app.ui.config.privateConfig.PrivateConfigScreen
+import io.legado.app.ui.config.privateConfig.PrivateConfigUiState
 import io.legado.app.ui.config.settings.reading.ReadSetting
 import io.legado.app.ui.config.themeConfig.ThemeConfigIntent
 import io.legado.app.ui.config.themeConfig.ThemeConfigScreen
@@ -126,6 +129,16 @@ class ExtendedSettingsSearchTest {
             "cover.cover_show_name.night",
             "other.anti_alias",
             "other.record_heap_dump_t",
+            "other.background_battery_optimization_title",
+            "download.cache_book_threads_num_title",
+            "download.pre_download_prev",
+            "download.bitmap_cache_size",
+            "download.image_retain_number",
+            "backup.sub_dir",
+            "backup.webdav_device_name",
+            "backup.backup_ignore",
+            "backup.menu_import_old_version",
+            "backup.only_latest_backup_t",
         )) {
             assertNull("Removed setting should not remain in catalog: $removedId", SettingsSearchCatalog.find(removedId))
         }
@@ -231,5 +244,34 @@ class ExtendedSettingsSearchTest {
         compose.onNodeWithText(app.getString(R.string.settings_search_prerequisite,
             app.getString(item.titleRes), app.getString(R.string.eye_protection_enabled))).assertIsDisplayed()
         assertThemeUnchanged(themeEvents)
+    }
+
+    @Test fun `hidden privacy password option locates master switch without a mutation`() {
+        val app = RuntimeEnvironment.getApplication().also { it.injectAsAppCtx() }
+        val item = requireNotNull(SettingsSearchCatalog.find("private.set_local_password"))
+        val events = mutableListOf<PrivateConfigIntent>()
+        compose.setContent {
+            AppTheme(AppUiConfiguration()) {
+                SettingsSearchTargetScope(item) {
+                    PrivateConfigScreen(
+                        state = PrivateConfigUiState(
+                            settings = io.legado.app.domain.model.settings.PrivateAccessSettings(enabled = false),
+                        ),
+                        onIntent = events::add,
+                        onBackClick = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag("setting:private.private_feature_enabled").assertIsDisplayed()
+        compose.onNodeWithTag("setting:private.set_local_password").assertDoesNotExist()
+        compose.onNodeWithText(
+            app.getString(
+                R.string.settings_search_prerequisite,
+                app.getString(item.titleRes),
+                app.getString(R.string.private_feature_enabled),
+            )
+        ).assertIsDisplayed()
+        assertTrue("Unexpected privacy mutation: $events", events.isEmpty())
     }
 }

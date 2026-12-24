@@ -186,23 +186,6 @@ fun OtherConfigScreen(
                         )
                     }
 
-                    SearchableSetting("other.background_battery_optimization_title") {
-                        ClickableSettingItem(
-                            title = stringResource(R.string.background_battery_optimization_title),
-                            description = stringResource(
-                                if (state.isBatteryIgnored) R.string.battery_optimization_status_ignored
-                                else R.string.battery_optimization_status_not_ignored
-                            ),
-                            onClick = {
-                                onIntent(
-                                    OtherConfigIntent.ShowOverlay(
-                                        OtherConfigOverlay.BatteryOptimizationGuide
-                                    )
-                                )
-                            }
-                        )
-                    }
-
                     SearchableSetting("other.clear_webview_data") {
                         ClickableSettingItem(
                             title = stringResource(R.string.clear_webview_data),
