@@ -1,14 +1,8 @@
 package io.legado.app.ui.book.read.sheet
 
 import android.content.Context
-import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,32 +11,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.AlignHorizontalLeft
 import androidx.compose.material.icons.automirrored.filled.AlignHorizontalRight
-import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.FormatIndentIncrease
 import androidx.compose.material.icons.automirrored.filled.Segment
 import androidx.compose.material.icons.filled.AlignHorizontalCenter
-import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.CleanHands
-import androidx.compose.material.icons.filled.Comment
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.CopyAll
 import androidx.compose.material.icons.filled.FormatAlignJustify
 import androidx.compose.material.icons.filled.FormatColorText
-import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatLineSpacing
 import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.FormatUnderlined
-import androidx.compose.material.icons.filled.Height
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LineWeight
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Minimize
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SpaceBar
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -51,9 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -61,52 +41,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.legado.app.R
 import io.legado.app.constant.ReadTipType
-import io.legado.app.data.repository.ReadSettingsRepository
 import io.legado.app.ui.book.read.ConfigUpdate
 import io.legado.app.ui.book.read.ReadBookIntent
-import io.legado.app.ui.book.read.ReadBookSheet
 import io.legado.app.ui.book.read.ReadSheetConfigUiState
-import io.legado.app.ui.theme.LegadoTheme
-import io.legado.app.ui.widget.components.AppSlider
-import io.legado.app.ui.widget.components.AppTextField
-import io.legado.app.ui.widget.components.FontFolderState
-import io.legado.app.ui.widget.components.FontSelectSheet
 import io.legado.app.ui.widget.components.SectionTitle
-import io.legado.app.ui.widget.components.ValueStepper
-import io.legado.app.ui.widget.components.alert.AppAlertDialog
-import io.legado.app.ui.widget.components.card.NormalCard
 import io.legado.app.ui.widget.components.dialog.ColorPickerSheet
 import io.legado.app.ui.widget.components.dialog.CustomTipDialog
 import io.legado.app.ui.widget.components.settingItem.TinyClickableSettingItem
-import io.legado.app.ui.widget.components.settingItem.TinyColorModeSettingItem
 import io.legado.app.ui.widget.components.settingItem.TinyColorSettingItem
 import io.legado.app.ui.widget.components.settingItem.TinyDropdownSettingItem
 import io.legado.app.ui.widget.components.settingItem.TinySliderSettingItem
 import io.legado.app.ui.widget.components.settingItem.TinySwitchSettingItem
-import io.legado.app.ui.widget.components.text.AppText
-import io.legado.app.utils.getCompatColor
-import io.legado.app.utils.takePersistablePermissionSafely
-import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
-import kotlin.math.roundToInt
 
 // region Modal target sealed interface
 
 /** Identifies which color picker to show in the typography page. */
 internal sealed interface TypographyColorTarget {
     data object Text : TypographyColorTarget
-    data object TextAccent : TypographyColorTarget
-    data object Title : TypographyColorTarget
-    data object TitleNight : TypographyColorTarget
-    data object Header : TypographyColorTarget
-    data object HeaderNight : TypographyColorTarget
-    data object Footer : TypographyColorTarget
-    data object FooterNight : TypographyColorTarget
-    data object Divider : TypographyColorTarget
 }
 
 // endregion
@@ -118,84 +71,29 @@ private fun FontWeightSetting(
     value: Int,
     onValueChange: (Int) -> Unit,
 ) {
-    // 0 常规 / 1 粗体 / 2 细体，其余 100..900 为自定义可变字重
-    val isCustom = value !in 0..2
-    var sliderValue by remember(value) {
-        mutableFloatStateOf(
-            when (value) {
-                2 -> 300f
-                0 -> 400f
-                1 -> 900f
-                else -> value.coerceIn(100, 900).toFloat()
-            }
-        )
+    // 0 常规 / 1 粗体 / 2 细体；历史自定义字重 100..900 就近归档到三档预设。
+    val selectedPreset = when (value) {
+        in 0..2 -> value.toString()
+        else -> when {
+            value <= 350 -> "2"
+            value >= 600 -> "1"
+            else -> "0"
+        }
     }
     val weightEntries = stringArrayResource(R.array.text_font_weight)
 
-    Column {
-        TinyDropdownSettingItem(
-            title = stringResource(R.string.font_weight_text),
-            selectedValue = if (isCustom) "-1" else value.toString(),
-            // 自定义时直接显示当前字重数值，而不是笼统的“自定义”
-            selectedDisplay = if (isCustom) sliderValue.toInt().toString() else null,
-            displayEntries = arrayOf(
-                weightEntries[2],
-                weightEntries[0],
-                weightEntries[1],
-                stringResource(R.string.custom),
-            ),
-            entryValues = arrayOf("2", "0", "1", "-1"),
-            imageVector = Icons.Default.LineWeight,
-            onValueChange = {
-                val v = it.toInt()
-                onValueChange(if (v == -1) sliderValue.toInt() else v)
-            },
-        )
-
-        AnimatedVisibility(visible = isCustom) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                AppText(
-                    text = stringResource(R.string.font_weight_custom_description),
-                    style = LegadoTheme.typography.labelSmallEmphasized,
-                    color = LegadoTheme.colorScheme.onSurfaceVariant,
-                )
-                NormalCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
-                    cornerRadius = 12.dp,
-                ) {
-                    ValueStepper(
-                        value = sliderValue,
-                        displayValue = sliderValue,
-                        valueRange = 100f..900f,
-                        onValueChange = {
-                            sliderValue = it
-                            onValueChange(it.toInt())
-                        },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 12.dp),
-                        content = {
-                            AppSlider(
-                                value = sliderValue,
-                                onValueChange = { sliderValue = it },
-                                onValueChangeFinished = { onValueChange(sliderValue.toInt()) },
-                                valueRange = 100f..900f,
-                                modifier = Modifier.weight(1f),
-                            )
-                        },
-                    )
-                }
-            }
-        }
-    }
+    TinyDropdownSettingItem(
+        title = stringResource(R.string.font_weight_text),
+        selectedValue = selectedPreset,
+        displayEntries = arrayOf(
+            weightEntries[2],
+            weightEntries[0],
+            weightEntries[1],
+        ),
+        entryValues = arrayOf("2", "0", "1"),
+        imageVector = Icons.Default.LineWeight,
+        onValueChange = { onValueChange(it.toInt()) },
+    )
 }
 
 @Composable
@@ -261,20 +159,16 @@ private fun PaddingSliders(
 
 // endregion
 
-// region Tab composables (placeholders — content implemented in subsequent tasks)
+// region Tab composables
 
 @Composable
 internal fun TypographyBodyTab(
     config: ReadSheetConfigUiState,
     onIntent: (ReadBookIntent) -> Unit,
     onOpenFontSelect: () -> Unit,
-    onOpenShadowSet: () -> Unit,
-    onOpenUnderlineConfig: () -> Unit,
-    onOpenHighlightRule: () -> Unit,
     onOpenColorPicker: (TypographyColorTarget) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var textItalic by remember(config.textItalic) { mutableStateOf(config.textItalic) }
     var textBold by remember(config.textBold) { mutableIntStateOf(config.textBold) }
     var letterSpacing by remember(config.letterSpacing) { mutableFloatStateOf(config.letterSpacing) }
     var lineSpacing by remember(config.lineSpacing) { mutableFloatStateOf(config.lineSpacing.toFloat()) }
@@ -292,15 +186,6 @@ internal fun TypographyBodyTab(
             title = stringResource(R.string.select_font),
             imageVector = Icons.Default.TextFields,
             onClick = onOpenFontSelect,
-        )
-        TinySwitchSettingItem(
-            title = stringResource(R.string.read_config_italic),
-            checked = textItalic,
-            imageVector = Icons.Default.FormatItalic,
-            onCheckedChange = {
-                textItalic = it
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TextItalic(it)))
-            },
         )
         FontWeightSetting(
             value = textBold,
@@ -321,41 +206,11 @@ internal fun TypographyBodyTab(
                 onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.ChineseConverterType(it.toInt())))
             },
         )
-
-        // 颜色组
-        SectionTitle(title = stringResource(R.string.read_color))
         TinyColorSettingItem(
             title = stringResource(R.string.text_color),
             colorValue = config.textColor,
             imageVector = Icons.Default.FormatColorText,
             onClick = { onOpenColorPicker(TypographyColorTarget.Text) },
-        )
-        TinyColorSettingItem(
-            title = stringResource(R.string.text_accent_color),
-            colorValue = config.textAccentColor,
-            imageVector = Icons.Default.Palette,
-            onClick = { onOpenColorPicker(TypographyColorTarget.TextAccent) },
-        )
-
-        // 效果组
-        SectionTitle(title = stringResource(R.string.read_config_effects))
-        TinyClickableSettingItem(
-            title = stringResource(R.string.text_shadow_set),
-            description = stringResource(R.string.read_config_shadow_desc),
-            imageVector = Icons.Default.Layers,
-            onClick = onOpenShadowSet,
-        )
-        TinyClickableSettingItem(
-            title = stringResource(R.string.text_underline),
-            description = stringResource(R.string.read_config_underline_desc),
-            imageVector = Icons.Default.FormatUnderlined,
-            onClick = onOpenUnderlineConfig,
-        )
-        TinyClickableSettingItem(
-            title = stringResource(R.string.highlight_rule_config),
-            description = stringResource(R.string.read_config_regex_desc),
-            imageVector = Icons.Default.Tune,
-            onClick = onOpenHighlightRule,
         )
 
         // 间距组
@@ -407,9 +262,6 @@ internal fun TypographyBodyTab(
                 onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.ParagraphSpacing(value.toInt())))
             },
         )
-
-        // 对齐组
-        SectionTitle(title = stringResource(R.string.text_alignment))
         TinySwitchSettingItem(
             title = stringResource(R.string.text_full_justify),
             checked = config.textFullJustify,
@@ -418,25 +270,8 @@ internal fun TypographyBodyTab(
                 onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TextFullJustify(it)))
             },
         )
-        TinySwitchSettingItem(
-            title = stringResource(R.string.text_bottom_justify),
-            checked = config.textBottomJustify,
-            imageVector = Icons.Default.VerticalAlignBottom,
-            onCheckedChange = {
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TextBottomJustify(it)))
-            },
-        )
 
-        // 段评组：打开阅读页自己的气泡切换面板（样式、强制开关、管理入口都在里面）
-        SectionTitle(title = stringResource(R.string.bubble_config))
-        TinyClickableSettingItem(
-            title = stringResource(R.string.bubble_config),
-            description = stringResource(R.string.bubble_config_entry_summary),
-            imageVector = Icons.Default.Comment,
-            onClick = {
-                onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.BubbleStyle))
-            },
-        )
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -444,90 +279,23 @@ internal fun TypographyBodyTab(
 internal fun TypographyTitleTab(
     config: ReadSheetConfigUiState,
     onIntent: (ReadBookIntent) -> Unit,
-    onOpenTitleFontSelect: () -> Unit,
-    onOpenColorPicker: (TypographyColorTarget) -> Unit,
     sameTitleRemoved: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var titleMode by remember(config.titleMode) { mutableIntStateOf(config.titleMode) }
     var titleBold by remember(config.titleBold) { mutableIntStateOf(config.titleBold) }
-    var titleSegType by remember(config.titleSegType) { mutableIntStateOf(config.titleSegType) }
-    var titleSegDistance by remember(config.titleSegDistance) { mutableIntStateOf(config.titleSegDistance) }
-    var titleSegFlag by remember(config.titleSegFlag) { mutableStateOf(config.titleSegFlag) }
-    var titleSegScaling by remember(config.titleSegScaling) { mutableFloatStateOf(config.titleSegScaling) }
-    var titleLineSpacingExtra by remember(config.titleLineSpacingExtra) { mutableIntStateOf(config.titleLineSpacingExtra) }
-    var titleLineSpacingSub by remember(config.titleLineSpacingSub) { mutableIntStateOf(config.titleLineSpacingSub) }
     var titleTopSpacing by remember(config.titleTopSpacing) { mutableIntStateOf(config.titleTopSpacing) }
     var titleBottomSpacing by remember(config.titleBottomSpacing) { mutableIntStateOf(config.titleBottomSpacing) }
-
     var titleSize by remember(config.titleSize) { mutableIntStateOf(config.titleSize) }
-    var titleSizeRelative by remember(config.titleSizeRelative) { mutableStateOf(config.titleSizeRelative) }
-
-    var showFlagDialog by remember { mutableStateOf(false) }
-    var flagText by remember { mutableStateOf(titleSegFlag) }
+    val titleSizeRelative = config.titleSizeRelative
+    val minTitleSize = if (titleSizeRelative) 0 else 1
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
-        // 字体组
-        SectionTitle(title = stringResource(R.string.text_font))
-        TinyClickableSettingItem(
-            title = stringResource(R.string.select_font),
-            imageVector = Icons.Default.TextFields,
-            onClick = onOpenTitleFontSelect,
-        )
-        FontWeightSetting(
-            value = titleBold,
-            onValueChange = { value ->
-                titleBold = value
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleBold(value)))
-            },
-        )
-        TinyColorModeSettingItem(
-            title = stringResource(R.string.color),
-            dayColor = if (config.titleColor != 0) config.titleColor else config.textColorDay,
-            nightColor = if (config.titleColorNight != 0) config.titleColorNight else config.textColorNight,
-            imageVector = Icons.Default.Palette,
-            onClickColor = { isNight ->
-                if (isNight) {
-                    onOpenColorPicker(TypographyColorTarget.TitleNight)
-                } else {
-                    onOpenColorPicker(TypographyColorTarget.Title)
-                }
-            },
-        )
-        TinySliderSettingItem(
-            // 相对模式直接编辑相对正文的偏移量（与旧 View 的计数器一致），绝对模式编辑绝对字号。
-            title = stringResource(
-                if (titleSizeRelative) R.string.title_size_offset else R.string.font_size,
-            ),
-            value = titleSize.toFloat(),
-            valueRange = if (titleSizeRelative) 0f..60f else 1f..60f,
-            steps = if (titleSizeRelative) 59 else 58,
-            imageVector = Icons.Default.FormatSize,
-            valueFormat = { value ->
-                val size = value.toInt()
-                if (titleSizeRelative && size > 0) "+${size}sp" else "${size}sp"
-            },
-            onValueChange = { value ->
-                titleSize = value.toInt()
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleSize(titleSize)))
-            },
-        )
-        TinySwitchSettingItem(
-            title = stringResource(R.string.title_size_relative),
-            description = stringResource(R.string.title_size_relative_desc),
-            checked = titleSizeRelative,
-            imageVector = Icons.Default.Link,
-            onCheckedChange = { value ->
-                titleSizeRelative = value
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleSizeRelative(value)))
-            },
-        )
-
-        // 样式组（标题位置 + 分段 + 间距 + 去重）
+        // 样式组
         SectionTitle(title = stringResource(R.string.style))
         TinyDropdownSettingItem(
             title = stringResource(R.string.title_position),
@@ -544,57 +312,31 @@ internal fun TypographyTitleTab(
                 onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleMode(titleMode)))
             },
         )
-        TinyDropdownSettingItem(
-            title = stringResource(R.string.split_title_mode),
-            selectedValue = titleSegType.toString(),
-            displayEntries = arrayOf(
-                stringResource(R.string.close),
-                stringResource(R.string.split_title_by_position),
-                stringResource(R.string.split_title_by_flag),
-                stringResource(R.string.split_title_by_regex),
-            ),
-            entryValues = arrayOf("0", "1", "2", "3"),
-            imageVector = Icons.AutoMirrored.Filled.CallSplit,
-            onValueChange = {
-                titleSegType = it.toInt()
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleSegType(titleSegType)))
-            },
-        )
-        if (titleSegType == 1) {
-            TinySliderSettingItem(
-                title = stringResource(R.string.split_title_position),
-                value = titleSegDistance.toFloat(),
-                valueRange = 1f..20f,
-                steps = 18,
-                imageVector = Icons.Default.SpaceBar,
-                onValueChange = { value ->
-                    titleSegDistance = value.toInt()
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleSegDistance(titleSegDistance)))
-                },
-            )
-        }
-        if (titleSegType == 2 || titleSegType == 3) {
-            TinyClickableSettingItem(
-                title = stringResource(R.string.rule_segment),
-                description = titleSegFlag.ifBlank { stringResource(R.string.split_title_mode) },
-                imageVector = Icons.Default.Code,
-                onClick = { showFlagDialog = true },
-            )
-        }
         TinySliderSettingItem(
-            title = stringResource(R.string.subtitle_scale),
-            value = titleSegScaling,
-            valueRange = 0f..2f,
-            steps = 19,
-            stepSize = 0.1f,
-            imageVector = Icons.Default.AspectRatio,
-            valueFormat = { "%.1f".format(it) },
+            // 保留对历史相对/绝对模式的兼容解释，避免隐藏开关后滑块含义失配。
+            title = stringResource(
+                if (titleSizeRelative) R.string.title_size_offset else R.string.font_size,
+            ),
+            value = titleSize.coerceIn(minTitleSize, 60).toFloat(),
+            valueRange = if (titleSizeRelative) 0f..60f else 1f..60f,
+            steps = if (titleSizeRelative) 59 else 58,
+            imageVector = Icons.Default.FormatSize,
+            valueFormat = { value ->
+                val size = value.toInt()
+                if (titleSizeRelative && size > 0) "+${size}sp" else "${size}sp"
+            },
             onValueChange = { value ->
-                titleSegScaling = (value * 10).roundToInt() / 10f
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleSegScaling(titleSegScaling)))
+                titleSize = value.toInt().coerceIn(minTitleSize, 60)
+                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleSize(titleSize)))
             },
         )
-
+        FontWeightSetting(
+            value = titleBold,
+            onValueChange = { value ->
+                titleBold = value
+                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleBold(value)))
+            },
+        )
         TinySwitchSettingItem(
             title = stringResource(R.string.same_title_removed),
             checked = sameTitleRemoved,
@@ -604,29 +346,7 @@ internal fun TypographyTitleTab(
             },
         )
 
-        // 间距组
-        SectionTitle(title = stringResource(R.string.title_spacing))
-        TinySliderSettingItem(
-            title = stringResource(R.string.heading_spacing),
-            value = titleLineSpacingExtra.toFloat(),
-            valueRange = 0f..20f,
-            imageVector = Icons.Default.LineWeight,
-            onValueChange = { value ->
-                titleLineSpacingExtra = value.toInt()
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleLineSpacingExtra(titleLineSpacingExtra)))
-            },
-        )
-        TinySliderSettingItem(
-            title = stringResource(R.string.subtitle_margin),
-            value = titleLineSpacingSub.toFloat(),
-            valueRange = -30f..30f,
-            imageVector = Icons.Default.Height,
-            onValueChange = { value ->
-                titleLineSpacingSub = value.toInt()
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleLineSpacingSub(titleLineSpacingSub)))
-            },
-        )
-
+        // 边距组
         SectionTitle(title = stringResource(R.string.title_padding))
         TinySliderSettingItem(
             title = stringResource(R.string.title_margin_top),
@@ -659,38 +379,10 @@ internal fun TypographyTitleTab(
 
         Spacer(Modifier.height(8.dp))
     }
-
-    // Segmentation rule dialog
-    AppAlertDialog(
-        show = showFlagDialog,
-        onDismissRequest = { showFlagDialog = false },
-        title = stringResource(R.string.rule_segment),
-        content = {
-            AppTextField(
-                value = flagText,
-                onValueChange = { flagText = it },
-                singleLine = false,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-        confirmText = stringResource(android.R.string.ok),
-        onConfirm = {
-            titleSegFlag = flagText
-            onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleSegFlag(titleSegFlag)))
-            showFlagDialog = false
-        },
-        dismissText = stringResource(android.R.string.cancel),
-        onDismiss = { showFlagDialog = false },
-    )
 }
 
 @Composable
 internal fun TypographyHeaderTab(
-    config: ReadSheetConfigUiState,
-    onIntent: (ReadBookIntent) -> Unit,
-    onOpenHeaderFontSelect: () -> Unit,
-    onOpenColorPicker: (TypographyColorTarget) -> Unit,
-    onOpenCustomTip: (CustomTipTarget) -> Unit,
     headerMode: Int,
     headerLeft: Int,
     headerMiddle: Int,
@@ -754,47 +446,6 @@ internal fun TypographyHeaderTab(
             imageVector = Icons.Default.Minimize,
             onCheckedChange = { onShowHeaderLineChange(it) },
         )
-        TinyColorSettingItem(
-            title = stringResource(R.string.tip_divider_color),
-            description = stringResource(R.string.tip_divider_color_shared_desc),
-            colorValue = when (config.tipDividerColor) {
-                -1 -> context.getCompatColor(R.color.divider)
-                0 -> config.textColorDay
-                else -> config.tipDividerColor
-            },
-            imageVector = Icons.Default.Palette,
-            onClick = { onOpenColorPicker(TypographyColorTarget.Divider) },
-        )
-
-        SectionTitle(title = stringResource(R.string.text_typeface))
-        TinyClickableSettingItem(
-            title = stringResource(R.string.select_font),
-            imageVector = Icons.Default.TextFields,
-            onClick = onOpenHeaderFontSelect,
-        )
-        TinySliderSettingItem(
-            title = stringResource(R.string.font_size),
-            value = config.headerFontSize.toFloat(),
-            valueRange = 0f..100f,
-            imageVector = Icons.Default.FormatSize,
-            onValueChange = { value ->
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HeaderFontSize(value.toInt())))
-                onIntent(ReadBookIntent.SaveReadStyleConfig)
-            },
-        )
-        TinyColorModeSettingItem(
-            title = stringResource(R.string.color),
-            dayColor = if (config.tipHeaderColor != 0) config.tipHeaderColor else config.textColorDay,
-            nightColor = if (config.tipHeaderColorNight != 0) config.tipHeaderColorNight else config.textColorNight,
-            imageVector = Icons.Default.FormatColorText,
-            onClickColor = { isNight ->
-                if (isNight) {
-                    onOpenColorPicker(TypographyColorTarget.HeaderNight)
-                } else {
-                    onOpenColorPicker(TypographyColorTarget.Header)
-                }
-            },
-        )
 
         Spacer(Modifier.height(8.dp))
     }
@@ -802,11 +453,6 @@ internal fun TypographyHeaderTab(
 
 @Composable
 internal fun TypographyFooterTab(
-    config: ReadSheetConfigUiState,
-    onIntent: (ReadBookIntent) -> Unit,
-    onOpenFooterFontSelect: () -> Unit,
-    onOpenColorPicker: (TypographyColorTarget) -> Unit,
-    onOpenCustomTip: (CustomTipTarget) -> Unit,
     footerMode: Int,
     footerLeft: Int,
     footerMiddle: Int,
@@ -870,58 +516,6 @@ internal fun TypographyFooterTab(
             imageVector = Icons.Default.Minimize,
             onCheckedChange = { onShowFooterLineChange(it) },
         )
-        TinyColorSettingItem(
-            title = stringResource(R.string.tip_divider_color),
-            description = stringResource(R.string.tip_divider_color_shared_desc),
-            colorValue = when (config.tipDividerColor) {
-                -1 -> context.getCompatColor(R.color.divider)
-                0 -> config.textColorDay
-                else -> config.tipDividerColor
-            },
-            imageVector = Icons.Default.Palette,
-            onClick = { onOpenColorPicker(TypographyColorTarget.Divider) },
-        )
-
-        // 字体组
-        SectionTitle(title = stringResource(R.string.text_font))
-        TinySwitchSettingItem(
-            title = stringResource(R.string.apply_header_style),
-            checked = config.applyHeaderStyle,
-            imageVector = Icons.Default.CopyAll,
-            onCheckedChange = {
-                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.ApplyHeaderStyle(it)))
-            },
-        )
-        if (!config.applyHeaderStyle) {
-            TinyClickableSettingItem(
-                title = stringResource(R.string.select_font),
-                imageVector = Icons.Default.TextFields,
-                onClick = onOpenFooterFontSelect,
-            )
-            TinySliderSettingItem(
-                title = stringResource(R.string.font_size),
-                value = config.footerFontSize.toFloat(),
-                valueRange = 0f..100f,
-                imageVector = Icons.Default.FormatSize,
-                onValueChange = { value ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.FooterFontSize(value.toInt())))
-                    onIntent(ReadBookIntent.SaveReadStyleConfig)
-                },
-            )
-            TinyColorModeSettingItem(
-                title = stringResource(R.string.color),
-                dayColor = if (config.tipFooterColor != 0) config.tipFooterColor else config.textColorDay,
-                nightColor = if (config.tipFooterColorNight != 0) config.tipFooterColorNight else config.textColorNight,
-                imageVector = Icons.Default.FormatColorText,
-                onClickColor = { isNight ->
-                    if (isNight) {
-                        onOpenColorPicker(TypographyColorTarget.FooterNight)
-                    } else {
-                        onOpenColorPicker(TypographyColorTarget.Footer)
-                    }
-                },
-            )
-        }
 
         Spacer(Modifier.height(8.dp))
     }
@@ -931,26 +525,12 @@ internal fun TypographyFooterTab(
 internal fun TypographyMarginTab(
     config: ReadSheetConfigUiState,
     onIntent: (ReadBookIntent) -> Unit,
-    page: Int,
     modifier: Modifier = Modifier,
 ) {
-    // Body padding state
     var paddingTop by remember(config.paddingTop) { mutableFloatStateOf(config.paddingTop.toFloat()) }
     var paddingBottom by remember(config.paddingBottom) { mutableFloatStateOf(config.paddingBottom.toFloat()) }
     var paddingLeft by remember(config.paddingLeft) { mutableFloatStateOf(config.paddingLeft.toFloat()) }
     var paddingRight by remember(config.paddingRight) { mutableFloatStateOf(config.paddingRight.toFloat()) }
-
-    // Header padding state
-    var headerPaddingTop by remember(config.headerPaddingTop) { mutableFloatStateOf(config.headerPaddingTop.toFloat()) }
-    var headerPaddingBottom by remember(config.headerPaddingBottom) { mutableFloatStateOf(config.headerPaddingBottom.toFloat()) }
-    var headerPaddingLeft by remember(config.headerPaddingLeft) { mutableFloatStateOf(config.headerPaddingLeft.toFloat()) }
-    var headerPaddingRight by remember(config.headerPaddingRight) { mutableFloatStateOf(config.headerPaddingRight.toFloat()) }
-
-    // Footer padding state
-    var footerPaddingTop by remember(config.footerPaddingTop) { mutableFloatStateOf(config.footerPaddingTop.toFloat()) }
-    var footerPaddingBottom by remember(config.footerPaddingBottom) { mutableFloatStateOf(config.footerPaddingBottom.toFloat()) }
-    var footerPaddingLeft by remember(config.footerPaddingLeft) { mutableFloatStateOf(config.footerPaddingLeft.toFloat()) }
-    var footerPaddingRight by remember(config.footerPaddingRight) { mutableFloatStateOf(config.footerPaddingRight.toFloat()) }
 
     Column(
         modifier = modifier
@@ -958,73 +538,29 @@ internal fun TypographyMarginTab(
             .verticalScroll(rememberScrollState())
             .padding(top = 8.dp),
     ) {
-        when (page) {
-            0 -> PaddingSliders(
-                top = paddingTop, bottom = paddingBottom,
-                left = paddingLeft, right = paddingRight,
-                onTopChange = {
-                    paddingTop = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingTop(it.toInt())))
-                },
-                onBottomChange = {
-                    paddingBottom = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingBottom(it.toInt())))
-                },
-                onLeftChange = {
-                    paddingLeft = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingLeft(it.toInt())))
-                },
-                onRightChange = {
-                    paddingRight = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingRight(it.toInt())))
-                },
-            )
-
-            1 -> PaddingSliders(
-                top = headerPaddingTop, bottom = headerPaddingBottom,
-                left = headerPaddingLeft, right = headerPaddingRight,
-                maxValue = 300f,
-                onTopChange = {
-                    headerPaddingTop = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HeaderPaddingTop(it.toInt())))
-                },
-                onBottomChange = {
-                    headerPaddingBottom = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HeaderPaddingBottom(it.toInt())))
-                },
-                onLeftChange = {
-                    headerPaddingLeft = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HeaderPaddingLeft(it.toInt())))
-                },
-                onRightChange = {
-                    headerPaddingRight = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HeaderPaddingRight(it.toInt())))
-                },
-            )
-
-            else -> PaddingSliders(
-                top = footerPaddingTop, bottom = footerPaddingBottom,
-                left = footerPaddingLeft, right = footerPaddingRight,
-                maxValue = 300f,
-                onTopChange = {
-                    footerPaddingTop = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.FooterPaddingTop(it.toInt())))
-                },
-                onBottomChange = {
-                    footerPaddingBottom = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.FooterPaddingBottom(it.toInt())))
-                },
-                onLeftChange = {
-                    footerPaddingLeft = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.FooterPaddingLeft(it.toInt())))
-                },
-                onRightChange = {
-                    footerPaddingRight = it
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.FooterPaddingRight(it.toInt())))
-                },
-            )
-        }
-
+        PaddingSliders(
+            top = paddingTop,
+            bottom = paddingBottom,
+            left = paddingLeft,
+            right = paddingRight,
+            onTopChange = {
+                paddingTop = it
+                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingTop(it.toInt())))
+            },
+            onBottomChange = {
+                paddingBottom = it
+                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingBottom(it.toInt())))
+            },
+            onLeftChange = {
+                paddingLeft = it
+                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingLeft(it.toInt())))
+            },
+            onRightChange = {
+                paddingRight = it
+                onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingRight(it.toInt())))
+            },
+        )
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -1039,32 +575,9 @@ internal fun TypographyColorPickerSheet(
     onDismiss: () -> Unit,
     onIntent: (ReadBookIntent) -> Unit,
 ) {
-    val context = LocalContext.current
     val initialColor = remember(target, config) {
         when (target) {
             TypographyColorTarget.Text -> config.textColor
-            TypographyColorTarget.TextAccent -> config.textAccentColor
-            TypographyColorTarget.Title ->
-                if (config.titleColor != 0) config.titleColor else config.textColorDay
-            TypographyColorTarget.TitleNight ->
-                if (config.titleColorNight != 0) config.titleColorNight else config.textColorNight
-            TypographyColorTarget.Header ->
-                if (config.tipHeaderColor != 0) config.tipHeaderColor
-                else config.textColorDay
-            TypographyColorTarget.HeaderNight ->
-                if (config.tipHeaderColorNight != 0) config.tipHeaderColorNight
-                else config.textColorNight
-            TypographyColorTarget.Footer ->
-                if (config.tipFooterColor != 0) config.tipFooterColor
-                else config.textColorDay
-            TypographyColorTarget.FooterNight ->
-                if (config.tipFooterColorNight != 0) config.tipFooterColorNight
-                else config.textColorNight
-            TypographyColorTarget.Divider -> when (config.tipDividerColor) {
-                -1 -> context.getCompatColor(R.color.divider)
-                0 -> config.textColor
-                else -> config.tipDividerColor
-            }
         }
     }
 
@@ -1076,69 +589,9 @@ internal fun TypographyColorPickerSheet(
             when (target) {
                 TypographyColorTarget.Text ->
                     onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TextColor(color)))
-                TypographyColorTarget.TextAccent ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TextAccentColor(color)))
-                TypographyColorTarget.Title ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleColor(color)))
-                TypographyColorTarget.TitleNight ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TitleColorNight(color)))
-                TypographyColorTarget.Header ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TipHeaderColor(color)))
-                TypographyColorTarget.HeaderNight ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TipHeaderColorNight(color)))
-                TypographyColorTarget.Footer ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TipFooterColor(color)))
-                TypographyColorTarget.FooterNight ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TipFooterColorNight(color)))
-                TypographyColorTarget.Divider ->
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TipDividerColor(color)))
             }
             onDismiss()
         },
-    )
-}
-
-@Composable
-internal fun TypographyHeaderFontSelectSheet(
-    config: ReadSheetConfigUiState,
-    onDismiss: () -> Unit,
-    onIntent: (ReadBookIntent) -> Unit,
-) {
-    TypographyFontSelectSheet(
-        selectedFontPath = config.headerFont,
-        onSelectFont = { fileDoc ->
-            onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HeaderFont(fileDoc.uri.toString())))
-            onIntent(ReadBookIntent.SaveReadStyleConfig)
-            onDismiss()
-        },
-        onSelectSystemTypeface = {
-            onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HeaderFont("")))
-            onIntent(ReadBookIntent.SaveReadStyleConfig)
-            onDismiss()
-        },
-        onDismiss = onDismiss,
-    )
-}
-
-@Composable
-internal fun TypographyFooterFontSelectSheet(
-    config: ReadSheetConfigUiState,
-    onDismiss: () -> Unit,
-    onIntent: (ReadBookIntent) -> Unit,
-) {
-    TypographyFontSelectSheet(
-        selectedFontPath = config.footerFont,
-        onSelectFont = { fileDoc ->
-            onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.FooterFont(fileDoc.uri.toString())))
-            onIntent(ReadBookIntent.SaveReadStyleConfig)
-            onDismiss()
-        },
-        onSelectSystemTypeface = {
-            onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.FooterFont("")))
-            onIntent(ReadBookIntent.SaveReadStyleConfig)
-            onDismiss()
-        },
-        onDismiss = onDismiss,
     )
 }
 
@@ -1166,54 +619,6 @@ internal fun TypographyCustomTipDialog(
 // endregion
 
 // region Private helpers
-
-@Composable
-private fun TypographyFontSelectSheet(
-    selectedFontPath: String,
-    onSelectFont: (io.legado.app.utils.FileDoc) -> Unit,
-    onSelectSystemTypeface: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val readSettingsRepository: ReadSettingsRepository = koinInject()
-    val fontFolderContext = LocalContext.current
-    val fontFolderScope = rememberCoroutineScope()
-    val fontFolderLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        uri?.let {
-            // 少数 ROM 的文件选择器不给可持久化授权，则本次选择只在本次进程内有效
-            it.takePersistablePermissionSafely(
-                fontFolderContext,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION,
-            )
-            fontFolderScope.launch { readSettingsRepository.setFontFolder(it.toString()) }
-        }
-    }
-    val preferences by readSettingsRepository.preferences.collectAsStateWithLifecycle(
-        initialValue = null
-    )
-    val fontFolderState = remember(preferences) {
-        val pref = preferences
-        if (pref == null) {
-            FontFolderState.Loading
-        } else {
-            FontFolderState.Loaded(pref.fontFolder.takeIf { it.isNotEmpty() }?.toUri())
-        }
-    }
-    val systemTypefaces = stringArrayResource(R.array.system_typefaces)
-
-    FontSelectSheet(
-        show = true,
-        title = stringResource(R.string.select_font),
-        folderState = fontFolderState,
-        selectedFontPath = selectedFontPath,
-        onDismissRequest = onDismiss,
-        onSelectFont = onSelectFont,
-        onSelectSystemTypeface = onSelectSystemTypeface,
-        onOpenFolderPicker = { fontFolderLauncher.launch(null) },
-        systemTypefaces = systemTypefaces,
-    )
-}
 
 private fun applyTipValue(
     target: CustomTipTarget,

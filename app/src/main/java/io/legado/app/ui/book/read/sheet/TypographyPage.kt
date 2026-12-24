@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 /**
  * 阅读样式的分组配置页。
  *
- * 模态弹窗（FontSelectSheet / ColorPickerSheet / CustomTipDialog）状态上抛至本层级，
+ * 模态弹窗（ColorPickerSheet / CustomTipDialog）状态上抛至本层级，
  * 在 HorizontalPager 之外渲染，避免 clipToBounds 裁剪问题。
  */
 @Composable
@@ -57,10 +57,10 @@ fun TypographyPage(
     config: ReadSheetConfigUiState,
     onIntent: (ReadBookIntent) -> Unit,
     onOpenFontSelect: () -> Unit,
-    onOpenTitleFontSelect: () -> Unit,
-    onOpenShadowSet: () -> Unit,
-    onOpenUnderlineConfig: () -> Unit,
-    onOpenHighlightRule: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenTitleFontSelect: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenShadowSet: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenUnderlineConfig: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenHighlightRule: () -> Unit,
     sameTitleRemoved: Boolean = false,
     section: TypographySection = TypographySection.Typography,
     onOpenPaddingConfig: (() -> Unit)? = null,
@@ -70,7 +70,7 @@ fun TypographyPage(
     val pages = when (section) {
         TypographySection.Typography -> listOf(0, 1)
         TypographySection.Information -> listOf(2, 3)
-        TypographySection.Padding -> listOf(4, 5, 6)
+        TypographySection.Padding -> listOf(4)
     }
     val tabTitles = pages.map { page ->
         stringResource(
@@ -79,9 +79,7 @@ fun TypographyPage(
                 1 -> R.string.body_title
                 2 -> R.string.header
                 3 -> R.string.footer
-                4 -> R.string.main_body
-                5 -> R.string.header
-                else -> R.string.footer
+                else -> R.string.main_body
             }
         )
     }
@@ -90,8 +88,6 @@ fun TypographyPage(
 
     // Hoisted modal sheet state — rendered outside the pager to avoid clipToBounds clipping
     var activeColorPicker by remember { mutableStateOf<TypographyColorTarget?>(null) }
-    var activeHeaderFontSelect by remember { mutableStateOf(false) }
-    var activeFooterFontSelect by remember { mutableStateOf(false) }
     var activeCustomTip by remember { mutableStateOf<CustomTipTarget?>(null) }
 
     /**
@@ -227,9 +223,6 @@ fun TypographyPage(
                         config = config,
                         onIntent = onIntent,
                         onOpenFontSelect = onOpenFontSelect,
-                        onOpenShadowSet = onOpenShadowSet,
-                        onOpenUnderlineConfig = onOpenUnderlineConfig,
-                        onOpenHighlightRule = onOpenHighlightRule,
                         onOpenColorPicker = { activeColorPicker = it },
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
@@ -237,18 +230,11 @@ fun TypographyPage(
                     1 -> TypographyTitleTab(
                         config = config,
                         onIntent = onIntent,
-                        onOpenTitleFontSelect = onOpenTitleFontSelect,
-                        onOpenColorPicker = { activeColorPicker = it },
                         sameTitleRemoved = sameTitleRemoved,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
 
                     2 -> TypographyHeaderTab(
-                        config = config,
-                        onIntent = onIntent,
-                        onOpenHeaderFontSelect = { activeHeaderFontSelect = true },
-                        onOpenColorPicker = { activeColorPicker = it },
-                        onOpenCustomTip = { target: CustomTipTarget -> activeCustomTip = target },
                         headerMode = config.headerMode,
                         headerLeft = config.tipHeaderLeft,
                         headerMiddle = config.tipHeaderMiddle,
@@ -265,11 +251,6 @@ fun TypographyPage(
                     )
 
                     3 -> TypographyFooterTab(
-                        config = config,
-                        onIntent = onIntent,
-                        onOpenFooterFontSelect = { activeFooterFontSelect = true },
-                        onOpenColorPicker = { activeColorPicker = it },
-                        onOpenCustomTip = { target: CustomTipTarget -> activeCustomTip = target },
                         footerMode = config.footerMode,
                         footerLeft = config.tipFooterLeft,
                         footerMiddle = config.tipFooterMiddle,
@@ -285,10 +266,9 @@ fun TypographyPage(
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
 
-                    4, 5, 6 -> TypographyMarginTab(
+                    4 -> TypographyMarginTab(
                         config = config,
                         onIntent = onIntent,
-                        page = page - 4,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
 
@@ -305,24 +285,6 @@ fun TypographyPage(
             target = target,
             config = config,
             onDismiss = { activeColorPicker = null },
-            onIntent = onIntent,
-        )
-    }
-
-    // Header font select
-    if (activeHeaderFontSelect) {
-        TypographyHeaderFontSelectSheet(
-            config = config,
-            onDismiss = { activeHeaderFontSelect = false },
-            onIntent = onIntent,
-        )
-    }
-
-    // Footer font select
-    if (activeFooterFontSelect) {
-        TypographyFooterFontSelectSheet(
-            config = config,
-            onDismiss = { activeFooterFontSelect = false },
             onIntent = onIntent,
         )
     }
