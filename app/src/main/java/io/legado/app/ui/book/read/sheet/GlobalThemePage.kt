@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -47,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
@@ -132,14 +134,26 @@ fun GlobalThemePage(
                 containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
                 cornerRadius = 12.dp
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.fillMaxSize(),
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 4.dp),
                 ) {
                     AppIcon(
                         imageVector = Icons.Default.TextFields,
-                        contentDescription = stringResource(R.string.compose_type),
+                        contentDescription = null,
                         tint = LegadoTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    AppText(
+                        text = stringResource(R.string.compose_type),
+                        style = LegadoTheme.typography.labelSmall,
+                        color = LegadoTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -272,6 +286,7 @@ fun GlobalThemePage(
                 LazyRow(
                     state = styleListState,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(end = 16.dp),
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 8.dp)
@@ -436,11 +451,28 @@ fun GlobalThemePage(
                     containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
                     cornerRadius = CompactCardCornerRadius,
                 ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 4.dp),
+                    ) {
                         AppIcon(
                             imageVector = Icons.Default.Speed,
-                            contentDescription = stringResource(R.string.page_anim_speed),
+                            contentDescription = null,
                             tint = LegadoTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        AppText(
+                            text = pageAnimSpeedLabels.getOrElse(pageAnimSpeed) {
+                                stringResource(R.string.page_anim_speed)
+                            },
+                            style = LegadoTheme.typography.labelSmall,
+                            color = LegadoTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -453,11 +485,26 @@ fun GlobalThemePage(
                 containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
                 cornerRadius = 12.dp,
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 4.dp),
+                ) {
                     AppIcon(
                         imageVector = Icons.Default.SpaceBar,
-                        contentDescription = stringResource(R.string.padding),
+                        contentDescription = null,
                         tint = LegadoTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    AppText(
+                        text = stringResource(R.string.padding),
+                        style = LegadoTheme.typography.labelSmall,
+                        color = LegadoTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -472,9 +519,9 @@ fun StyleCard(
     config: ReadStyleItem,
     isSelected: Boolean,
     isNightTheme: Boolean,
-    // 默认尺寸 = 原横排卡 44×56；弹窗网格传自己的 modifier 铺满格子
+    // 默认尺寸 = 横排卡 64×56，避免 3~4 字主题名（如“预设2”）折行断字；弹窗网格传自己的 modifier 铺满格子
     modifier: Modifier = Modifier
-        .width(44.dp)
+        .width(64.dp)
         .height(56.dp),
     imageContentScale: ContentScale = ContentScale.Crop,
     onClick: () -> Unit,
@@ -531,11 +578,12 @@ fun StyleCard(
                 text = name,
                 style = LegadoTheme.typography.labelSmall,
                 color = textColor,
-                maxLines = 2,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 6.dp),
             )
             if (isSelected) {
                 Box(
