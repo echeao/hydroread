@@ -164,7 +164,9 @@ private fun ReadBookMenuBarContent(
     } else {
         ReadBookMenuContent.Route(currentRoute)
     }
-    val dialogLikeRoute = currentRoute == ReadBookMenuRoute.InformationConfig ||
+    // 信息（页眉/页脚）与边距配置锚定在底部以保持顶部页眉实时预览可见，仅主题列表保留居中弹窗态
+    val dialogLikeRoute = currentRoute == ReadBookMenuRoute.ThemeList
+    val hideTopBar = currentRoute == ReadBookMenuRoute.InformationConfig ||
             currentRoute == ReadBookMenuRoute.PaddingConfig ||
             currentRoute == ReadBookMenuRoute.ThemeList
     var readStylePage by remember { mutableIntStateOf(0) }
@@ -175,13 +177,13 @@ private fun ReadBookMenuBarContent(
         }
         sliderDragState.stopDragging()
     }
-    val hideTopBar = dialogLikeRoute
     val menuColors = readMenuColors(if (isEInkMode) 0 else preferences.readBarStyle)
 
     CompositionLocalProvider(LocalSliderDragState provides sliderDragState) {
     Box(Modifier.fillMaxSize()) {
+        val sheetActive = state.activeSheet != null
         ReaderMenuDismissLayer(
-            visible = state.menuVisible || searchMenuVisible,
+            visible = (state.menuVisible || searchMenuVisible) && !sheetActive,
             onDismiss = {
                 if (searchMenuVisible) {
                     onIntent(ReadBookIntent.HideSearchMenu)
@@ -192,7 +194,7 @@ private fun ReadBookMenuBarContent(
         )
 
         ReaderMenuAnimatedTop(
-            visible = state.menuVisible && !hideTopBar,
+            visible = state.menuVisible && !hideTopBar && !sheetActive,
         ) {
             Column {
                 MenuTitleBar(
@@ -312,7 +314,7 @@ private fun ReadBookMenuBarContent(
         // 退场动画一结束内容就被销毁、恢复时重建，而重建那一瞬绘制跟不上 ⇒ 顶部一条带子晚出。
         // 撑住 visible 就没有这一瞬。收起/弹出改在**绘制层**做位移（graphicsLayer.translationY，
         // 只改绘制、不占布局）⇒ 面板既不重建、尺寸与位置也一字节不动；手感照原版滑入滑出（同一个 spring）。
-        val panelVisible = state.menuVisible || searchMenuVisible
+        val panelVisible = (state.menuVisible || searchMenuVisible) && !sheetActive
         val keepPanelAlive = state.menuHiddenBySheet
         val editSlideProgress by animateFloatAsState(
             targetValue = if (keepPanelAlive) 1f else 0f,
@@ -407,9 +409,7 @@ private fun ReadBookMenuSurface(
         is ReadBookMenuContent.Route -> contentTarget.route
     }
     val expanded = route != ReadBookMenuRoute.Main
-    val dialogLikeRoute = route == ReadBookMenuRoute.InformationConfig ||
-            route == ReadBookMenuRoute.PaddingConfig ||
-            route == ReadBookMenuRoute.ThemeList
+    val dialogLikeRoute = route == ReadBookMenuRoute.ThemeList
     val density = LocalDensity.current
     val windowSize = LocalWindowInfo.current.containerSize
     var surfaceHeightPx by remember { mutableIntStateOf(0) }
