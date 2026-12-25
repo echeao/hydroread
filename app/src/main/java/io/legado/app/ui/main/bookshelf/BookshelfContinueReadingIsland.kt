@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -31,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import io.legado.app.R
 import io.legado.app.domain.model.HomeReadingBook
 import io.legado.app.ui.theme.HyperHaptics
@@ -40,6 +39,7 @@ import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.theme.LocalHyperColors
 import io.legado.app.ui.theme.tabularNums
 import io.legado.app.ui.widget.components.icon.AppIcon
+import io.legado.app.ui.widget.components.image.cover.BookCoverImage
 import io.legado.app.ui.widget.components.progressIndicator.CapsuleProgressBar
 import io.legado.app.ui.widget.components.progressIndicator.formatHyperProgressPercent
 import io.legado.app.ui.widget.components.text.AppText
@@ -88,21 +88,12 @@ fun BookshelfContinueReadingIsland(
                 .background(colors.surfaceSubtle, HyperShapes.Small),
             contentAlignment = Alignment.Center,
         ) {
-            if (!book.coverPath.isNullOrBlank()) {
-                AsyncImage(
-                    model = book.coverPath,
-                    contentDescription = book.name,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize(),
-                )
-            } else {
-                AppIcon(
-                    imageVector = Icons.Default.Bookmarks,
-                    contentDescription = null,
-                    tint = colors.textTertiary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            BookCoverImage(
+                name = book.name,
+                author = book.author,
+                path = book.coverPath,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         Column(
@@ -120,7 +111,7 @@ fun BookshelfContinueReadingIsland(
                         .padding(horizontal = 8.dp, vertical = 2.dp),
                 ) {
                     AppText(
-                        text = "继续阅读",
+                        text = stringResource(R.string.continue_read),
                         style = LegadoTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold,
                         ),

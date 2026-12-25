@@ -2,7 +2,6 @@ package io.legado.app.ui.widget.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,9 +14,10 @@ fun SectionTitle(title: String) {
     Text(
         text = title,
         style = LegadoTheme.typography.labelMediumEmphasized,
+        color = LegadoTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        textAlign = TextAlign.Center,
+            .padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 6.dp),
+        textAlign = TextAlign.Start,
     )
 }
