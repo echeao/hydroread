@@ -293,7 +293,7 @@ fun CoilBookCover(
     name: String?,
     author: String?,
     path: String?,
-    radius: Dp = 4.dp,
+    radius: Dp = 8.dp,
     modifier: Modifier = Modifier.width(64.dp),
     sourceOrigin: String? = null,
     // 本书 bookUrl + 书架本地优先标志，透传给 BookCoverImage
@@ -629,16 +629,31 @@ private fun CoverTextOverlay(
                         }
                     } else null
                 val nameCharDraws = if (namePaint != null && name != null && !isHorizontal) {
+                    val spineX = viewWidth * 0.11f
+                    val topY = viewHeight * 0.16f
+                    val maxBottomY = viewHeight * 0.84f
+                    val availableHeight = (maxBottomY - topY).coerceAtLeast(1f)
+                    // 7~8 字书名自动微缩字号，避免孤立标点（如“！”）被挤到第二列顶部
+                    if (name.length in 6..8) {
+                        val baseCharHeight = namePaint.fontMetrics.let { it.bottom - it.top }
+                        if (baseCharHeight * name.length > availableHeight) {
+                            val scale = (availableHeight / (baseCharHeight * name.length)).coerceIn(0.72f, 1f)
+                            namePaint.textSize *= scale
+                        }
+                    }
                     val charHeight = namePaint.fontMetrics.let { it.bottom - it.top }
-                    var startX = viewWidth * 0.16f
-                    var startY = viewHeight * 0.16f
-                    name.map { char ->
+                    // 避开 11% 处书脊线，避免居中绘制的竖排文字左边缘压线
+                    var startX = (spineX + namePaint.textSize * 0.85f).coerceAtLeast(viewWidth * 0.22f)
+                    var startY = topY
+                    val trailingPunctuation = "！!？?。，、：；…》」』）】"
+                    name.mapIndexed { index, char ->
+                        val isLastPunctuation = index == name.lastIndex && char in trailingPunctuation
+                        if (startY > maxBottomY && !isLastPunctuation) {
+                            startX += namePaint.textSize * 1.25f
+                            startY = topY
+                        }
                         val draw = Triple(char.toString(), startX, startY)
                         startY += charHeight
-                        if (startY > viewHeight * 0.8f) {
-                            startX += namePaint.textSize * 1.2f
-                            startY = viewHeight * 0.2f
-                        }
                         draw
                     }
                 } else emptyList()
