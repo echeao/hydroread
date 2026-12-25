@@ -101,7 +101,7 @@ fun BookshelfGridItem(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?
 ) {
-    val containerShape = if (immersive) RectangleShape else RoundedCornerShape(4.dp)
+    val containerShape = if (immersive) RectangleShape else RoundedCornerShape(8.dp)
     // 沉浸模式下间距只有 1dp：此时再按固定宽度居中会重新撑出边距，所以一律铺满列宽
     val effectiveCoverWidth = coverWidth.takeUnless { immersive }
     Box(
@@ -296,7 +296,7 @@ private fun BookshelfItemCover(
     immersive: Boolean = false,
     overlay: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
 ) {
-    val shape = if (immersive) RectangleShape else RoundedCornerShape(4.dp)
+    val shape = if (immersive) RectangleShape else RoundedCornerShape(8.dp)
     Box(
         modifier = Modifier
             .padding(if (immersive) 0.dp else BookshelfCoverInnerInset)
@@ -362,7 +362,7 @@ fun BookGroupCover(
     leftBottomText: String? = null,
     modifier: Modifier = Modifier,
     /** 沉浸网格下传 0dp：分组封面与书籍封面一起变直角。 */
-    cornerRadius: Dp = 4.dp,
+    cornerRadius: Dp = 8.dp,
 ) {
     Box(
         modifier = modifier
@@ -474,7 +474,7 @@ fun BookGroupCover(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(2.dp),
-                cornerRadius = 4.dp,
+                cornerRadius = 8.dp,
                 horizontalPadding = 4.dp,
                 verticalPadding = 0.dp
             )
@@ -508,7 +508,7 @@ fun BookGroupItemGrid(
                 coverPath = group.cover,
                 leftBottomText = countText,
                 modifier = it,
-                cornerRadius = if (immersive) 0.dp else 4.dp,
+                cornerRadius = if (immersive) 0.dp else 8.dp,
             )
         },
         title = group.groupName,
@@ -668,7 +668,7 @@ fun BookGroupItemHorizontalCovers(
                             modifier = Modifier
                                 .weight(1f)
                                 .aspectRatio(5f / 7f)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable(
                                     role = Role.Button,
                                     onClick = { onBookClick?.invoke(book) }
@@ -828,7 +828,7 @@ fun BookItem(
                 author = book.author,
                 path = book.getDisplayCover(),
                 // 圆角在封面组件内部裁切，只有把 0.dp 传进去才会真正变直角
-                radius = if (immersive) 0.dp else 4.dp,
+                radius = if (immersive) 0.dp else 8.dp,
                 // 锁定态不露更新进度指示：它同样是在透露"这本书有更新"
                 isUpdating = isUpdating && !locked,
                 modifier = Modifier.fillMaxSize(),
@@ -912,7 +912,7 @@ fun BookItem(
                     text = unreadText,
                     icon = if (showUpdateBadge) Icons.Default.Update else null,
                     iconSize = 12.dp,
-                    cornerRadius = 4.dp,
+                    cornerRadius = 8.dp,
                     horizontalPadding = 4.dp,
                     verticalPadding = 0.dp
                 )
@@ -964,7 +964,7 @@ fun BookItem(
                                 contentColor = if (colorPair != null && colorPair.textColor != 0) Color(
                                     colorPair.textColor
                                 ) else LegadoTheme.colorScheme.primary,
-                                cornerRadius = 4.dp,
+                                cornerRadius = 8.dp,
                                 horizontalPadding = 6.dp,
                                 verticalPadding = 2.dp,
                                 textStyle = LegadoTheme.typography.labelSmallEmphasized
@@ -984,7 +984,7 @@ fun BookItem(
             {
                 GlassCard(
                     modifier = Modifier.padding(all = 4.dp),
-                    cornerRadius = 4.dp,
+                    cornerRadius = 8.dp,
                     containerColor = LegadoTheme.colorScheme.cardContainer
                 ) {
                     BookItemIntro(
@@ -1061,8 +1061,8 @@ private fun PrivateLockedBookItem(
             modifier = coverModifier
                 .fillMaxWidth()
                 .aspectRatio(5f / 7f),
-            // 脱敏封面自己带 4dp 圆角与裁切，沉浸网格同样要显式传 0.dp
-            radius = if (immersive) 0.dp else 4.dp,
+            // 脱敏封面自己带 8dp 圆角与裁切，沉浸网格同样要显式传 0.dp
+            radius = if (immersive) 0.dp else 8.dp,
             sharedCoverKey = sharedCoverKey,
             sharedTransitionScope = sharedTransitionScope,
             animatedVisibilityScope = animatedVisibilityScope,
