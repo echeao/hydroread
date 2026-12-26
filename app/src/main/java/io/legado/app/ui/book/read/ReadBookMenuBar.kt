@@ -187,6 +187,19 @@ private fun ReadBookMenuBarContent(
     CompositionLocalProvider(LocalSliderDragState provides sliderDragState) {
     Box(Modifier.fillMaxSize()) {
         val sheetActive = state.activeSheet != null
+        // 居中弹窗（阅读主题库）打开时铺设全屏柔和压暗遮罩，压住底层页眉防状态栏重影并拉开弹窗立体层次
+        AnimatedVisibility(
+            visible = (state.menuVisible || searchMenuVisible) && dialogLikeRoute && !state.menuHiddenBySheet,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(140)),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.56f))
+            )
+        }
+
         ReaderMenuDismissLayer(
             visible = (state.menuVisible || searchMenuVisible) && !sheetActive,
             onDismiss = {
@@ -662,22 +675,37 @@ private fun ReadBookMenuSurface(
                     Modifier
                 }
             )
-            .drawWithCache {
-                val strokeWidthPx = bottomBarBorderWidth.dp.toPx()
-                val outline = surfaceShape.createOutline(size, layoutDirection, this)
-                val strokeStyle = Stroke(width = strokeWidthPx * 2)
-                val outlinePath = when (outline) {
-                    is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
-                    is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
-                    is Outline.Generic -> outline.path
-                }
-                onDrawBehind {
-                    if (bottomBarBorderWidth > 0) {
-                        drawPath(
-                            path = outlinePath,
-                            color = Color(bottomBarBorderColor),
-                            style = strokeStyle,
-                        )
+            .let { baseModifier ->
+                val defaultDialogOutlineColor = LegadoTheme.colorScheme.outlineVariant
+                baseModifier.drawWithCache {
+                    val effectiveBorderDp = if (bottomBarBorderWidth > 0) {
+                        bottomBarBorderWidth.dp
+                    } else if (dialogLikeRoute) {
+                        0.5.dp
+                    } else {
+                        0.dp
+                    }
+                    val effectiveBorderColor = if (bottomBarBorderWidth > 0) {
+                        Color(bottomBarBorderColor)
+                    } else {
+                        defaultDialogOutlineColor
+                    }
+                    val strokeWidthPx = effectiveBorderDp.toPx()
+                    val outline = surfaceShape.createOutline(size, layoutDirection, this)
+                    val strokeStyle = Stroke(width = strokeWidthPx * 2)
+                    val outlinePath = when (outline) {
+                        is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
+                        is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
+                        is Outline.Generic -> outline.path
+                    }
+                    onDrawBehind {
+                        if (strokeWidthPx > 0f) {
+                            drawPath(
+                                path = outlinePath,
+                                color = effectiveBorderColor,
+                                style = strokeStyle,
+                            )
+                        }
                     }
                 }
             },

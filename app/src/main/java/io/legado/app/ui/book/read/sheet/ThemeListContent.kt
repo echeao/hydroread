@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -392,12 +393,11 @@ fun ThemeListContent(
             }
 
             if (useFlowLayout) {
-                // 流式布局：名字 chip，一行能放几个放几个。外层限高 + 内滚 ⇒ 面板总高与网格一致；
-                // 与顶行之间的间距用外层定高里的 Spacer（不吃面板高度预算）。
+                // 流式布局：按内容自然包裹高度、上限 gridMaxHeight，消除主题数较少时的底段大片空白
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(gridMaxHeight)
+                        .heightIn(max = gridMaxHeight)
                         .onSizeChanged { onGridMeasured(it.height) },
                 ) {
                     Spacer(Modifier.height(TopRowGap))
@@ -473,8 +473,8 @@ fun ThemeListContent(
                     state = gridState,
                     modifier = Modifier
                         .fillMaxWidth()
-                        // 惰性网格必须有界高（面板内容区不滚动），这里直接钉成固定高度
-                        .height(gridMaxHeight)
+                        // 按实际行数自适应高度、最高不超过 gridMaxHeight，避免预设较少时下半截出现大片空白断层
+                        .heightIn(max = gridMaxHeight)
                         // 实测法要的是"列表区高度" ⇒ onSizeChanged 必须在 padding 之前（否则少算 10dp）
                         .onSizeChanged { onGridMeasured(it.height) }
                         // 与顶行的间距用**视口内边距**：不跟滚动走 ⇒ 卡片滚到裁切边时恒定留出 TopRowGap。
@@ -616,7 +616,12 @@ fun ThemeListContent(
                                     .fillMaxWidth()
                                     .aspectRatio(44f / 56f),
                                 cornerRadius = 8.dp,
-                                containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                                containerColor = if (isNightTheme) {
+                                    LegadoTheme.colorScheme.surfaceContainer
+                                } else {
+                                    LegadoTheme.colorScheme.surfaceContainerLow
+                                },
+                                border = BorderStroke(0.5.dp, LegadoTheme.colorScheme.outlineVariant),
                             ) {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
@@ -803,7 +808,11 @@ private fun ThemeFlowChip(
         onLongClick = onLongClick,
         modifier = Modifier.then(if (isPreset && manageMode) Modifier.alpha(0.5f) else Modifier),
         cornerRadius = 8.dp,
-        containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+        containerColor = if (isNightTheme) {
+            LegadoTheme.colorScheme.surfaceContainer
+        } else {
+            LegadoTheme.colorScheme.surfaceContainerLow
+        },
         // 全局覆盖关着：就这一圈 1dp（外框不占空间 ⇒ 不影响 chip 宽度、也不影响"一行放几个"）
         border = ringColor?.let { BorderStroke(1.dp, it) },
         // 颜色与"比全局粗 1dp"都只给"正在使用"那一个；普通 chip 全局开着时就是全局的粗细与颜色

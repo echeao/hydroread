@@ -229,7 +229,11 @@ fun GlobalThemePage(
                     tooltip = {
                         ProvideAppDensity {
                             PlainTooltip(
-                                containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                                containerColor = if (isNightTheme) {
+                                    LegadoTheme.colorScheme.surfaceContainerHigh
+                                } else {
+                                    LegadoTheme.colorScheme.surfaceContainerLow
+                                },
                                 contentColor = LegadoTheme.colorScheme.onSurface,
                             ) {
                                 AppText(
