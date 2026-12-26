@@ -34,6 +34,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
 
       # settings.gradle 里的 aliyun 镜像面向国内开发机，在 GitHub runner 上会 502，
       # 且 Gradle 一旦判定某仓库失败就整个禁用它。
@@ -58,6 +60,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: verify-unit-test-reports
+          retention-days: 7
           if-no-files-found: warn
           path: |
             app/build/test-results/testAppDebugUnitTest/**
@@ -68,9 +71,28 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: verify-lint-reports
+          retention-days: 7
           if-no-files-found: warn
           path: |
             app/build/reports/lint-results-appDebug.html
             app/build/reports/lint-results-appDebug.xml
             app/build/reports/lint-results-appDebug.txt
             app/build/reports/lint-results-appDebug.sarif
+
+  prune-storage:
+    name: Prune CI Caches & Artifacts
+    needs: verify
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+      - name: Prune stale caches and old artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/prune-gh-actions-storage.sh

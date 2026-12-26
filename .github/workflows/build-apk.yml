@@ -1,0 +1,295 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: '构建变体（默认 appRelease：R8 混淆与资源裁剪）'
+        type: choice
+        default: appRelease
+        options:
+          - appRelease
+          - appDebug
+          - appNoR8
+      abi:
+        description: '输出产物 ABI（默认仅保留 arm64-v8a 以节省存储）'
+        type: choice
+        default: arm64-v8a
+        options:
+          - arm64-v8a
+          - universal
+          - all
+      version_code_override:
+        description: '可选：显式指定 versionCode（须 > 32641）；留空按 run_number 自动递增'
+        type: string
+        required: false
+        default: ''
+      cleanup_storage:
+        description: '构建后自动清理历史缓存与多余产物（适配 GitHub Free 容量）'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (${{ inputs.build_type }} / ${{ inputs.abi }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # 只读复用 verify.yml 维护的 Gradle 缓存，避免每次打包重复写入 ~1.5 GB 缓存占满 10 GB 免费额度。
+      - name: Set up Gradle (read-only cache)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Configure CI Maven repositories
+        run: |
+          sed -i '/maven.aliyun.com/d' settings.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("settings.gradle")
+          content = path.read_text(encoding="utf-8")
+          mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+          if mirror not in content:
+              content = content.replace("mavenCentral()", f"{mirror}\n        mavenCentral()")
+              path.write_text(content, encoding="utf-8")
+          PY
+
+      - name: Resolve version metadata
+        id: meta
+        env:
+          VERSION_CODE_OVERRIDE: ${{ inputs.version_code_override }}
+        run: |
+          MAJOR=$(grep '^VERSION_MAJOR=' app/version.properties | cut -d= -f2 | tr -d '\r')
+          MINOR=$(grep '^VERSION_MINOR=' app/version.properties | cut -d= -f2 | tr -d '\r')
+          PATCH=$(grep '^VERSION_PATCH=' app/version.properties | cut -d= -f2 | tr -d '\r')
+          VERSION_NAME="${MAJOR}.${MINOR}.${PATCH}"
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          FALLBACK_VC=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          m = re.search(r'versionCode\s*=.*?\?:\s*(\d+)', text)
+          print(m.group(1) if m else "32640")
+          PY
+          )
+
+          if [ -n "$VERSION_CODE_OVERRIDE" ]; then
+            if ! [[ "$VERSION_CODE_OVERRIDE" =~ ^[0-9]+$ ]] || [ "$VERSION_CODE_OVERRIDE" -lt 10001 ]; then
+              echo "::error::version_code_override 必须是 >= 10001 的整数，当前值：${VERSION_CODE_OVERRIDE}"
+              exit 1
+            fi
+            VERSION_CODE="$VERSION_CODE_OVERRIDE"
+          else
+            # 保持严格高于已交付的 7819849 安装包（versionCode=32641）及源码默认兜底值。
+            BASE_CODE=$((FALLBACK_VC > 32641 ? FALLBACK_VC : 32641))
+            VERSION_CODE=$((BASE_CODE + GITHUB_RUN_NUMBER))
+          fi
+          COMMIT_NUMBER=$((VERSION_CODE - 10000))
+
+          {
+            echo "version_name=${VERSION_NAME}"
+            echo "version_code=${VERSION_CODE}"
+            echo "commit_number=${COMMIT_NUMBER}"
+            echo "short_sha=${SHORT_SHA}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Resolved: versionName=${VERSION_NAME}, versionCode=${VERSION_CODE} (COMMIT_NUMBER=${COMMIT_NUMBER}), sha=${SHORT_SHA}"
+
+      - name: Prepare signing keystore
+        id: signing
+        if: ${{ inputs.build_type != 'appDebug' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            chmod 600 "$RUNNER_TEMP/release.keystore"
+            echo "mode=secret" >> "$GITHUB_OUTPUT"
+            echo "Using repository signing secrets."
+          else
+            echo "mode=ephemeral" >> "$GITHUB_OUTPUT"
+            echo "::warning::未配置完整的签名 Secrets（KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD），本次将使用临时自签名密钥；如需覆盖安装请配置这 4 个 Secrets。"
+          fi
+
+      - name: Build APK
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+          COMMIT_NUMBER: ${{ steps.meta.outputs.commit_number }}
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ "$BUILD_TYPE" != "appDebug" ] && [ "$SIGNING_MODE" = "secret" ]; then
+            export ORG_GRADLE_PROJECT_RELEASE_STORE_FILE="$RUNNER_TEMP/release.keystore"
+            export ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+            export ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS="$KEY_ALIAS"
+            export ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          fi
+
+          case "$BUILD_TYPE" in
+            appRelease)
+              TASK_ARGS=(:app:assembleAppRelease -x lintVitalAnalyzeAppRelease -x lintVitalReportAppRelease -x lintVitalAppRelease)
+              ;;
+            appDebug)
+              TASK_ARGS=(:app:assembleAppDebug)
+              ;;
+            appNoR8)
+              TASK_ARGS=(:app:assembleAppNoR8 -x lintVitalAnalyzeAppNoR8 -x lintVitalReportAppNoR8 -x lintVitalAppNoR8)
+              ;;
+            *)
+              echo "::error::Unsupported build_type: $BUILD_TYPE"
+              exit 1
+              ;;
+          esac
+
+          bash scripts/run-gradle-with-retry.sh ./gradlew "${TASK_ARGS[@]}" --no-daemon --no-configuration-cache
+
+      - name: Stage, sign (if ephemeral), and verify APK
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+          ABI_CHOICE: ${{ inputs.abi }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          set -euo pipefail
+          case "$BUILD_TYPE" in
+            appRelease) OUT_DIR="app/build/outputs/apk/app/release" ;;
+            appDebug)   OUT_DIR="app/build/outputs/apk/app/debug" ;;
+            appNoR8)    OUT_DIR="app/build/outputs/apk/app/noR8" ;;
+          esac
+
+          BT_VER="$(ls -1 "${ANDROID_HOME}/build-tools" | sort -V | tail -n 1)"
+          ZIPALIGN="${ANDROID_HOME}/build-tools/${BT_VER}/zipalign"
+          APKSIGNER="${ANDROID_HOME}/build-tools/${BT_VER}/apksigner"
+          AAPT2="${ANDROID_HOME}/build-tools/${BT_VER}/aapt2"
+
+          DIST_DIR="$RUNNER_TEMP/dist"
+          rm -rf "$DIST_DIR"
+          mkdir -p "$DIST_DIR"
+
+          if [ "$BUILD_TYPE" != "appDebug" ] && [ "$SIGNING_MODE" = "ephemeral" ]; then
+            keytool -genkeypair -keystore "$RUNNER_TEMP/ephemeral.keystore" \
+              -storetype PKCS12 -alias ci_ephemeral \
+              -storepass android -keypass android \
+              -keyalg RSA -keysize 2048 -validity 365 \
+              -dname "CN=HydroRead CI Ephemeral,OU=CI,O=HydroRead,L=NA,ST=NA,C=JP"
+          fi
+
+          shopt -s nullglob
+          if [ "$ABI_CHOICE" = "all" ]; then
+            CANDIDATES=("${OUT_DIR}"/*.apk)
+          else
+            CANDIDATES=("${OUT_DIR}"/*"${ABI_CHOICE}"*.apk)
+          fi
+
+          if [ "${#CANDIDATES[@]}" -eq 0 ]; then
+            echo "::error::No APK found in ${OUT_DIR} for abi=${ABI_CHOICE}"
+            ls -la "$OUT_DIR" || true
+            exit 1
+          fi
+
+          SUMMARY_ROWS=""
+          CERT_DIGEST="N/A"
+          for src in "${CANDIDATES[@]}"; do
+            base="$(basename "$src")"
+            case "$base" in
+              *arm64-v8a*)   abi_tag="arm64-v8a" ;;
+              *armeabi-v7a*) abi_tag="armeabi-v7a" ;;
+              *universal*)   abi_tag="universal" ;;
+              *)             abi_tag="unknown" ;;
+            esac
+            dst="${DIST_DIR}/hydroread-${VERSION_NAME}-${abi_tag}-${BUILD_TYPE}-${SHORT_SHA}.apk"
+
+            if [ "$BUILD_TYPE" != "appDebug" ] && [ "$SIGNING_MODE" = "ephemeral" ] && [[ "$base" == *-unsigned.apk ]]; then
+              aligned="$RUNNER_TEMP/aligned-${abi_tag}.apk"
+              "$ZIPALIGN" -p -f 4 "$src" "$aligned"
+              "$APKSIGNER" sign \
+                --ks "$RUNNER_TEMP/ephemeral.keystore" \
+                --ks-pass pass:android \
+                --ks-key-alias ci_ephemeral \
+                --key-pass pass:android \
+                --v1-signing-enabled false \
+                --v2-signing-enabled true \
+                --v3-signing-enabled true \
+                --out "$dst" "$aligned"
+              rm -f "$aligned" "${dst}.idsig"
+            else
+              cp -f "$src" "$dst"
+            fi
+
+            echo "=== Verify: $(basename "$dst") ==="
+            verify_out="$("$APKSIGNER" verify --verbose --print-certs "$dst")"
+            echo "$verify_out" | grep -E "(Verifies|Verified using v[123] |Number of signers:|certificate SHA-256)"
+            CERT_DIGEST="$(echo "$verify_out" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
+            "$AAPT2" dump badging "$dst" | grep -E "^(package:|minSdkVersion:|targetSdkVersion:|native-code:)"
+
+            size_bytes="$(stat -c '%s' "$dst")"
+            size_mib="$(python3 -c "print(f'{${size_bytes} / (1024*1024):.2f} MiB')")"
+            sha="$(sha256sum "$dst" | awk '{print $1}')"
+            SUMMARY_ROWS="${SUMMARY_ROWS}| \`$(basename "$dst")\` | ${size_mib} (\`${size_bytes}\`) | \`${sha}\` |\n"
+          done
+
+          (cd "$DIST_DIR" && sha256sum *.apk > SHA256SUMS.txt)
+
+          {
+            echo "## HydroRead APK Build Summary"
+            echo ""
+            echo "- **Commit**: \`${SHORT_SHA}\`"
+            echo "- **Variant / ABI**: \`${BUILD_TYPE}\` / \`${ABI_CHOICE}\`"
+            echo "- **Version**: \`${VERSION_NAME}\` (\`versionCode=${VERSION_CODE}\`)"
+            echo "- **Signing mode**: \`${SIGNING_MODE:-debug-default}\`"
+            echo "- **Cert SHA-256**: \`${CERT_DIGEST}\`"
+            echo ""
+            if [ "$BUILD_TYPE" != "appDebug" ] && [ "$SIGNING_MODE" = "ephemeral" ]; then
+              echo "> ⚠️ 本次构建使用临时自签名密钥（未配置签名 Secrets），无法覆盖安装正式/固定密钥版本。"
+              echo ""
+            fi
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | --- | --- |"
+            printf '%b' "$SUMMARY_ROWS"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up temporary keystores
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/release.keystore" "$RUNNER_TEMP/ephemeral.keystore"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hydroread-apk-${{ inputs.build_type }}-${{ inputs.abi }}-${{ steps.meta.outputs.short_sha }}
+          path: ${{ runner.temp }}/dist/*
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Prune GitHub Actions caches and old artifacts
+        if: ${{ always() && inputs.cleanup_storage }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/prune-gh-actions-storage.sh
