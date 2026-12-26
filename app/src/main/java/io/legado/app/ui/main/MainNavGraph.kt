@@ -141,11 +141,6 @@ import io.legado.app.ui.config.settings.search.SettingsSearchCatalog
 import io.legado.app.ui.config.settings.search.SettingsSearchPage
 import io.legado.app.ui.config.settings.search.SettingsSearchTargetScope
 import io.legado.app.ui.config.settings.reading.ReadSetting
-import io.legado.app.ui.config.ai.AiConfigRouteScreen
-import io.legado.app.ui.config.ai.AiModelEditRouteScreen
-import io.legado.app.ui.config.ai.AiProviderEditRouteScreen
-import io.legado.app.ui.config.ai.prompt.AiPromptConfigRouteScreen
-import io.legado.app.ui.config.ai.summary.AiSummaryConfigRouteScreen
 import io.legado.app.ui.config.backupConfig.BackupConfigRouteScreen
 import io.legado.app.ui.config.coverConfig.CoverAlbumManageRouteScreen
 import io.legado.app.ui.config.coverConfig.CoverConfigRouteScreen
@@ -683,12 +678,8 @@ fun MainActivity.mainEntryProvider(
             onNavigateToCover = { pushRoute(MainRouteSettingsCover) },
             onNavigateToTheme = { pushRoute(MainRouteSettingsTheme) },
             onNavigateToBackup = { pushRoute(MainRouteSettingsBackup) },
-            onNavigateToAi = { pushRoute(MainRouteSettingsAi) },
             onNavigateToDownloadCache = { pushRoute(MainRouteSettingsDownloadCache) },
-            onNavigateToTranslation = {},
-            onNavigateToLab = { pushRoute(MainRouteSettingsLabConfig) },
             onNavigateToPrivate = { pushRoute(MainRouteSettingsPrivate) },
-            onNavigateToBubble = {},
             onSearchSettings = { pushRoute(MainRouteSettingsSearch) },
         )
     }
@@ -745,33 +736,6 @@ fun MainActivity.mainEntryProvider(
 
     entry<MainRouteSettingsBackup> {
         SettingsDestinationContent(SettingsSearchPage.Backup, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsAi> {
-        SettingsDestinationContent(SettingsSearchPage.Ai, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsAiSummary> {
-        SettingsDestinationContent(SettingsSearchPage.AiSummary, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsAiPrompt> {
-        SettingsDestinationContent(SettingsSearchPage.AiPrompt, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsAiProviderEdit> { route ->
-        AiProviderEditRouteScreen(
-            providerId = route.providerId,
-            onBackClick = { onNavigateBack() }
-        )
-    }
-
-    entry<MainRouteSettingsAiModelEdit> { route ->
-        AiModelEditRouteScreen(
-            providerId = route.providerId,
-            modelProfileId = route.modelProfileId,
-            onBackClick = { onNavigateBack() }
-        )
     }
 
     entry<MainRouteSettingsDownloadCache> {
@@ -2052,25 +2016,6 @@ private fun MainEntryNavigation.SettingsDestinationContent(
         SettingsSearchPage.Backup -> {
             BackupConfigRouteScreen(onBackClick = { onNavigateBack() })
         }
-        SettingsSearchPage.Ai -> {
-            AiConfigRouteScreen(
-                onBackClick = { onNavigateBack() },
-                onNavigateToProviderEdit = { providerId ->
-                    pushRoute(MainRouteSettingsAiProviderEdit(providerId = providerId))
-                },
-                onNavigateToModelEdit = { providerId, modelProfileId ->
-                    pushRoute(
-                        MainRouteSettingsAiModelEdit(
-                            providerId = providerId,
-                            modelProfileId = modelProfileId
-                        )
-                    )
-                },
-                onNavigateToTranslation = {},
-                onNavigateToAiSummary = { pushRoute(MainRouteSettingsAiSummary) },
-                onNavigateToAiPrompt = { pushRoute(MainRouteSettingsAiPrompt) }
-            )
-        }
         SettingsSearchPage.Private -> {
             // 隐私设置页可以关掉三种验证时机，所以进入前要求确认身份（生物或密码）。
             // 只校验、不授予：进来一次不该顺带解锁私密内容。
@@ -2114,12 +2059,6 @@ private fun MainEntryNavigation.SettingsDestinationContent(
                 },
                 onBackClick = onNavigateBack,
             )
-        }
-        SettingsSearchPage.AiSummary -> {
-            AiSummaryConfigRouteScreen(onBackClick = { onNavigateBack() })
-        }
-        SettingsSearchPage.AiPrompt -> {
-            AiPromptConfigRouteScreen(onBackClick = { onNavigateBack() })
         }
     }
 }

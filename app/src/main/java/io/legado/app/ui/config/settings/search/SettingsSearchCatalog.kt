@@ -12,12 +12,9 @@ enum class SettingsSearchPage(val key: String, @param:StringRes val titleRes: In
     Cover("cover", R.string.cover_config),
     Download("download", R.string.download_cache_config),
     Backup("backup", R.string.backup_restore),
-    Ai("ai", R.string.ai_config),
     Private("private", R.string.privacy),
     Lab("lab", R.string.lab_setting),
     My("my", R.string.my),
-    AiSummary("summary", R.string.ai_chapter_summary_config),
-    AiPrompt("prompt", R.string.ai_prompt_config),
 }
 
 @Stable
@@ -110,10 +107,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("backup.backup", SettingsSearchPage.Backup, R.string.backup, groupIndex = 1, groupTitleRes = R.string.backup_restore, descriptionRes = R.string.backup_summary),
         SettingsSearchItem("backup.restore", SettingsSearchPage.Backup, R.string.restore, groupIndex = 1, groupTitleRes = R.string.backup_restore, descriptionRes = R.string.restore_summary),
         SettingsSearchItem("backup.restore_ignore", SettingsSearchPage.Backup, R.string.restore_ignore, groupIndex = 1, groupTitleRes = R.string.backup_restore, descriptionRes = R.string.restore_ignore_summary),
-        SettingsSearchItem("ai.ai_new_provider", SettingsSearchPage.Ai, R.string.ai_new_provider, groupIndex = 0, groupTitleRes = R.string.ai_provider_database),
-        SettingsSearchItem("ai.ai_current_model", SettingsSearchPage.Ai, R.string.ai_current_model, groupIndex = 1, groupTitleRes = R.string.ai_model_database),
-        SettingsSearchItem("ai.ai_chapter_summary", SettingsSearchPage.Ai, R.string.ai_chapter_summary, groupIndex = 2, groupTitleRes = R.string.ai_tasks),
-        SettingsSearchItem("ai.ai_prompt_config", SettingsSearchPage.Ai, R.string.ai_prompt_config, groupIndex = 2, groupTitleRes = R.string.ai_tasks, descriptionRes = R.string.ai_prompt_config_desc),
         // Private group indices follow the keyed items in PrivateConfigScreen.
         SettingsSearchItem("private.private_feature_enabled", SettingsSearchPage.Private, R.string.private_feature_enabled, groupIndex = 0, groupTitleRes = R.string.private_credential_title, descriptionRes = R.string.private_feature_enabled_summary),
         SettingsSearchItem("private.set_local_password", SettingsSearchPage.Private, R.string.set_local_password, groupIndex = 0, groupTitleRes = R.string.private_credential_title, parentId = "private.private_feature_enabled"),
@@ -127,11 +120,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("private.background_permission", SettingsSearchPage.Private, R.string.background_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title),
         SettingsSearchItem("lab.lab_enabled_title", SettingsSearchPage.Lab, R.string.lab_enabled_title, groupIndex = 0, descriptionRes = R.string.lab_enabled_summary),
         SettingsSearchItem("lab.lab_page_estimate_diagnostics_title", SettingsSearchPage.Lab, R.string.lab_page_estimate_diagnostics_title, groupIndex = 0, groupTitleRes = R.string.lab_diagnostics),
-        SettingsSearchItem("summary.ai_custom_prompt", SettingsSearchPage.AiSummary, R.string.ai_custom_prompt, groupIndex = 0, groupTitleRes = R.string.ai_prompt_setting, descriptionRes = R.string.ai_custom_prompt_desc),
-        SettingsSearchItem("summary.ai_reset_prompt", SettingsSearchPage.AiSummary, R.string.ai_reset_prompt, groupIndex = 0, groupTitleRes = R.string.ai_prompt_setting, descriptionRes = R.string.ai_prompt_template),
-        SettingsSearchItem("summary.ai_temperature", SettingsSearchPage.AiSummary, R.string.ai_temperature, groupIndex = 1, groupTitleRes = R.string.ai_param_setting),
-        SettingsSearchItem("summary.ai_max_output_tokens", SettingsSearchPage.AiSummary, R.string.ai_max_output_tokens, groupIndex = 1, groupTitleRes = R.string.ai_param_setting),
-        SettingsSearchItem("prompt.ai_prompt_restore_all", SettingsSearchPage.AiPrompt, R.string.ai_prompt_restore_all, groupIndex = 1, descriptionRes = R.string.ai_prompt_restore_all_desc),
     )
 
     private val byId = (categories + items).associateBy { it.id }

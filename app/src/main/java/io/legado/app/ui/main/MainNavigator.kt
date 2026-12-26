@@ -128,11 +128,6 @@ object MainNavigator {
             MainRouteSettingsCover,
             MainRouteSettingsTheme,
             MainRouteSettingsBackup,
-            MainRouteSettingsAi,
-            is MainRouteSettingsAiProviderEdit,
-            is MainRouteSettingsAiModelEdit,
-            MainRouteSettingsAiSummary,
-            MainRouteSettingsAiPrompt,
             MainRouteSettingsDownloadCache,
             MainRouteSettingsPrivate -> {
                 backStack.clear()
@@ -530,7 +525,6 @@ object MainNavigator {
             MainRouteConst.ROUTE_SETTINGS_COVER -> MainRouteSettingsCover
             MainRouteConst.ROUTE_SETTINGS_THEME -> MainRouteSettingsTheme
             MainRouteConst.ROUTE_SETTINGS_BACKUP -> MainRouteSettingsBackup
-            MainRouteConst.ROUTE_SETTINGS_AI -> MainRouteSettingsAi
             MainRouteConst.ROUTE_SETTINGS_PRIVATE -> MainRouteSettingsPrivate
             MainRouteConst.ROUTE_SETTINGS_LAB_CONFIG -> MainRouteSettingsLabConfig
             MainRouteConst.ROUTE_SETTINGS_DOWNLOAD_CACHE -> MainRouteSettingsDownloadCache

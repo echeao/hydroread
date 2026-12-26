@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Image
@@ -45,12 +44,8 @@ fun ConfigNavScreen(
     onNavigateToCover: () -> Unit,
     onNavigateToTheme: () -> Unit,
     onNavigateToBackup: () -> Unit,
-    onNavigateToAi: () -> Unit,
     onNavigateToDownloadCache: () -> Unit,
-    onNavigateToTranslation: () -> Unit,
-    onNavigateToLab: () -> Unit,
     onNavigateToPrivate: () -> Unit,
-    onNavigateToBubble: () -> Unit,
     onSearchSettings: () -> Unit,
 ) {
     val scrollBehavior = GlassTopAppBarDefaults.defaultScrollBehavior()
@@ -129,15 +124,9 @@ fun ConfigNavScreen(
                 }
             }
 
-            // 第三组：AI、隐私与高级选项
+            // 第三组：隐私与高级选项
             item(key = "group_advanced_privacy") {
                 SplicedColumnGroup(title = "高级与隐私") {
-                    ClickableSettingItem(
-                        title = stringResource(R.string.ai_config),
-                        description = "模型服务配置、章节摘要与提示词",
-                        imageVector = Icons.Outlined.AutoAwesome,
-                        onClick = onNavigateToAi,
-                    )
                     ClickableSettingItem(
                         title = stringResource(R.string.privacy),
                         description = "本地锁屏验证、通知与后台权限",

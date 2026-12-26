@@ -99,26 +99,6 @@ data object MainRouteSettingsTheme : MainRoute
 data object MainRouteSettingsBackup : MainRoute
 
 @Serializable
-data object MainRouteSettingsAi : MainRoute
-
-@Serializable
-data class MainRouteSettingsAiProviderEdit(
-    val providerId: String? = null
-) : MainRoute
-
-@Serializable
-data class MainRouteSettingsAiModelEdit(
-    val providerId: String? = null,
-    val modelProfileId: String? = null
-) : MainRoute
-
-@Serializable
-data object MainRouteSettingsAiSummary : MainRoute
-
-@Serializable
-data object MainRouteSettingsAiPrompt : MainRoute
-
-@Serializable
 data object MainRouteSettingsPrivate : MainRoute
 
 @Serializable
@@ -349,9 +329,6 @@ object MainRouteConst {
     const val ROUTE_SETTINGS_COVER_ALBUMS = "settings/cover/albums"
     const val ROUTE_SETTINGS_THEME = "settings/theme"
     const val ROUTE_SETTINGS_BACKUP = "settings/backup"
-    const val ROUTE_SETTINGS_AI = "settings/ai"
-    const val ROUTE_SETTINGS_AI_SUMMARY = "settings/ai/summary"
-    const val ROUTE_SETTINGS_AI_PROMPT = "settings/ai/prompt"
     const val ROUTE_SETTINGS_PRIVATE = "settings/private"
     const val ROUTE_SETTINGS_LAB_CONFIG = "settings/lab_config"
     const val ROUTE_SETTINGS_DOWNLOAD_CACHE = "settings/download_cache"

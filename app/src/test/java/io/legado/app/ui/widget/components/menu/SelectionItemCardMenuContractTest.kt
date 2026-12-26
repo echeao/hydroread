@@ -117,7 +117,6 @@ class SelectionItemCardMenuContractTest {
             "io/legado/app/ui/widget/components/changeSource/ChangeSourceSheet.kt",
             "io/legado/app/ui/rss/subscription/RuleSubScreen.kt",
             "io/legado/app/ui/rss/favorites/RssFavoritesScreen.kt",
-            "io/legado/app/ui/main/bookshelf/autoGroup/AiAutoGroupSheet.kt",
             "io/legado/app/ui/book/read/sheet/ChangeChapterSourceSheet.kt",
         )
     }

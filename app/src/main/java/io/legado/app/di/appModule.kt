@@ -233,7 +233,6 @@ import io.legado.app.model.ReadAloudSessionStore
 import io.legado.app.model.ReaderSession
 import io.legado.app.service.playback.PlaybackCapsuleGatewayAdapter
 import io.legado.app.ui.about.AboutViewModel
-import io.legado.app.ui.ai.chat.AiChatViewModel
 import io.legado.app.ui.association.ImportDictRuleViewModel
 import io.legado.app.ui.association.ImportHttpTtsViewModel
 import io.legado.app.ui.association.ImportReplaceRuleViewModel
@@ -282,11 +281,6 @@ import io.legado.app.ui.book.toc.TocViewModel
 import io.legado.app.ui.book.toc.rule.TxtTocRuleViewModel
 import io.legado.app.ui.book.toc.rule.preview.TxtTocRulePreviewViewModel
 import io.legado.app.ui.browser.WebViewModel
-import io.legado.app.ui.config.ai.AiConfigViewModel
-import io.legado.app.ui.config.ai.AiModelEditViewModel
-import io.legado.app.ui.config.ai.AiProviderEditViewModel
-import io.legado.app.ui.config.ai.prompt.AiPromptConfigViewModel
-import io.legado.app.ui.config.ai.summary.AiSummaryConfigViewModel
 import io.legado.app.ui.config.backupConfig.BackupConfigViewModel
 import io.legado.app.ui.config.coverConfig.CoverAlbumManageViewModel
 import io.legado.app.ui.config.coverConfig.CoverConfigViewModel
@@ -313,7 +307,6 @@ import io.legado.app.ui.main.MainRouteSearchContent
 import io.legado.app.ui.main.MainViewModel
 import io.legado.app.ui.main.bookshelf.BookshelfCoverPreloader
 import io.legado.app.ui.main.bookshelf.BookshelfViewModel
-import io.legado.app.ui.main.bookshelf.autoGroup.AiAutoGroupViewModel
 import io.legado.app.ui.main.explore.ExploreViewModel
 import io.legado.app.ui.main.homepage.HomeViewModel
 import io.legado.app.ui.main.homepage.HomepageViewModel
@@ -600,7 +593,6 @@ val appModule = module {
     viewModelOf(::ExploreShowViewModel)
     viewModelOf(::MyViewModel)
     viewModelOf(::BookshelfViewModel)
-    viewModelOf(::AiAutoGroupViewModel)
     viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::HomepageViewModel)
@@ -637,25 +629,6 @@ val appModule = module {
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::BackupConfigViewModel)
     viewModelOf(::LabConfigViewModel)
-    viewModelOf(::AiConfigViewModel)
-    viewModelOf(::AiSummaryConfigViewModel)
-    viewModelOf(::AiPromptConfigViewModel)
-    viewModelOf(::AiChatViewModel)
-    viewModel { (providerId: String?) ->
-        AiProviderEditViewModel(
-            initialProviderId = providerId,
-            aiProfileGateway = get(),
-            aiTextGateway = get()
-        )
-    }
-    viewModel { (providerId: String?, modelProfileId: String?) ->
-        AiModelEditViewModel(
-            initialProviderId = providerId,
-            initialModelProfileId = modelProfileId,
-            aiProfileGateway = get(),
-            aiTextGateway = get()
-        )
-    }
     viewModelOf(::TocViewModel)
     viewModelOf(::ImportBookViewModel)
     viewModelOf(::RemoteBookViewModel)

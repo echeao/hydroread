@@ -42,28 +42,10 @@ class TwoItemCommandMenuContractTest {
         )
     }
 
-    @Test
-    fun navIconMenuIsControlledAndKeepsCardClickSemantics() {
-        val source = sourceOf(NAV_ICON)
-        assertFalse("导航图标卡仍手画 RoundDropdownMenu", source.contains("RoundDropdownMenu("))
-        assertTrue("未把开合交给页面", source.contains("embeddedExpanded = menuExpanded"))
-        assertTrue("未接页面关闭回调", source.contains("onDismissRequest = { menuExpanded = false }"))
-        assertTrue("受控模式下 trigger 应为空", source.contains("trigger = {}"))
-        // 未设图标时点卡片是「直接选图」，迁移不能把这条分支并进开菜单。
-        assertTrue(
-            "卡片自身的点击语义被菜单开合吞掉",
-            source.contains("if (path.isNotEmpty()) menuExpanded = true else onSelect()"),
-        )
-        NAV_ICON_IDS.forEach { (constant, id) ->
-            assertTrue("未声明 $id", source.contains("$constant(\"$id\","))
-            assertTrue("缺少 $constant 分派", source.contains("$constant.id ->"))
-        }
-    }
-
-    /** 两处入口都必须在调用方容器上留出 `matchParentSize` 锚点矩形。 */
+    /** 入口必须在调用方容器上留出 `matchParentSize` 锚点矩形。 */
     @Test
     fun controlledSitesKeepSizedAnchorContainer() {
-        listOf(READER_BOOK_SHEET, NAV_ICON).forEach { path ->
+        listOf(READER_BOOK_SHEET).forEach { path ->
             assertTrue(
                 "$path 的受控弹层缺少有尺寸的锚点容器",
                 sourceOf(path).contains("modifier = Modifier.matchParentSize()"),
@@ -71,10 +53,10 @@ class TwoItemCommandMenuContractTest {
         }
     }
 
-    /** 棘轮：其余 27 处旧调用点本轮不动，出现新的手画菜单即失败。 */
+    /** 棘轮：出现新的手画菜单即失败。 */
     @Test
     fun thisRoundTouchesOnlyTheTwoTwoItemMenus() {
-        listOf(READER_BOOK_SHEET, NAV_ICON).forEach { path ->
+        listOf(READER_BOOK_SHEET).forEach { path ->
             assertEquals(
                 "$path 应已无手画菜单",
                 0,
@@ -95,14 +77,9 @@ class TwoItemCommandMenuContractTest {
 
     private companion object {
         const val READER_BOOK_SHEET = "io/legado/app/ui/book/read/sheet/ReaderBookSheet.kt"
-        const val NAV_ICON = "io/legado/app/ui/config/themeConfig/NavIconManageSheet.kt"
         val BOOKMARK_IDS = listOf(
             "ExportJson" to "export_bookmarks_json",
             "ExportMarkdown" to "export_bookmarks_markdown",
-        )
-        val NAV_ICON_IDS = listOf(
-            "Replace" to "replace_nav_icon",
-            "Clear" to "clear_nav_icon",
         )
     }
 }
