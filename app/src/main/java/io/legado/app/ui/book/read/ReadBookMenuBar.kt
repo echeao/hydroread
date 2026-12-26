@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
@@ -56,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -115,6 +117,7 @@ fun ReadBookMenuBar(
     eyeProtectionActive: Boolean,
     onIntent: (ReadBookIntent) -> Unit,
     onBrightnessPreview: (Int) -> Unit,
+    onPickBookmarkBadgeImage: () -> Unit = {},
     backdrop: Any? = null,
     hazeState: Any? = null,
     seekState: StateFlow<ReadSeekUiState>,
@@ -136,6 +139,7 @@ fun ReadBookMenuBar(
         isEInkMode = isEInkMode,
         onIntent = onIntent,
         onBrightnessPreview = onBrightnessPreview,
+        onPickBookmarkBadgeImage = onPickBookmarkBadgeImage,
         backdrop = backdrop,
         hazeState = hazeState,
         seekState = seekState,
@@ -150,6 +154,7 @@ private fun ReadBookMenuBarContent(
     isEInkMode: Boolean,
     onIntent: (ReadBookIntent) -> Unit,
     onBrightnessPreview: (Int) -> Unit,
+    onPickBookmarkBadgeImage: () -> Unit,
     backdrop: Any?,
     hazeState: Any?,
     seekState: StateFlow<ReadSeekUiState>,
@@ -325,6 +330,35 @@ private fun ReadBookMenuBarContent(
         // 屏幕底部，只滑自身高度会让面板上面一截还留在屏幕里；一整屏高 ⇒ 抬升多少都必定完全离场。
         val editSlideDistancePx = LocalWindowInfo.current.containerSize.height.toFloat()
 
+        // 悬浮底栏唤出时在屏幕底边铺设柔和渐变托底，遮盖浮岛左右圆角外露出的阅读器页脚残字
+        val density = LocalDensity.current
+        val bottomScrimHeight = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() } + 36.dp
+        AnimatedVisibility(
+            visible = (panelVisible || keepPanelAlive) &&
+                    state.menuConfig.readMenuFloatingBottomBar &&
+                    !dialogLikeRoute,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(140)),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(bottomScrimHeight)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                menuColors.background.copy(alpha = 0.92f),
+                                menuColors.background,
+                            )
+                        )
+                    )
+            )
+        }
+
         // Bottom menu + floating icon row (bottom positions)
         ReaderMenuAnimatedBottom(
             visible = panelVisible || keepPanelAlive,
@@ -374,6 +408,7 @@ private fun ReadBookMenuBarContent(
                     onReadStylePageChanged = { readStylePage = it },
                     progressBarBehavior = preferences.progressBarBehavior,
                     onBrightnessPreview = onBrightnessPreview,
+                    onPickBookmarkBadgeImage = onPickBookmarkBadgeImage,
                     seekState = seekState,
                 )
             }
@@ -402,6 +437,7 @@ private fun ReadBookMenuSurface(
     onReadStylePageChanged: (Int) -> Unit,
     progressBarBehavior: String,
     onBrightnessPreview: (Int) -> Unit,
+    onPickBookmarkBadgeImage: () -> Unit,
     seekState: StateFlow<ReadSeekUiState>,
 ) {
     val route = when (contentTarget) {
@@ -699,14 +735,8 @@ private fun ReadBookMenuSurface(
                             onBack = { onIntent(ReadBookIntent.ReadMenuBack) },
                         ) {
                             ReadStyleContent(
-                                onOpenInformationConfig = {
-                                    onIntent(ReadBookIntent.OpenReadMenuRoute(ReadBookMenuRoute.InformationConfig))
-                                },
                                 onOpenPaddingConfig = {
                                     onIntent(ReadBookIntent.OpenReadMenuRoute(ReadBookMenuRoute.PaddingConfig))
-                                },
-                                onOpenMoreConfig = {
-                                    onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.MoreConfig))
                                 },
                                 onOpenBgTextConfig = { index ->
                                     onIntent(ReadBookIntent.OpenBgTextConfig(index))
@@ -714,17 +744,16 @@ private fun ReadBookMenuSurface(
                                 onOpenTypographyConfig = {
                                     onIntent(ReadBookIntent.OpenReadMenuRoute(ReadBookMenuRoute.TypographyConfig))
                                 },
-                                onOpenFontSelect = {
-                                    onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.FontSelect))
-                                },
                                 onToggleDayNight = {
                                     onIntent(ReadBookIntent.ToggleDayNight)
                                 },
+                                onPickBookmarkBadgeImage = onPickBookmarkBadgeImage,
                                 onPageChanged = onReadStylePageChanged,
                                 readMenuCustomIcons = state.menuConfig.readMenuCustomIcons,
                                 bottomBarButtons = state.menuConfig.bottomBarButtons,
                                 preferences = preferences,
                                 eyeProtectionEnabled = eyeProtectionActive,
+                                sheetConfig = state.sheetConfig,
                                 onIntent = onIntent,
                                 styleConfig = state.styleConfig,
                             )
@@ -1073,11 +1102,17 @@ private fun Modifier.readMenuBottomBarHazeEffect(
 
 @Composable
 private fun readMenuColors(readBarStyle: Int): ReadMenuColors {
-    val themeBackground = LegadoTheme.colorScheme.surfaceContainerHigh
+    // 暗色浮岛外框采用更深一阶的 surfaceContainerLow (#121214)，让内层卡片 (#18181A) 呈外深内浅的立体分层；
+    // 浅色浮岛保持 surfaceContainerHigh 柔和暖灰基底托起纯白卡片
+    val themeBackground = if (LegadoTheme.isDark) {
+        LegadoTheme.colorScheme.surfaceContainerLow
+    } else {
+        LegadoTheme.colorScheme.surfaceContainerHigh
+    }
     val themeContent = LegadoTheme.colorScheme.onSurface
     return when (readBarStyle) {
         2 -> ReadMenuColors(
-            background = LegadoTheme.colorScheme.surfaceContainerHigh,
+            background = themeBackground,
             content = LegadoTheme.colorScheme.primary,
         )
 

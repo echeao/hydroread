@@ -105,7 +105,11 @@ fun TinySettingItem(
     description: String? = null,
     imageVector: ImageVector? = null,
     modifier: Modifier = Modifier,
-    color: Color? = LegadoTheme.colorScheme.surfaceContainerLow,
+    color: Color? = if (LegadoTheme.isDark) {
+        LegadoTheme.colorScheme.surfaceContainer
+    } else {
+        LegadoTheme.colorScheme.surfaceContainerLow
+    },
     trailingContent: (@Composable () -> Unit)? = null,
     expanded: Boolean = false,
     onExpandChange: ((Boolean) -> Unit)? = null,
@@ -299,7 +303,11 @@ fun TinySliderSettingItem(
     description: String? = null,
     imageVector: ImageVector? = null,
     modifier: Modifier = Modifier,
-    color: Color? = LegadoTheme.colorScheme.surfaceContainerLow,
+    color: Color? = if (LegadoTheme.isDark) {
+        LegadoTheme.colorScheme.surfaceContainer
+    } else {
+        LegadoTheme.colorScheme.surfaceContainerLow
+    },
     enabled: Boolean = true,
     stepSize: Float = 1f,
     showDecimal: Boolean = false,
@@ -418,7 +426,11 @@ fun TinyClickableSettingItem(
     description: String? = null,
     imageVector: ImageVector? = null,
     modifier: Modifier = Modifier,
-    color: Color? = LegadoTheme.colorScheme.surfaceContainerLow,
+    color: Color? = if (LegadoTheme.isDark) {
+        LegadoTheme.colorScheme.surfaceContainer
+    } else {
+        LegadoTheme.colorScheme.surfaceContainerLow
+    },
     trailingContent: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,

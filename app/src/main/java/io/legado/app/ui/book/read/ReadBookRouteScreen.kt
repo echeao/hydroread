@@ -821,6 +821,7 @@ fun ReadBookRouteScreen(
                     }
                 },
                 onBrightnessPreview = host::previewBrightness,
+                onPickBookmarkBadgeImage = { bookmarkBadgeImagePicker.launch("image/*") },
                 backdrop = menuBackdrop,
                 hazeState = null,
                 seekState = viewModel.seekState,

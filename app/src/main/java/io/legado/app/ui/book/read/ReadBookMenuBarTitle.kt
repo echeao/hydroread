@@ -215,7 +215,7 @@ internal fun MenuTitleBar(
                             shadow = menuTextShadow
                         ),
                         color = titleTextColor,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

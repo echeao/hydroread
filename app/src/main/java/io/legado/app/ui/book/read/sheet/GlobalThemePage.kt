@@ -104,6 +104,12 @@ fun GlobalThemePage(
     val styleSelect = styleConfig.styleSelect
     val shareLayout = styleConfig.shareLayout
     val isNightTheme = LegadoTheme.isDark
+    // 暗色浮岛内卡片用 surfaceContainer (#18181A) 浮于深炭外框 (#121214) 之上；浅色维持纯白卡片
+    val innerCardColor = if (isNightTheme) {
+        LegadoTheme.colorScheme.surfaceContainer
+    } else {
+        LegadoTheme.colorScheme.surfaceContainerLow
+    }
 
     val configList = styleConfig.styleItems
 
@@ -121,6 +127,7 @@ fun GlobalThemePage(
                 value = textSize.toFloat(),
                 valueRange = 5f..50f,
                 steps = 44,
+                color = innerCardColor,
                 modifier = Modifier.weight(1f),
                 onValueChange = { value ->
                     onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.TextSize(value.toInt())))
@@ -131,7 +138,7 @@ fun GlobalThemePage(
                 modifier = Modifier
                     .height(56.dp)
                     .aspectRatio(1f),
-                containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                containerColor = innerCardColor,
                 cornerRadius = 12.dp
             ) {
                 Column(
@@ -163,7 +170,7 @@ fun GlobalThemePage(
 
         // Style section label + Day/Night
         NormalCard(
-            containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+            containerColor = innerCardColor,
             cornerRadius = 12.dp
         ) {
             Row(
@@ -247,7 +254,7 @@ fun GlobalThemePage(
                         containerColor = if (shareLayout) {
                             LegadoTheme.colorScheme.secondaryContainer
                         } else {
-                            LegadoTheme.colorScheme.surfaceContainerLow
+                            LegadoTheme.colorScheme.surfaceContainerHigh
                         },
                         border = BorderStroke(
                             1.dp,
@@ -318,7 +325,7 @@ fun GlobalThemePage(
                             modifier = Modifier
                                 .width(40.dp)
                                 .height(56.dp),
-                            containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                            containerColor = LegadoTheme.colorScheme.surfaceContainerHigh,
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -343,7 +350,7 @@ fun GlobalThemePage(
                         .height(56.dp)
                         .padding(start = 4.dp),
                     cornerRadius = 8.dp,
-                    containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                    containerColor = LegadoTheme.colorScheme.surfaceContainerHigh,
                     // 与左边"共用布局"按钮同款：同底色 + 同一条柔和描边（不然没开全局线框时这个 `>` 会光秃秃的）
                     border = BorderStroke(
                         1.dp,
@@ -417,6 +424,7 @@ fun GlobalThemePage(
             ) {
                 TinySettingItem(
                     title = stringResource(R.string.page_anim),
+                    color = innerCardColor,
                     modifier = this.modifier.fillMaxWidth(),
                     trailingContent = {
                         TextCard(
@@ -424,7 +432,7 @@ fun GlobalThemePage(
                             horizontalPadding = 8.dp,
                             verticalPadding = 4.dp,
                             text = currentPageAnimDisplay,
-                            backgroundColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                            backgroundColor = LegadoTheme.colorScheme.surfaceContainerHigh,
                             contentColor = LegadoTheme.colorScheme.onSurface,
                         )
                     },
@@ -448,7 +456,7 @@ fun GlobalThemePage(
                     modifier = this.modifier
                         .height(56.dp)
                         .aspectRatio(1f),
-                    containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                    containerColor = innerCardColor,
                     cornerRadius = CompactCardCornerRadius,
                 ) {
                     Column(
@@ -482,7 +490,7 @@ fun GlobalThemePage(
                 modifier = Modifier
                     .height(56.dp)
                     .aspectRatio(1f),
-                containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                containerColor = innerCardColor,
                 cornerRadius = 12.dp,
             ) {
                 Column(
@@ -562,6 +570,8 @@ fun StyleCard(
         modifier = modifier,
         cornerRadius = 8.dp,
         containerColor = bgColor,
+        // 0.5dp 极淡中性微轮廓，防止夜间纯黑 (#000000) 或浅色纯白 (#FAFAFA) 缩略图融进底板边界不清
+        border = BorderStroke(0.5.dp, LegadoTheme.colorScheme.outlineVariant),
         onClick = onClick,
         onLongClick = onLongClick,
     ) {

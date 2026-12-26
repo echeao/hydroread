@@ -38,12 +38,40 @@ fun MoreConfigSheet(
         onDismissRequest = onDismissRequest,
         title = stringResource(R.string.more_setting),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp)
-                .verticalScroll(rememberScrollState()),
-        ) {
+        MoreConfigContent(
+            preferences = preferences,
+            onIntent = onIntent,
+            onOpenClickRegionalConfig = onOpenClickRegionalConfig,
+            onOpenPageKeyConfig = onOpenPageKeyConfig,
+            onOpenTextSelectMenuConfig = onOpenTextSelectMenuConfig,
+            onPickBookmarkBadgeImage = onPickBookmarkBadgeImage,
+            onResetBookmarkBadge = onResetBookmarkBadge,
+            modifier = Modifier.padding(bottom = 16.dp),
+        )
+    }
+}
+
+/**
+ * 阅读「更多设置」可复用内容区。
+ * 同时用于独立抽屉 [MoreConfigSheet] 与阅读样式面板 [ReadStyleContent] 的「更多」同容器 Tab，
+ * 避免在底部浮岛之上再叠弹一层全宽系统 BottomSheet。
+ */
+@Composable
+fun MoreConfigContent(
+    preferences: ReadPreferences,
+    onIntent: (ReadBookIntent) -> Unit,
+    onOpenClickRegionalConfig: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenPageKeyConfig: () -> Unit,
+    onOpenTextSelectMenuConfig: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onPickBookmarkBadgeImage: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onResetBookmarkBadge: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+    ) {
             // 屏幕设置（5 项）
             SectionTitle(stringResource(R.string.screen_settings))
             TinyDropdownSettingItem(
@@ -122,6 +150,5 @@ fun MoreConfigSheet(
                     onClick = onOpenTextSelectMenuConfig,
                 )
             }
-        }
     }
 }

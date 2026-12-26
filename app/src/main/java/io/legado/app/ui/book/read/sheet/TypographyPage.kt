@@ -1,8 +1,11 @@
 package io.legado.app.ui.book.read.sheet
 
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,25 +15,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SpaceBar
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
@@ -40,11 +35,7 @@ import io.legado.app.ui.book.read.ReadBookIntent
 import io.legado.app.ui.book.read.ReadSheetConfigUiState
 import io.legado.app.ui.theme.LegadoTheme
 import io.legado.app.ui.widget.components.card.NormalCard
-import io.legado.app.ui.widget.components.pager.pagerHeight
-import io.legado.app.ui.widget.components.pager.rememberPagerAnimatedHeight
-import io.legado.app.ui.widget.components.pager.rememberPagerFlingPassThroughConnection
 import io.legado.app.ui.widget.components.tabRow.CardTabRow
-import kotlinx.coroutines.launch
 
 /**
  * 阅读样式的分组配置页。
@@ -66,7 +57,6 @@ fun TypographyPage(
     onOpenPaddingConfig: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
     val pages = when (section) {
         TypographySection.Typography -> listOf(0, 1)
         TypographySection.Information -> listOf(2, 3)
@@ -83,7 +73,6 @@ fun TypographyPage(
             }
         )
     }
-    val pagerState = rememberPagerState(pageCount = { pages.size })
     var selectedTab by remember { mutableIntStateOf(0) }
 
     // Hoisted modal sheet state — rendered outside the pager to avoid clipToBounds clipping
@@ -135,20 +124,6 @@ fun TypographyPage(
         onIntent(ReadBookIntent.UpdateConfig(update))
     }
 
-    val childPagerNestedScrollConnection = rememberPagerFlingPassThroughConnection(
-        state = pagerState,
-        orientation = Orientation.Horizontal,
-    )
-
-    val pageHeights = remember { mutableStateMapOf<Int, Int>() }
-    val animatedHeight by rememberPagerAnimatedHeight(pagerState, pageHeights)
-
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { page ->
-            selectedTab = page
-        }
-    }
-
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -163,21 +138,17 @@ fun TypographyPage(
                     tabTitles = tabTitles,
                     selectedTabIndex = selectedTab,
                     onTabSelected = { index ->
-                        scope.launch {
-                            pagerState.animateScrollToPage(
-                                page = index,
-                                animationSpec = tween(
-                                    durationMillis = 300,
-                                    easing = FastOutSlowInEasing
-                                )
-                            )
-                        }
+                        selectedTab = index
                     },
                     modifier = Modifier.weight(1f),
                 )
                 if (section != TypographySection.Padding && onOpenPaddingConfig != null) {
                     NormalCard(
-                        containerColor = LegadoTheme.colorScheme.surfaceContainerLow,
+                        containerColor = if (LegadoTheme.isDark) {
+                            LegadoTheme.colorScheme.surfaceContainer
+                        } else {
+                            LegadoTheme.colorScheme.surfaceContainerLow
+                        },
                         onClick = onOpenPaddingConfig,
                         modifier = Modifier
                             .padding(start = 8.dp)
@@ -201,23 +172,21 @@ fun TypographyPage(
             }
         }
 
-        HorizontalPager(
-            state = pagerState,
-            verticalAlignment = Alignment.Top,
-            pageNestedScrollConnection = childPagerNestedScrollConnection,
+        // 使用 AnimatedContent 替代嵌套 HorizontalPager，确保嵌入底部 4-Tab 容器时无手势冲突
+        AnimatedContent(
+            targetState = selectedTab.coerceIn(0, pages.lastIndex),
+            transitionSpec = {
+                fadeIn(animationSpec = tween(durationMillis = 160))
+                    .togetherWith(fadeOut(animationSpec = tween(durationMillis = 110)))
+                    .using(SizeTransform(clip = true))
+            },
+            label = "TypographySubTab",
             modifier = Modifier
                 .weight(1f, fill = false)
-                .clipToBounds()
-                .pagerHeight(animatedHeight),
+                .fillMaxWidth(),
         ) { pagerIndex ->
             val page = pages[pagerIndex]
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onSizeChanged { size ->
-                        pageHeights[pagerIndex] = size.height
-                    }
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
                 when (page) {
                     0 -> TypographyBodyTab(
                         config = config,
