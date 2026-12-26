@@ -4,7 +4,7 @@
 
 采用纯原生 Jetpack Compose 打造 HyperOS 4 家族化视觉与交互体验，零第三方 UI 框架、零遥测、零广告，聚焦干净克制的长文本沉浸阅读。
 
-- **当前版本**：`v1.0.2`
+- **当前版本**：`v1.0.3`
 - **应用包名**：`io.hydroread.app`（Debug：`io.hydroread.app.debug`）
 - **系统要求**：Android 8.0（API 26）及以上，正式版提供 `arm64-v8a`（64 位）安装包
 - **下载正式版**：前往 [GitHub Releases](https://github.com/echeao/hydroread/releases) 获取最新签名 APK 与 `SHA256SUMS.txt`

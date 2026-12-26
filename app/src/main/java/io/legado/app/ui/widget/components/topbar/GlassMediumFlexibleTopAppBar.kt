@@ -26,6 +26,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.lerp
@@ -70,8 +71,6 @@ fun GlassMediumFlexibleTopAppBar(
     val hyperColors = LocalHyperColors.current
     val subtitleText = subtitle?.takeIf { it.isNotBlank() }
 
-    val containerColor = GlassDefaults.secondaryColorOr { GlassTopAppBarDefaults.containerColor() }
-    val scrolledColor = GlassDefaults.secondaryColorOr { GlassTopAppBarDefaults.scrolledContainerColor() }
     val m3State = (scrollBehavior as? M3GlassScrollBehavior)?.m3Behavior?.state
     if (navigationIcon == null && m3State != null) {
         // 固定 52dp 一级 Tab 顶栏不会挂载 M3 MediumFlexibleTopAppBar，
@@ -90,16 +89,39 @@ fun GlassMediumFlexibleTopAppBar(
     } else {
         scrollBehavior?.collapsedFraction ?: 0f
     }
-    val animatedColor = lerp(containerColor, scrolledColor, fraction)
+    val topBarOpacity = (themeSettings.topBarOpacity.coerceIn(0, 100)) / 100f
+    val glassBase = hyperColors.surfaceBase
 
-    val finalModifier = if (configuration.isEInkTheme) {
-        modifier.background(hyperColors.surfaceBase)
+    // HyperOS 4 纯正顶栏光学材质：
+    // - 未滚动时与画布 surfaceBase 100% 融为一体，杜绝无谓脏雾；
+    // - 列表滚入顶栏下方后，采用 18dp 细腻模糊 + 高纯度垂直磨砂染色（顶 0.97 -> 底 0.85），
+    //   并随滚动淡入 1px 底部 hairline 微晶收口线，彻底消除脏黑污斑与生硬刀切感。
+    val topAlpha = ((1f - 0.03f * fraction) * topBarOpacity).coerceIn(0.88f, 1f)
+    val midTarget = if (hyperColors.isDark) 0.90f else 0.92f
+    val midAlpha = ((1f - (1f - midTarget) * fraction) * topBarOpacity).coerceIn(0.82f, 1f)
+    val bottomTarget = if (hyperColors.isDark) 0.84f else 0.86f
+    val bottomAlpha = ((1f - (1f - bottomTarget) * fraction) * topBarOpacity).coerceIn(0.78f, 1f)
+    val frostedBrush = remember(glassBase, topAlpha, midAlpha, bottomAlpha) {
+        Brush.verticalGradient(
+            0.0f to glassBase.copy(alpha = topAlpha),
+            0.55f to glassBase.copy(alpha = midAlpha),
+            1.0f to glassBase.copy(alpha = bottomAlpha),
+        )
+    }
+    val bottomHairline = hyperColors.hairline.copy(
+        alpha = (hyperColors.hairline.alpha * fraction).coerceIn(0f, 1f),
+    )
+
+    val finalModifier = if (configuration.isEInkTheme || fraction <= 0.01f) {
+        modifier.background(glassBase)
     } else {
         modifier.hyperGlassSurface(
             shape = RectangleShape,
-            tintColor = animatedColor,
-            fallbackColor = animatedColor.copy(alpha = animatedColor.alpha.coerceAtLeast(0.94f)),
+            blurRadius = 18.dp,
+            tintBrush = frostedBrush,
+            fallbackColor = glassBase.copy(alpha = 0.96f),
             borderColor = Color.Transparent,
+            bottomBorderColor = bottomHairline,
         )
     }
 
@@ -243,20 +265,16 @@ object GlassTopAppBarDefaults {
     fun containerColor(): Color {
         val hyperColors = LocalHyperColors.current
         val baseColor = GlassDefaults.secondaryColorOr { hyperColors.surfaceBase }
-        val glassColor = GlassDefaults.glassColor(
-            noBlurColor = baseColor,
-            blurAlpha = GlassDefaults.TransparentAlpha,
-        )
-        return applyTopBarOpacity(glassColor)
+        return applyTopBarOpacity(baseColor)
     }
 
     @Composable
     fun scrolledContainerColor(): Color {
         val hyperColors = LocalHyperColors.current
-        val baseColor = GlassDefaults.secondaryColorOr { hyperColors.surfaceCard }
+        val baseColor = GlassDefaults.secondaryColorOr { hyperColors.surfaceBase }
         val glassColor = GlassDefaults.glassColor(
             noBlurColor = baseColor,
-            blurAlpha = GlassDefaults.TransparentAlpha,
+            blurAlpha = if (hyperColors.isDark) 0.86f else 0.88f,
         )
         return applyTopBarOpacity(glassColor)
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
@@ -170,8 +171,10 @@ fun Modifier.hyperGlassSurface(
     backdropState: HyperBackdropState? = null,
     blurRadius: Dp = 22.dp,
     tintColor: Color? = null,
+    tintBrush: Brush? = null,
     fallbackColor: Color? = null,
     borderColor: Color? = null,
+    bottomBorderColor: Color = Color.Transparent,
 ): Modifier = composed {
     val hyperColors = LocalHyperColors.current
     val resolvedBackdrop = backdropState ?: LocalHyperBackdropState.current
@@ -244,13 +247,26 @@ fun Modifier.hyperGlassSurface(
                 }
             }
             drawLayer(blurLayer)
-            drawRect(color = resolvedTint)
+            if (tintBrush != null) {
+                drawRect(brush = tintBrush)
+            } else {
+                drawRect(color = resolvedTint)
+            }
             // 顶部极细迎光微晶切边，增强玻璃质感
             if (resolvedBorder.alpha > 0f) {
                 drawLine(
                     color = resolvedBorder,
                     start = Offset(0f, 0.5f),
                     end = Offset(size.width, 0.5f),
+                    strokeWidth = 1f,
+                )
+            }
+            // 底部物理 1px 微晶收口线（供顶栏在内容滚入时消除生硬裁切感）
+            if (bottomBorderColor.alpha > 0f) {
+                drawLine(
+                    color = bottomBorderColor,
+                    start = Offset(0f, size.height - 0.5f),
+                    end = Offset(size.width, size.height - 0.5f),
                     strokeWidth = 1f,
                 )
             }
