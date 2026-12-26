@@ -545,10 +545,8 @@ data class ReadBookButtonConfigItem(
     val enabled: Boolean,
 )
 
-/** 共享图标池：顶栏、浮动图标、底栏共用的那批通用按钮。已移除下线的 ai_chat 与 bubble_style。 */
+/** 共享图标池：顶栏、浮动图标、底栏共用的那批通用按钮。已移除下线的 ai_chat、ai_summary、ai_rewrite 与 bubble_style。 */
 internal val ReadBookButtonIds = listOf(
-    "ai_summary",
-    "ai_rewrite",
     "more_actions",
     "search",
     "auto_page",
@@ -667,10 +665,6 @@ sealed interface ReadBookIntent {
     data class MoveReplaceRule(val draggedId: Long, val anchorId: Long, val afterAnchor: Boolean) :
         ReadBookIntent
     data object ToggleTranslation : ReadBookIntent
-    data object OpenChapterSummary : ReadBookIntent
-    data object OpenAiCurrentChapterRewrite : ReadBookIntent
-    data object RetryChapterSummary : ReadBookIntent
-    data class SetChapterSummaryReasoningLevel(val level: AiReasoningLevel) : ReadBookIntent
     data object LoadContentProcesses : ReadBookIntent
     data class ToggleContentProcess(val id: String, val enabled: Boolean) : ReadBookIntent
     data class RequestDeleteContentProcess(val item: ContentProcessItemUi) : ReadBookIntent
@@ -918,39 +912,6 @@ sealed interface ReadBookIntent {
     data class TextActionReplace(val text: String) : ReadBookIntent
     data class TextActionSearchContent(val text: String) : ReadBookIntent
     data class TextActionDict(val text: String) : ReadBookIntent
-    data class OpenAiTextClean(
-        val text: String,
-        val chapterIndex: Int,
-        val chapterPosition: Int,
-    ) : ReadBookIntent
-
-    data object RetryAiTextClean : ReadBookIntent
-    data class SetAiTextCleanReasoningLevel(val level: AiReasoningLevel) : ReadBookIntent
-    data object ConfirmAiTextClean : ReadBookIntent
-    data class OpenAiTextRewrite(
-        val text: String,
-        val chapterIndex: Int,
-        val chapterPosition: Int,
-    ) : ReadBookIntent
-
-    data class SelectAiRewritePreset(val presetId: String) : ReadBookIntent
-    data class SetAiRewriteTemporaryInstruction(val instruction: String) : ReadBookIntent
-    data class SelectAiRewriteHistory(val artifactId: String) : ReadBookIntent
-    data object GenerateAiTextRewrite : ReadBookIntent
-    data object RetryAiTextRewrite : ReadBookIntent
-    data class SetAiTextRewriteReasoningLevel(val level: AiReasoningLevel) : ReadBookIntent
-    data object ConfirmAiTextRewrite : ReadBookIntent
-    data object OpenAiRewritePresetConfig : ReadBookIntent
-    data object CloseAiRewritePresetConfig : ReadBookIntent
-    data object AddAiRewritePreset : ReadBookIntent
-    data class EditAiRewritePreset(val preset: AiRewritePresetUi) : ReadBookIntent
-    data class SetAiRewritePresetName(val name: String) : ReadBookIntent
-    data class SetAiRewritePresetInstruction(val instruction: String) : ReadBookIntent
-    data object SaveAiRewritePreset : ReadBookIntent
-    data object CancelAiRewritePresetEdit : ReadBookIntent
-    data class RequestDeleteAiRewritePreset(val preset: AiRewritePresetUi) : ReadBookIntent
-    data object ConfirmDeleteAiRewritePreset : ReadBookIntent
-    data object DismissDeleteAiRewritePreset : ReadBookIntent
 
     // Screen / selection config
     data class KeepLightChanged(val value: String) : ReadBookIntent
@@ -1337,10 +1298,6 @@ sealed interface ReadBookSheet {
     data object ContentProcesses : ReadBookSheet
     data object TextProcessing : ReadBookSheet
     data object ContentEdit : ReadBookSheet
-    data object ChapterSummary : ReadBookSheet
-    data object AiTextClean : ReadBookSheet
-    data object AiTextRewrite : ReadBookSheet
-    data object AiRewritePresetConfig : ReadBookSheet
     data object AppLog : ReadBookSheet
     data class ChangeChapterSource(val chapterIndex: Int, val chapterTitle: String) : ReadBookSheet
     data object ChangeBookSource : ReadBookSheet

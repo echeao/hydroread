@@ -251,16 +251,6 @@ internal fun readMenuButtonInfos(context: Context): List<ReadMenuButtonInfo> = l
         context.getString(R.string.bubble_config),
     ),
     ReadMenuButtonInfo(
-        "ai_summary",
-        Icons.Default.AutoAwesome,
-        context.getString(R.string.ai_chapter_summary),
-    ),
-    ReadMenuButtonInfo(
-        "ai_rewrite",
-        Icons.Default.Edit,
-        context.getString(R.string.ai_text_rewrite),
-    ),
-    ReadMenuButtonInfo(
         "multi_role_read",
         Icons.Default.Groups,
         context.getString(R.string.use_multi_speaker),
@@ -472,12 +462,6 @@ internal fun buildReadMenuActionDefs(
         },
         def("bubble_style") {
             onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.BubbleStyle))
-        },
-        def("ai_summary") {
-            onIntent(ReadBookIntent.OpenChapterSummary)
-        },
-        def("ai_rewrite") {
-            onIntent(ReadBookIntent.OpenAiCurrentChapterRewrite)
         },
         def("multi_role_read", isActive = state.useMultiSpeaker) {
             onIntent(ReadBookIntent.SetUseMultiSpeaker(!state.useMultiSpeaker))
