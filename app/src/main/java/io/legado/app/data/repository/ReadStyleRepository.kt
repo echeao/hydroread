@@ -41,6 +41,12 @@ class ReadStyleRepository(
             try {
                 val parsed = parseReadStyleConfigList(GSON, configFile.readText()).getOrThrow()
                 if (parsed.isNotEmpty()) {
+                    // 检测旧版内置预设（微信读书 / 预设1~5），直接替换为氢阅读新版 5 套内置背景，不保留旧预设
+                    val migrated = migrateLegacyDefaultPresetsIfNeeded(parsed)
+                    if (migrated != null) {
+                        FileUtils.writeTextAtomic(configFilePath, GSON.toJson(migrated))
+                        return migrated
+                    }
                     return parsed
                 }
                 AppLog.put("读取排版配置文件为空列表，回退默认配置")
@@ -49,6 +55,25 @@ class ReadStyleRepository(
             }
         }
         return DefaultData.readConfigs
+    }
+
+    /**
+     * 若本地配置仍包含旧版默认预设（微信读书 / 预设1~5），则用新版 5 套内置背景直接替换旧预设，
+     * 仅保留用户自建的其余自定义样式。
+     */
+    private fun migrateLegacyDefaultPresetsIfNeeded(
+        parsed: List<ReadBookConfig.Config>,
+    ): List<ReadBookConfig.Config>? {
+        val hasLegacyPreset = parsed.take(LEGACY_DEFAULT_PRESET_NAMES.size)
+            .any { it.name in LEGACY_DEFAULT_PRESET_NAMES }
+        if (!hasLegacyPreset) return null
+        val customConfigs = parsed.filterNot { it.name in LEGACY_DEFAULT_PRESET_NAMES }
+        return DefaultData.readConfigs + customConfigs
+    }
+
+    private companion object {
+        /** 旧版内置预设名称，覆盖安装时直接淘汰替换为新版 5 套纸感预设。 */
+        val LEGACY_DEFAULT_PRESET_NAMES = setOf("微信读书", "预设1", "预设2", "预设3", "预设4", "预设5")
     }
 
     fun readShareConfig(fallbackConfig: ReadBookConfig.Config): ReadBookConfig.Config {
