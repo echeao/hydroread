@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
 import io.legado.app.ui.book.read.sheet.ClickActionConfigSheet
-import io.legado.app.ui.book.read.sheet.EyeProtectionConfigSheet
 import io.legado.app.ui.config.settings.reading.ReadSetting
 import io.legado.app.ui.config.settings.reading.ReadSettingSection
 import io.legado.app.ui.config.settings.search.SettingSearchTarget
@@ -323,21 +322,4 @@ fun ReadConfigScreen(
             onDismissRequest = { onIntent(ReadConfigIntent.DismissSheet) },
         )
     }
-
-    EyeProtectionConfigSheet(
-        show = state.activeSheet == ReadConfigSheet.EyeProtection,
-        enabled = state.eyeProtection.enabled,
-        intensity = state.eyeProtection.intensity,
-        autoNight = state.eyeProtection.autoNight,
-        schedule = state.eyeProtection.schedule,
-        startTime = state.eyeProtection.startTime,
-        endTime = state.eyeProtection.endTime,
-        onDismissRequest = { onIntent(ReadConfigIntent.DismissSheet) },
-        onEnabledChange = { onIntent(ReadConfigIntent.EyeProtectionEnabledChanged(it)) },
-        onIntensityChange = { onIntent(ReadConfigIntent.EyeProtectionIntensityChanged(it)) },
-        onAutoNightChange = { onIntent(ReadConfigIntent.EyeProtectionAutoNightChanged(it)) },
-        onScheduleChange = { onIntent(ReadConfigIntent.EyeProtectionScheduleChanged(it)) },
-        onStartTimeChange = { onIntent(ReadConfigIntent.EyeProtectionStartTimeChanged(it)) },
-        onEndTimeChange = { onIntent(ReadConfigIntent.EyeProtectionEndTimeChanged(it)) },
-    )
 }
