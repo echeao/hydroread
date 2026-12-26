@@ -90,7 +90,8 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.AudioPlay
 import io.legado.app.service.WebService
 import io.legado.app.ui.widget.components.modalBottomSheet.MarkdownSheet
-import io.legado.app.ui.about.UpdateDialog
+import io.legado.app.ui.about.UpdateMode
+import io.legado.app.ui.about.UpdateSheet
 import io.legado.app.ui.book.audio.AudioPlayViewModel
 import io.legado.app.ui.book.read.ReadAloudControlsRequestBus
 import io.legado.app.ui.book.read.ReadBookInputHandler
@@ -341,6 +342,14 @@ open class MainActivity : BaseComposeActivity(), AudioPlay.CallBack {
             exploreUrl: String? = null,
         ): Intent = MainIntent.createExploreShowIntent(context, exploreName, sourceUrl, exploreUrl)
     }
+
+    private data class UpdateSheetData(
+        val updateInfo: io.legado.app.help.update.AppUpdate.UpdateInfo,
+        val mode: UpdateMode = UpdateMode.UPDATE,
+        val onDismiss: () -> Unit = {},
+    )
+
+    private val updateSheetFlow = MutableStateFlow<UpdateSheetData?>(null)
 
     private val viewModel by viewModel<MainViewModel>()
     private val bookshelfCoverPreloader by inject<BookshelfCoverPreloader>()
@@ -1067,6 +1076,24 @@ open class MainActivity : BaseComposeActivity(), AudioPlay.CallBack {
             }
         }
         TextSheetHost()
+        UpdateSheetHost()
+    }
+
+    @Composable
+    private fun UpdateSheetHost() {
+        val sheet by updateSheetFlow.collectAsStateWithLifecycle()
+        sheet?.let { data ->
+            UpdateSheet(
+                show = true,
+                updateInfo = data.updateInfo,
+                updateToVariant = otherSettingsGateway.currentSettings.updateToVariant,
+                mode = data.mode,
+                onDismissRequest = {
+                    updateSheetFlow.value = null
+                    data.onDismiss()
+                },
+            )
+        }
     }
 
     @Composable
@@ -1109,13 +1136,18 @@ open class MainActivity : BaseComposeActivity(), AudioPlay.CallBack {
             return
         }
         suspendCancellableCoroutine { continuation ->
-            val dialog = UpdateDialog(updateInfo)
-            dialog.setOnDismissListener {
-                if (continuation.isActive) continuation.resume(Unit)
+            updateSheetFlow.value = UpdateSheetData(
+                updateInfo = updateInfo,
+                mode = UpdateMode.UPDATE,
+                onDismiss = {
+                    if (continuation.isActive) continuation.resume(Unit)
+                },
+            )
+            continuation.invokeOnCancellation {
+                if (updateSheetFlow.value?.updateInfo == updateInfo) {
+                    updateSheetFlow.value = null
+                }
             }
-            continuation.invokeOnCancellation { dialog.dismissAllowingStateLoss() }
-            runCatching { showDialogFragment(dialog) }
-                .onFailure { if (continuation.isActive) continuation.resume(Unit) }
         }
     }
 
@@ -1133,9 +1165,11 @@ open class MainActivity : BaseComposeActivity(), AudioPlay.CallBack {
                 try {
                     val info = AppUpdateGitHub.getReleaseByTag(BuildConfig.VERSION_NAME)
                     if (info != null) {
-                        val dialog = UpdateDialog(info, UpdateDialog.Mode.VIEW_LOG)
-                        dialog.setOnDismissListener { block.resume(null) }
-                        showDialogFragment(dialog)
+                        updateSheetFlow.value = UpdateSheetData(
+                            updateInfo = info,
+                            mode = UpdateMode.VIEW_LOG,
+                            onDismiss = { block.resume(null) },
+                        )
                     } else {
                         block.resume(null)
                     }
