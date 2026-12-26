@@ -13,7 +13,6 @@ enum class SettingsSearchPage(val key: String, @param:StringRes val titleRes: In
     Download("download", R.string.download_cache_config),
     Backup("backup", R.string.backup_restore),
     Private("private", R.string.privacy),
-    Lab("lab", R.string.lab_setting),
     My("my", R.string.my),
 }
 
@@ -33,9 +32,7 @@ data class SettingsSearchItem(
 /** Fixed presentation metadata. Never indexes user-entered values, provider names or credentials. */
 object SettingsSearchCatalog {
     // 氢阅读精简设置中心：搜索入口隐藏气泡模式、翻译设置、实验室、自定义主题色与旧主题包管理
-    private val hiddenPages = setOf(
-        SettingsSearchPage.Lab,
-    )
+    private val hiddenPages = emptySet<SettingsSearchPage>()
 
     fun isPageVisible(page: SettingsSearchPage): Boolean = page !in hiddenPages
 
@@ -118,8 +115,6 @@ object SettingsSearchCatalog {
         SettingsSearchItem("private.private_background_grace_title", SettingsSearchPage.Private, R.string.private_background_grace_title, groupIndex = 1, groupTitleRes = R.string.private_verify_timing_title, descriptionRes = R.string.private_background_grace_summary, parentId = "private.private_unlock_scope_title"),
         SettingsSearchItem("private.notification_permission", SettingsSearchPage.Private, R.string.notification_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title, descriptionRes = R.string.notification_permission_rationale),
         SettingsSearchItem("private.background_permission", SettingsSearchPage.Private, R.string.background_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title),
-        SettingsSearchItem("lab.lab_enabled_title", SettingsSearchPage.Lab, R.string.lab_enabled_title, groupIndex = 0, descriptionRes = R.string.lab_enabled_summary),
-        SettingsSearchItem("lab.lab_page_estimate_diagnostics_title", SettingsSearchPage.Lab, R.string.lab_page_estimate_diagnostics_title, groupIndex = 0, groupTitleRes = R.string.lab_diagnostics),
     )
 
     private val byId = (categories + items).associateBy { it.id }

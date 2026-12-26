@@ -104,7 +104,7 @@ class SheetActionMenuContractTest {
                 listOf("highlight_rule_presets", "import_action", "export", "copy_url"),
             CLOUD_TTS to listOf("copy_text", "paste_source"),
             GROUP_MANAGE to
-                listOf("group_add", "ai_auto_group", "tag_group_add_rule", "tag_group_sync"),
+                listOf("group_add", "tag_group_add_rule", "tag_group_sync"),
         )
     }
 }

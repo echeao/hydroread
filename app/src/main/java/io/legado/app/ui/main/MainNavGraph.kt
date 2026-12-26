@@ -145,7 +145,6 @@ import io.legado.app.ui.config.backupConfig.BackupConfigRouteScreen
 import io.legado.app.ui.config.coverConfig.CoverAlbumManageRouteScreen
 import io.legado.app.ui.config.coverConfig.CoverConfigRouteScreen
 import io.legado.app.ui.config.downloadCacheConfig.DownloadCacheConfigRouteScreen
-import io.legado.app.ui.config.labConfig.LabConfigRouteScreen
 import io.legado.app.ui.config.otherConfig.OtherConfigRouteScreen
 import io.legado.app.ui.config.privateConfig.PrivateConfigRouteScreen
 import io.legado.app.ui.config.readConfig.ReadConfigRouteScreen
@@ -740,10 +739,6 @@ fun MainActivity.mainEntryProvider(
 
     entry<MainRouteSettingsDownloadCache> {
         SettingsDestinationContent(SettingsSearchPage.Download, onNavigateBack)
-    }
-
-    entry<MainRouteSettingsLabConfig> {
-        SettingsDestinationContent(SettingsSearchPage.Lab, onNavigateBack)
     }
 
     entry<MainRouteSettingsPrivate> {
@@ -2022,9 +2017,6 @@ private fun MainEntryNavigation.SettingsDestinationContent(
             PrivateVerifyGate(onCancel = { onNavigateBack() }) {
                 PrivateConfigRouteScreen(onBackClick = { onNavigateBack() })
             }
-        }
-        SettingsSearchPage.Lab -> {
-            LabConfigRouteScreen(onBackClick = { onNavigateBack() })
         }
         SettingsSearchPage.My -> {
             val context = LocalContext.current

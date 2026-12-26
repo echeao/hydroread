@@ -102,9 +102,6 @@ data object MainRouteSettingsBackup : MainRoute
 data object MainRouteSettingsPrivate : MainRoute
 
 @Serializable
-data object MainRouteSettingsLabConfig : MainRoute
-
-@Serializable
 data object MainRouteSettingsDownloadCache : MainRoute
 
 @Serializable
@@ -330,7 +327,6 @@ object MainRouteConst {
     const val ROUTE_SETTINGS_THEME = "settings/theme"
     const val ROUTE_SETTINGS_BACKUP = "settings/backup"
     const val ROUTE_SETTINGS_PRIVATE = "settings/private"
-    const val ROUTE_SETTINGS_LAB_CONFIG = "settings/lab_config"
     const val ROUTE_SETTINGS_DOWNLOAD_CACHE = "settings/download_cache"
     const val ROUTE_IMPORT_LOCAL = "import/local"
     const val ROUTE_IMPORT_REMOTE = "import/remote"
