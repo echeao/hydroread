@@ -1,0 +1,304 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: '发版 Tag（例如 v3.26.35；留空则读取 app/version.properties）'
+        type: string
+        required: false
+        default: ''
+      version_code_override:
+        description: '可选：显式指定 versionCode（须 > 32641）；留空按 run_number 自动递增'
+        type: string
+        required: false
+        default: ''
+      prerelease:
+        description: '是否标记为预发布（Pre-release）'
+        type: boolean
+        required: false
+        default: false
+      release_notes:
+        description: '可选：补充置顶发版说明（留空仅使用自动生成的变更日志）'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & Publish Release (arm64-v8a)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Verify signing secrets exist
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -n "$KEYSTORE_BASE64" ]   || missing+=("KEYSTORE_BASE64")
+          [ -n "$KEYSTORE_PASSWORD" ] || missing+=("KEYSTORE_PASSWORD")
+          [ -n "$KEY_ALIAS" ]         || missing+=("KEY_ALIAS")
+          [ -n "$KEY_PASSWORD" ]      || missing+=("KEY_PASSWORD")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::正式发版缺少签名 Secrets：${missing[*]}。请先在仓库 Settings -> Secrets and variables -> Actions 中补齐后再发版。"
+            exit 1
+          fi
+          echo "All 4 release signing secrets are present."
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # 只读复用 verify.yml 维护的 Gradle 缓存，发版不重复写入 ~1.5 GB 缓存以守住 10 GB Free 额度
+      - name: Set up Gradle (read-only cache)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Configure CI Maven repositories
+        run: |
+          sed -i '/maven.aliyun.com/d' settings.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("settings.gradle")
+          content = path.read_text(encoding="utf-8")
+          mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+          if mirror not in content:
+              content = content.replace("mavenCentral()", f"{mirror}\n        mavenCentral()")
+              path.write_text(content, encoding="utf-8")
+          PY
+
+      - name: Resolve release version metadata
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+          VERSION_CODE_OVERRIDE: ${{ inputs.version_code_override }}
+        run: |
+          set -euo pipefail
+          MAJOR=$(grep '^VERSION_MAJOR=' app/version.properties | cut -d= -f2 | tr -d '\r')
+          MINOR=$(grep '^VERSION_MINOR=' app/version.properties | cut -d= -f2 | tr -d '\r')
+          PATCH=$(grep '^VERSION_PATCH=' app/version.properties | cut -d= -f2 | tr -d '\r')
+          PROP_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            TAG_NAME="$REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG_NAME="$INPUT_TAG"
+          else
+            TAG_NAME="v${PROP_VERSION}"
+          fi
+
+          # 去掉前缀 v 作为 APK 的 versionName
+          VERSION_NAME="${TAG_NAME#v}"
+          SHORT_SHA=$(git rev-parse --short HEAD)
+
+          FALLBACK_VC=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          m = re.search(r'versionCode\s*=.*?\?:\s*(\d+)', text)
+          print(m.group(1) if m else "32640")
+          PY
+          )
+
+          if [ -n "$VERSION_CODE_OVERRIDE" ]; then
+            if ! [[ "$VERSION_CODE_OVERRIDE" =~ ^[0-9]+$ ]] || [ "$VERSION_CODE_OVERRIDE" -lt 10001 ]; then
+              echo "::error::version_code_override 必须是 >= 10001 的整数，当前值：${VERSION_CODE_OVERRIDE}"
+              exit 1
+            fi
+            VERSION_CODE="$VERSION_CODE_OVERRIDE"
+          else
+            # 保持严格高于已交付安装包（versionCode=32641）及源码默认兜底值
+            BASE_CODE=$((FALLBACK_VC > 32641 ? FALLBACK_VC : 32641))
+            VERSION_CODE=$((BASE_CODE + GITHUB_RUN_NUMBER))
+          fi
+          COMMIT_NUMBER=$((VERSION_CODE - 10000))
+
+          {
+            echo "tag_name=${TAG_NAME}"
+            echo "version_name=${VERSION_NAME}"
+            echo "version_code=${VERSION_CODE}"
+            echo "commit_number=${COMMIT_NUMBER}"
+            echo "short_sha=${SHORT_SHA}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Resolved release: tag=${TAG_NAME}, versionName=${VERSION_NAME}, versionCode=${VERSION_CODE}, sha=${SHORT_SHA}"
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          chmod 600 "$RUNNER_TEMP/release.keystore"
+
+      - name: Build signed appRelease APK
+        env:
+          COMMIT_NUMBER: ${{ steps.meta.outputs.commit_number }}
+          APP_VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          export ORG_GRADLE_PROJECT_RELEASE_STORE_FILE="$RUNNER_TEMP/release.keystore"
+          export ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+          export ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS="$KEY_ALIAS"
+          export ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          bash scripts/run-gradle-with-retry.sh ./gradlew \
+            :app:assembleAppRelease \
+            -x lintVitalAnalyzeAppRelease \
+            -x lintVitalReportAppRelease \
+            -x lintVitalAppRelease \
+            --no-daemon \
+            --no-configuration-cache
+
+      - name: Stage and verify arm64-v8a release APK
+        id: stage
+        env:
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          TAG_NAME: ${{ steps.meta.outputs.tag_name }}
+          EXTRA_NOTES: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="app/build/outputs/apk/app/release"
+          BT_VER="$(ls -1 "${ANDROID_HOME}/build-tools" | sort -V | tail -n 1)"
+          APKSIGNER="${ANDROID_HOME}/build-tools/${BT_VER}/apksigner"
+          AAPT2="${ANDROID_HOME}/build-tools/${BT_VER}/aapt2"
+
+          shopt -s nullglob
+          CANDIDATES=("${OUT_DIR}"/*arm64-v8a*.apk)
+          if [ "${#CANDIDATES[@]}" -eq 0 ]; then
+            echo "::error::未在 ${OUT_DIR} 找到 arm64-v8a APK 产物"
+            ls -la "$OUT_DIR" || true
+            exit 1
+          fi
+          SRC_APK="${CANDIDATES[0]}"
+          if [[ "$(basename "$SRC_APK")" == *-unsigned.apk ]]; then
+            echo "::error::检测到未签名 APK（$(basename "$SRC_APK")），拒绝发布正式版！"
+            exit 1
+          fi
+
+          DIST_DIR="$RUNNER_TEMP/release-dist"
+          rm -rf "$DIST_DIR"
+          mkdir -p "$DIST_DIR"
+
+          APK_NAME="hydroread-${VERSION_NAME}-arm64-v8a.apk"
+          DST_APK="${DIST_DIR}/${APK_NAME}"
+          cp -f "$SRC_APK" "$DST_APK"
+
+          echo "=== Verify: ${APK_NAME} ==="
+          VERIFY_OUT="$("$APKSIGNER" verify --verbose --print-certs "$DST_APK")"
+          echo "$VERIFY_OUT" | grep -E "(Verifies|Verified using v[123] |Number of signers:|certificate SHA-256)"
+          CERT_DIGEST="$(echo "$VERIFY_OUT" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)"
+
+          BADGING="$("$AAPT2" dump badging "$DST_APK")"
+          echo "$BADGING" | grep -E "^(package:|minSdkVersion:|targetSdkVersion:|native-code:)"
+          if ! echo "$BADGING" | grep -q "name='io.hydroread.app'"; then
+            echo "::error::APK applicationId 校验失败，预期 io.hydroread.app"
+            exit 1
+          fi
+
+          SIZE_BYTES="$(stat -c '%s' "$DST_APK")"
+          SIZE_MIB="$(python3 -c "print(f'{${SIZE_BYTES} / (1024*1024):.2f} MiB')")"
+          APK_SHA256="$(sha256sum "$DST_APK" | awk '{print $1}')"
+          (cd "$DIST_DIR" && sha256sum "$APK_NAME" > SHA256SUMS.txt)
+
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          {
+            if [ -n "$EXTRA_NOTES" ]; then
+              printf '%s\n\n' "$EXTRA_NOTES"
+            fi
+            echo "### 构建信息"
+            echo ""
+            echo "- **版本**：\`${VERSION_NAME}\`（\`versionCode=${VERSION_CODE}\`）"
+            echo "- **提交**：\`${SHORT_SHA}\`"
+            echo "- **架构**：\`arm64-v8a\`（64 位纯文本正式版）"
+            echo "- **签名证书 SHA-256**：\`${CERT_DIGEST}\`"
+            echo ""
+            echo "| 文件 | 大小 | SHA-256 |"
+            echo "| --- | --- | --- |"
+            echo "| \`${APK_NAME}\` | ${SIZE_MIB} | \`${APK_SHA256}\` |"
+            echo ""
+          } > "$NOTES_FILE"
+
+          {
+            echo "dist_dir=${DIST_DIR}"
+            echo "apk_path=${DST_APK}"
+            echo "sums_path=${DIST_DIR}/SHA256SUMS.txt"
+            echo "notes_file=${NOTES_FILE}"
+          } >> "$GITHUB_OUTPUT"
+
+          cat "$NOTES_FILE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up temporary keystore
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.meta.outputs.tag_name }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          APK_PATH: ${{ steps.stage.outputs.apk_path }}
+          SUMS_PATH: ${{ steps.stage.outputs.sums_path }}
+          NOTES_FILE: ${{ steps.stage.outputs.notes_file }}
+          IS_PRERELEASE: ${{ inputs.prerelease || false }}
+        run: |
+          set -euo pipefail
+          # 若同 Tag Release 已存在则覆盖上传资产，否则创建公开正式 Release 并自动附带变更日志
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release ${TAG_NAME} already exists; updating notes and uploading assets with --clobber."
+            gh release edit "$TAG_NAME" \
+              --title "HydroRead ${TAG_NAME}" \
+              --notes-file "$NOTES_FILE"
+            gh release upload "$TAG_NAME" "$APK_PATH" "$SUMS_PATH" --clobber
+          else
+            CREATE_ARGS=(
+              "$TAG_NAME"
+              "$APK_PATH"
+              "$SUMS_PATH"
+              --title "HydroRead ${TAG_NAME}"
+              --notes-file "$NOTES_FILE"
+              --generate-notes
+              --target "${GITHUB_SHA}"
+            )
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              CREATE_ARGS+=(--prerelease)
+            fi
+            gh release create "${CREATE_ARGS[@]}"
+          fi
+
+      # 发版产物直传 GitHub Releases（不占 500 MB Actions Artifact 额度），末尾顺手清理历史缓存与旧测试产物
+      - name: Prune GitHub Actions caches and old artifacts
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/prune-gh-actions-storage.sh
