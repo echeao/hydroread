@@ -112,6 +112,6 @@ class BatchImportConfigPageContractTest {
         const val IMPORT_COMPONENTS =
             "io/legado/app/ui/widget/components/importComponents/ImportComponents.kt"
         const val BOOK_SOURCE = "io/legado/app/ui/book/source/manage/BookSourceScreen.kt"
-        const val RSS_IMPORT = "io/legado/app/feature/rss/source/RssSourceImportDialog.kt"
+        const val RSS_IMPORT = "io/legado/app/ui/rss/source/RssSourceImportDialog.kt"
     }
 }

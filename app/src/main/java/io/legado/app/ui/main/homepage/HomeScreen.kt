@@ -89,6 +89,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -203,6 +204,7 @@ fun HomeRouteScreen(
     homepageViewModel: HomepageViewModel = koinViewModel(),
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val homepageState by homepageViewModel.uiState.collectAsStateWithLifecycle()
     var previewBook by remember { mutableStateOf<SearchBook?>(null) }
@@ -313,7 +315,7 @@ fun HomeRouteScreen(
         }
     }
 
-    LaunchedEffect(viewModel, context) {
+    LaunchedEffect(viewModel, context, resources) {
         viewModel.effects.collectLatest { effect ->
             when (effect) {
                 is HomeEffect.OpenBook -> onOpenBook(effect.book)
@@ -344,7 +346,7 @@ fun HomeRouteScreen(
 
                 is HomeEffect.ShowMessage -> {
                     val message = buildString {
-                        append(context.getString(effect.messageRes))
+                        append(resources.getString(effect.messageRes))
                         effect.detail?.takeIf { it.isNotBlank() }?.let {
                             append('\n')
                             append(it)
