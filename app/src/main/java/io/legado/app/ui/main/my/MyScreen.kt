@@ -73,6 +73,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.legado.app.BuildConfig
 import io.legado.app.R
+import io.legado.app.help.LauncherIconHelp
+import io.legado.app.ui.config.themeConfig.LauncherIconPickerSheet
+import io.legado.app.ui.config.themeConfig.LauncherIcons
 import io.legado.app.ui.config.themeConfig.ThemeConfigEffect
 import io.legado.app.ui.config.themeConfig.ThemeConfigIntent
 import io.legado.app.ui.config.themeConfig.ThemeConfigViewModel
@@ -143,8 +146,10 @@ fun MyRouteScreen(
     }
     LaunchedEffect(themeViewModel) {
         themeViewModel.effects.collectLatest { effect ->
-            if (effect is ThemeConfigEffect.ApplyDayNight) {
-                ThemeConfigStore.applyDayNightLive()
+            when (effect) {
+                ThemeConfigEffect.ApplyDayNight -> ThemeConfigStore.applyDayNightLive()
+                is ThemeConfigEffect.ChangeLauncherIcon -> LauncherIconHelp.changeIcon(effect.value)
+                else -> Unit
             }
         }
     }
@@ -152,11 +157,15 @@ fun MyRouteScreen(
         state = uiState,
         selectedPaletteId = themeState.theme.appTheme,
         selectedThemeMode = themeState.appShell.themeMode,
+        selectedLauncherIcon = themeState.appShell.launcherIcon,
         onSelectPalette = { palette ->
             themeViewModel.onIntent(ThemeConfigIntent.SelectTheme(palette.id))
         },
         onSelectThemeMode = { mode ->
             themeViewModel.onIntent(ThemeConfigIntent.SetThemeMode(mode))
+        },
+        onSelectLauncherIcon = { iconValue ->
+            themeViewModel.onIntent(ThemeConfigIntent.SelectLauncherIcon(iconValue))
         },
         onIntent = viewModel::onIntent,
         onOpenSettings = onOpenSettings,
@@ -171,8 +180,10 @@ fun MyScreen(
     state: MyUiState,
     selectedPaletteId: String = HyperThemePalette.WARM_PAPER.id,
     selectedThemeMode: String = "0",
+    selectedLauncherIcon: String = "ic_launcher",
     onSelectPalette: (HyperThemePalette) -> Unit = {},
     onSelectThemeMode: (String) -> Unit = {},
+    onSelectLauncherIcon: (String) -> Unit = {},
     onIntent: (MyIntent) -> Unit,
     onOpenSettings: () -> Unit,
     onNavigate: (PrefClickEvent) -> Unit,
@@ -227,12 +238,14 @@ fun MyScreen(
                     )
                 )
         ) {
-            // 外观折叠卡：默认单行摘要，点击原地展开 8 色盘 4x2 网格 + 三段深浅模式切换器
+            // 外观折叠卡：默认单行摘要，点击原地展开 8 色盘 4x2 网格 + 三段深浅模式切换器 + 桌面图标入口
             AppearanceCollapsibleCard(
                 selectedPaletteId = selectedPaletteId,
                 selectedThemeMode = selectedThemeMode,
+                selectedLauncherIcon = selectedLauncherIcon,
                 onSelectPalette = onSelectPalette,
                 onSelectThemeMode = onSelectThemeMode,
+                onSelectLauncherIcon = onSelectLauncherIcon,
             )
 
             // 传输与云同步组：云备份与同步（WebDAV / 本地） + 局域网 Web 传书（原地展开地址）
@@ -344,13 +357,19 @@ fun MyScreen(
 private fun AppearanceCollapsibleCard(
     selectedPaletteId: String,
     selectedThemeMode: String,
+    selectedLauncherIcon: String,
     onSelectPalette: (HyperThemePalette) -> Unit,
     onSelectThemeMode: (String) -> Unit,
+    onSelectLauncherIcon: (String) -> Unit,
 ) {
     val hyperColors = LocalHyperColors.current
     val view = LocalView.current
     val activePalette = ThemeResolver.resolvePalette(selectedPaletteId)
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var showIconPicker by remember { mutableStateOf(false) }
+    val activeIconLabel = remember(selectedLauncherIcon) {
+        LauncherIcons.find(selectedLauncherIcon)?.label ?: "默认"
+    }
 
     val modeSummary = when (selectedThemeMode) {
         "1" -> "浅色"
@@ -541,10 +560,43 @@ private fun AppearanceCollapsibleCard(
                             }
                         }
                     }
+
+                    // 桌面图标快捷入口（点击弹出三套新增拟物图标 + 传统图标选择器）
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(HyperShapes.Medium)
+                            .background(hyperColors.surfaceSubtle, HyperShapes.Medium)
+                            .clickable {
+                                HyperHaptics.keyTap(view)
+                                showIconPicker = true
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        AppText(
+                            text = stringResource(R.string.change_icon),
+                            style = LegadoTheme.typography.bodyMedium,
+                            color = hyperColors.textPrimary,
+                        )
+                        AppText(
+                            text = "$activeIconLabel ›",
+                            style = LegadoTheme.typography.labelMedium,
+                            color = hyperColors.textSecondary,
+                        )
+                    }
                 }
             }
         }
     }
+
+    LauncherIconPickerSheet(
+        show = showIconPicker,
+        selectedValue = selectedLauncherIcon,
+        onDismissRequest = { showIconPicker = false },
+        onValueChange = onSelectLauncherIcon,
+    )
 }
 
 @Composable

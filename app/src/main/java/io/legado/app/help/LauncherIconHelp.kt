@@ -20,6 +20,9 @@ import splitties.init.appCtx
 object LauncherIconHelp {
     private val packageManager: PackageManager = appCtx.packageManager
     private val componentNames = arrayListOf(
+        ComponentName(appCtx, "io.legado.app.ui.main.LauncherMorning"),
+        ComponentName(appCtx, "io.legado.app.ui.main.LauncherDark"),
+        ComponentName(appCtx, "io.legado.app.ui.main.LauncherOatmeal"),
         ComponentName(appCtx, LauncherW::class.java.name),
         ComponentName(appCtx, Launcher0::class.java.name),
         ComponentName(appCtx, Launcher1::class.java.name),
