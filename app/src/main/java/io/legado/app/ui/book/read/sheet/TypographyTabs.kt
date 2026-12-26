@@ -645,7 +645,7 @@ private fun applyTipValue(
  * 放在唯一消费方旁边而不是 `ReadBookConfig` 里：它是静态选项表，不是配置状态，
  * 留在那个全局 object 上会让「弹层不得直读 ReadBookConfig」的护栏被迫开白名单。
  */
-private val tipTypeValues = with(ReadTipType) {
+internal val tipTypeValues = with(ReadTipType) {
     arrayOf(
         tipNone, tipBookName, tipChapterTitle, tipChapterTitleArrow, tipChapterTitleArrowClassic,
         tipTime, tipBattery, tipBatteryClassic, tipBatteryInside, tipBatteryIcon,
@@ -655,13 +655,13 @@ private val tipTypeValues = with(ReadTipType) {
     )
 }
 
-private fun headerModes(context: Context): LinkedHashMap<Int, String> = linkedMapOf(
+internal fun headerModes(context: Context): LinkedHashMap<Int, String> = linkedMapOf(
     Pair(0, context.getString(R.string.hide_when_status_bar_show)),
     Pair(1, context.getString(R.string.show)),
     Pair(2, context.getString(R.string.hide))
 )
 
-private fun footerModes(context: Context): LinkedHashMap<Int, String> = linkedMapOf(
+internal fun footerModes(context: Context): LinkedHashMap<Int, String> = linkedMapOf(
     Pair(0, context.getString(R.string.show)),
     Pair(1, context.getString(R.string.hide))
 )

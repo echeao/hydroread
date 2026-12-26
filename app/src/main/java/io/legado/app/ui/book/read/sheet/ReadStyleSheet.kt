@@ -16,32 +16,30 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.legado.app.R
 import io.legado.app.data.repository.ReadPreferences
 import io.legado.app.ui.book.read.ConfigUpdate
 import io.legado.app.ui.book.read.ReadBookButtonConfigItem
 import io.legado.app.ui.book.read.ReadBookIntent
-import io.legado.app.ui.book.read.ReadBookSheet
 import io.legado.app.ui.book.read.ReadBookStyleConfig
 import io.legado.app.ui.book.read.ReadSheetConfigUiState
 import io.legado.app.ui.widget.components.tabRow.CardTabRow
 
 /**
- * 阅读界面底部设置面板（统一 4-Tab 同容器原地切换）。
+ * 阅读界面底部设置面板（统一 3-Tab 极简分层架构：外观 / 排版 / 偏好）。
  *
- * 底部 4 个标签（全局 / 菜单 / 信息 / 更多）全部挂载在同一个底部浮岛容器内，
- * 使用 [AnimatedContent] 原地平滑切换并常驻底部标签栏，消除此前“切页 / 居中飞出 / 叠弹抽屉”
- * 三种割裂载体与嵌套横滑手势冲突。
+ * - 外观：字号、日夜/护眼、8 套纸感背景快选、1 步直选翻页方式与速度；
+ * - 排版：单页整合字体、间距与页边距、页眉与页脚，彻底消除多层跳页与嵌套子 Tab；
+ * - 偏好：高频屏幕与交互开关直铺，低频菜单外观/按钮定制收纳于底部折叠区。
  */
 @Composable
 fun ReadStyleContent(
     onOpenTypographyConfig: () -> Unit,
-    onOpenPaddingConfig: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenPaddingConfig: () -> Unit = {},
     onOpenBgTextConfig: (Int) -> Unit,
+    onOpenFontSelect: () -> Unit = {},
     onToggleDayNight: () -> Unit,
-    onPickBookmarkBadgeImage: () -> Unit = {},
+    @Suppress("UNUSED_PARAMETER") onPickBookmarkBadgeImage: () -> Unit = {},
     onPageChanged: (Int) -> Unit = {},
     readMenuCustomIcons: Map<String, String> = emptyMap(),
     bottomBarButtons: List<ReadBookButtonConfigItem> = emptyList(),
@@ -53,12 +51,13 @@ fun ReadStyleContent(
     styleConfig: ReadBookStyleConfig = ReadBookStyleConfig(),
 ) {
     var currentPage by rememberSaveable { mutableIntStateOf(0) }
+    val safePage = currentPage.coerceIn(0, 2)
 
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
         AnimatedContent(
-            targetState = currentPage,
+            targetState = safePage,
             transitionSpec = {
                 fadeIn(animationSpec = tween(durationMillis = 180))
                     .togetherWith(fadeOut(animationSpec = tween(durationMillis = 120)))
@@ -75,11 +74,6 @@ fun ReadStyleContent(
                         onToggleDayNight = onToggleDayNight,
                         eyeProtectionEnabled = eyeProtectionEnabled,
                         onOpenBgTextConfig = onOpenBgTextConfig,
-                        onOpenTypographyConfig = onOpenTypographyConfig,
-                        onOpenPaddingConfig = onOpenPaddingConfig,
-                        onShareLayoutChange = { shareLayout ->
-                            onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.ShareLayout(shareLayout)))
-                        },
                         onStyleSelect = { index ->
                             onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.StyleSelect(index)))
                         },
@@ -89,57 +83,31 @@ fun ReadStyleContent(
                         preferences = preferences,
                     )
 
-                    1 -> SystemMenuPage(
+                    1 -> ReadTypographyUnifiedPage(
+                        config = sheetConfig,
+                        styleConfig = styleConfig,
+                        onIntent = onIntent,
+                        onOpenFontSelect = onOpenFontSelect,
+                        onOpenAdvancedTypography = onOpenTypographyConfig,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+
+                    else -> ReadPreferenceUnifiedPage(
                         preferences = preferences,
                         styleConfig = styleConfig,
                         customIcons = readMenuCustomIcons,
                         bottomBarButtons = bottomBarButtons,
                         onIntent = onIntent,
-                    )
-
-                    2 -> TypographyPage(
-                        config = sheetConfig,
-                        onIntent = onIntent,
-                        onOpenFontSelect = {},
-                        onOpenTitleFontSelect = {},
-                        onOpenShadowSet = {},
-                        onOpenUnderlineConfig = {},
-                        onOpenHighlightRule = {},
-                        section = TypographySection.Information,
-                        onOpenPaddingConfig = onOpenPaddingConfig,
-                    )
-
-                    else -> MoreConfigContent(
-                        preferences = preferences,
-                        onIntent = onIntent,
-                        onOpenClickRegionalConfig = {
-                            onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.ClickActionConfig))
-                        },
-                        onOpenPageKeyConfig = {
-                            onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.PageKeyConfig))
-                        },
-                        onOpenTextSelectMenuConfig = {
-                            onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.TextSelectMenuConfig))
-                        },
-                        onPickBookmarkBadgeImage = onPickBookmarkBadgeImage,
-                        onResetBookmarkBadge = {
-                            onIntent(ReadBookIntent.ClearBookmarkBadgeImage)
-                        },
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
             }
         }
 
-        val tabTitles = listOf(
-            stringResource(R.string.read_config_global_theme),
-            stringResource(R.string.read_config_menu_system),
-            stringResource(R.string.information),
-            stringResource(R.string.more_setting),
-        )
+        val tabTitles = listOf("外观", "排版", "偏好")
         CardTabRow(
             tabTitles = tabTitles,
-            selectedTabIndex = currentPage,
+            selectedTabIndex = safePage,
             onTabSelected = { index ->
                 if (currentPage != index) {
                     currentPage = index
