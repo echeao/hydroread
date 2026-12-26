@@ -249,33 +249,6 @@ fun BookshelfConfigSheet(
                 },
             )
 
-            // 5. 其他
-            PillHeaderDivider(title = stringResource(R.string.other))
-
-            CompactSwitchSettingItem(
-                title = stringResource(R.string.show_bookshelf_fast_scroller),
-                checked = settings.showBookshelfFastScroller,
-                color = LegadoTheme.colorScheme.surface,
-                onCheckedChange = { value ->
-                    onUpdate { it.copy(showBookshelfFastScroller = value) }
-                },
-            )
-
-            CompactSliderSettingItem(
-                title = stringResource(R.string.bookshelf_update_limit),
-                description = if (settings.bookshelfRefreshingLimit <= 0) {
-                    stringResource(R.string.refresh_limit_unlimited)
-                } else {
-                    stringResource(R.string.refresh_limit_books, settings.bookshelfRefreshingLimit)
-                },
-                value = settings.bookshelfRefreshingLimit.coerceIn(0, 100).toFloat(),
-                valueRange = 0f..100f,
-                steps = 99,
-                onValueChange = { value ->
-                    onUpdate { it.copy(bookshelfRefreshingLimit = value.toInt()) }
-                },
-            )
-
             Spacer(modifier = Modifier.height(32.dp))
         }
     }

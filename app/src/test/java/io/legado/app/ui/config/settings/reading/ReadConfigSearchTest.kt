@@ -59,8 +59,8 @@ class ReadConfigSearchTest {
         compose.onNodeWithText(app.getString(R.string.brightness_bar_position)).assertDoesNotExist()
         compose.runOnIdle { state.value = state.value.copy(showBrightnessView = "2") }
         row(R.string.brightness_bar_position).assertIsDisplayed()
-        row(R.string.eye_protection).performClick()
-        assertEquals(ReadConfigIntent.OpenEyeProtection, lastIntent)
+        row(R.string.click_regional_config).performClick()
+        assertEquals(ReadConfigIntent.OpenClickActions, lastIntent)
     }
 
     private fun exerciseTargets(engine: String) {

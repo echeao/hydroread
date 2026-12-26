@@ -28,7 +28,7 @@ fun MoreConfigSheet(
     preferences: ReadPreferences,
     onIntent: (ReadBookIntent) -> Unit,
     onOpenClickRegionalConfig: () -> Unit,
-    onOpenPageKeyConfig: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpenPageKeyConfig: () -> Unit,
     onOpenTextSelectMenuConfig: () -> Unit,
     @Suppress("UNUSED_PARAMETER") onPickBookmarkBadgeImage: () -> Unit,
     @Suppress("UNUSED_PARAMETER") onResetBookmarkBadge: () -> Unit,
@@ -44,7 +44,7 @@ fun MoreConfigSheet(
                 .padding(bottom = 16.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            // 屏幕设置（6 项）
+            // 屏幕设置（5 项）
             SectionTitle(stringResource(R.string.screen_settings))
             TinyDropdownSettingItem(
                 title = stringResource(R.string.screen_direction),
@@ -74,51 +74,18 @@ fun MoreConfigSheet(
                     onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.HideNavigationBar(it)))
                 },
             )
-            TinySwitchSettingItem(
-                title = stringResource(R.string.padding_display_cutouts),
-                checked = preferences.paddingDisplayCutouts,
-                onCheckedChange = {
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.PaddingDisplayCutouts(it)))
-                },
-            )
             TinyClickableSettingItem(
                 title = stringResource(R.string.eye_protection),
                 onClick = { onIntent(ReadBookIntent.ShowSheet(ReadBookSheet.EyeProtection)) },
             )
 
-            // 翻页控制（7 项）
+            // 翻页与交互（3 项）
             SectionTitle(stringResource(R.string.page_control))
-            TinyDropdownSettingItem(
-                title = stringResource(R.string.double_page_horizontal),
-                selectedValue = preferences.doubleHorizontalPage,
-                displayEntries = stringArrayResource(R.array.double_page_title),
-                entryValues = stringArrayResource(R.array.double_page_value),
-                onValueChange = {
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.DoubleHorizontalPage(it)))
-                },
-            )
-            TinyDropdownSettingItem(
-                title = stringResource(R.string.progress_bar_behavior),
-                selectedValue = preferences.progressBarBehavior,
-                displayEntries = stringArrayResource(R.array.progress_bar_behavior_title),
-                entryValues = stringArrayResource(R.array.progress_bar_behavior_value),
-                onValueChange = {
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.ProgressBarBehavior(it)))
-                },
-            )
             TinySwitchSettingItem(
                 title = stringResource(R.string.volume_key_page),
                 checked = preferences.volumeKeyPage,
                 onCheckedChange = {
                     onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.VolumeKeyPage(it)))
-                },
-            )
-            TinySwitchSettingItem(
-                title = stringResource(R.string.volume_key_page_on_play),
-                checked = preferences.volumeKeyPageOnPlay,
-                enabled = preferences.volumeKeyPage,
-                onCheckedChange = {
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.VolumeKeyPageOnPlay(it)))
                 },
             )
             TinySwitchSettingItem(
@@ -132,12 +99,8 @@ fun MoreConfigSheet(
                 title = stringResource(R.string.click_regional_config),
                 onClick = onOpenClickRegionalConfig,
             )
-            TinyClickableSettingItem(
-                title = stringResource(R.string.custom_page_key),
-                onClick = onOpenPageKeyConfig,
-            )
 
-            // 其他（5 项）
+            // 其他（3 项，编辑选词菜单随允许选择文本展开）
             SectionTitle(stringResource(R.string.other))
             TinySwitchSettingItem(
                 title = stringResource(R.string.auto_change_source),
@@ -153,26 +116,12 @@ fun MoreConfigSheet(
                     onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.SelectText(it)))
                 },
             )
-            TinyClickableSettingItem(
-                title = stringResource(R.string.edit_select_menu),
-                onClick = onOpenTextSelectMenuConfig,
-            )
-            TinyDropdownSettingItem(
-                title = stringResource(R.string.click_image_way),
-                selectedValue = preferences.clickImgWay,
-                displayEntries = stringArrayResource(R.array.click_image_way_title),
-                entryValues = stringArrayResource(R.array.click_image_way_value),
-                onValueChange = {
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.ClickImgWay(it)))
-                },
-            )
-            TinySwitchSettingItem(
-                title = stringResource(R.string.disable_return_key),
-                checked = preferences.disableReturnKey,
-                onCheckedChange = {
-                    onIntent(ReadBookIntent.UpdateConfig(ConfigUpdate.DisableReturnKey(it)))
-                },
-            )
+            if (preferences.selectText) {
+                TinyClickableSettingItem(
+                    title = stringResource(R.string.edit_select_menu),
+                    onClick = onOpenTextSelectMenuConfig,
+                )
+            }
         }
     }
 }

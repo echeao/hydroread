@@ -153,18 +153,6 @@ fun ReadConfigScreen(
                         )
                     }
 
-                    Setting(ReadSetting.EyeProtection) {
-                        ClickableSettingItem(
-                            title = stringResource(ReadSetting.EyeProtection.titleRes),
-                            option = if (state.eyeProtection.configured) {
-                                stringResource(R.string.enabled)
-                            } else {
-                                stringResource(R.string.disabled)
-                            },
-                            onClick = { onIntent(ReadConfigIntent.OpenEyeProtection) },
-                        )
-                    }
-
                     Setting(ReadSetting.BrightnessMode) {
                         DropdownListSettingItem(
                             title = stringResource(ReadSetting.BrightnessMode.titleRes),

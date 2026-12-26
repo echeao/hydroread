@@ -95,7 +95,7 @@ class MenuHeadingDividerContractTest {
     fun pageLevelSectionHeadingsKeepTheirText() {
         assertEquals(
             "书架外观设置的分节标题被误删",
-            5,
+            4,
             Regex("PillHeaderDivider\\(").findAll(sourceOf(BOOKSHELF_CONFIG)).count(),
         )
         assertEquals(

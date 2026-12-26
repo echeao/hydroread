@@ -22,8 +22,6 @@ enum class ReadSetting(
     HideStatusBar("reading.hide_status_bar", R.string.pt_hide_status_bar, ReadSettingSection.Screen),
     HideNavigationBar("reading.hide_navigation_bar", R.string.pt_hide_navigation_bar, ReadSettingSection.Screen),
     DisplayCutouts("reading.display_cutouts", R.string.padding_display_cutouts, ReadSettingSection.Screen),
-    EyeProtection("reading.eye_protection", R.string.eye_protection, ReadSettingSection.Screen,
-        keywordsRes = R.string.settings_search_eye_keywords),
     BrightnessMode("reading.brightness_mode", R.string.show_brightness_view, ReadSettingSection.Screen,
         keywordsRes = R.string.settings_search_brightness_keywords),
     BrightnessPosition("reading.brightness_position", R.string.brightness_bar_position, ReadSettingSection.Screen,
