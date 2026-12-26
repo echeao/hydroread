@@ -15,6 +15,7 @@ import io.legado.app.data.repository.ThemeSettingsRepository
 import io.legado.app.domain.gateway.AppShellSettingsGateway
 import io.legado.app.domain.gateway.ThemeSettingsGateway
 import io.legado.app.domain.model.settings.AppUiConfiguration
+import io.legado.app.domain.model.settings.READ_STYLE_PRESET_COUNT
 import io.legado.app.domain.model.settings.ReadStyleItem
 import io.legado.app.help.config.AppConfigStore
 import io.legado.app.ui.book.read.sheet.ThemeListContent
@@ -60,7 +61,8 @@ class ThemeListSelectionTest {
     @Test
     fun sharingAfterReorderStillTargetsTheOriginallyCheckedTheme() {
         val context = RuntimeEnvironment.getApplication()
-        val items = ((0..4).map { theme("preset-$it") } + listOf(theme("A"), theme("B")))
+        val presetCount = READ_STYLE_PRESET_COUNT
+        val items = ((0 until presetCount).map { theme("preset-$it") } + listOf(theme("A"), theme("B")))
         val config = mutableStateOf(ReadBookStyleConfig(styleItems = items.toImmutableList()))
         val intents = mutableListOf<ReadBookIntent>()
         compose.setContent {
@@ -80,12 +82,12 @@ class ThemeListSelectionTest {
         // 模拟拖动回调发布的新顺序；勾选与操作分发都走真实 ThemeListContent。
         compose.runOnIdle {
             config.value = config.value.copy(
-                styleItems = (items.take(5) + items[6] + items[5]).toImmutableList(),
+                styleItems = (items.take(presetCount) + items[presetCount + 1] + items[presetCount]).toImmutableList(),
             )
         }
         compose.onNodeWithContentDescription(context.getString(R.string.share)).performClick()
         compose.runOnIdle {
-            assertEquals(ReadBookIntent.ShareReadStyleConfigs(listOf(6)), intents.last())
+            assertEquals(ReadBookIntent.ShareReadStyleConfigs(listOf(presetCount + 1)), intents.last())
         }
     }
 

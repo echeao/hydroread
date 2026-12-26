@@ -58,17 +58,26 @@ class ReadStyleRepository(
     }
 
     /**
-     * 若本地配置仍包含旧版默认预设（微信读书 / 预设1~5），则用新版 5 套内置背景直接替换旧预设，
-     * 仅保留用户自建的其余自定义样式。
+     * 内置预设迁移：
+     * 1. 若本地仍包含旧版默认预设（微信读书 / 预设1~5），直接替换为新版 8 套预设；
+     * 2. 若本地是 v1.0.0 的 5 套内置预设（缺新增的 3 套或页眉字段未统一），升级刷新为完整 8 套预设，
+     *    同时保留用户自建的其余自定义样式。
      */
     private fun migrateLegacyDefaultPresetsIfNeeded(
         parsed: List<ReadBookConfig.Config>,
     ): List<ReadBookConfig.Config>? {
+        val defaults = DefaultData.readConfigs
+        val defaultNames = defaults.map { it.name }.toSet()
         val hasLegacyPreset = parsed.take(LEGACY_DEFAULT_PRESET_NAMES.size)
             .any { it.name in LEGACY_DEFAULT_PRESET_NAMES }
-        if (!hasLegacyPreset) return null
-        val customConfigs = parsed.filterNot { it.name in LEGACY_DEFAULT_PRESET_NAMES }
-        return DefaultData.readConfigs + customConfigs
+        val isV1FivePresetLayout = parsed.size < defaults.size ||
+            defaults.indices.any { idx -> parsed.getOrNull(idx)?.name != defaults[idx].name }
+
+        if (!hasLegacyPreset && !isV1FivePresetLayout) return null
+
+        val allBuiltinNames = LEGACY_DEFAULT_PRESET_NAMES + defaultNames
+        val customConfigs = parsed.filterNot { it.name in allBuiltinNames }
+        return defaults + customConfigs
     }
 
     private companion object {
