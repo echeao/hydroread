@@ -6,6 +6,7 @@ import io.legado.app.domain.gateway.AiToolGateway
 import io.legado.app.domain.model.AiGenerateRequest
 import io.legado.app.domain.model.AiMessage
 import io.legado.app.domain.model.AiMessageRole
+import io.legado.app.domain.model.AiToolCall
 import io.legado.app.domain.model.AiToolContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -104,8 +105,14 @@ class AiToolAwareGenerationUseCase(
         )
     }
 
+    private fun String.truncateToolOutput(): String {
+        if (length <= MAX_TOOL_OUTPUT_CHARS) return this
+        return take(MAX_TOOL_OUTPUT_CHARS) + "\n\n[...truncated from $length chars]"
+    }
+
     companion object {
         const val CACHE_PROMPT_VERSION = "tool-aware-generation-v1"
+        private const val MAX_TOOL_OUTPUT_CHARS = 8_000
 
         private val TOOL_CONTEXT_MESSAGE = AiMessage(
             role = AiMessageRole.SYSTEM,
@@ -113,3 +120,50 @@ class AiToolAwareGenerationUseCase(
         )
     }
 }
+
+private class ToolTraceBuilder {
+    private val calls = linkedMapOf<String, ToolCallTrace>()
+    private val indexKeys = mutableMapOf<Int, String>()
+
+    fun beginResponse() {
+        indexKeys.clear()
+    }
+
+    fun append(event: AiStreamEvent.ToolCallDelta) {
+        val eventId = event.id?.takeIf { it.isNotBlank() }
+        if (eventId != null && event.index != null) {
+            indexKeys[event.index] = eventId
+        }
+        val baseId = eventId
+            ?: event.index?.let { indexKeys[it] ?: "tool_index_$it" }
+            ?: "tool_${calls.size + 1}"
+        val id = if (eventId == null && calls[baseId]?.result != null) {
+            "${baseId}_${calls.size + 1}"
+        } else {
+            baseId
+        }
+        val call = calls.getOrPut(id) { ToolCallTrace(id = id, rawType = event.rawType) }
+        event.name?.takeIf { it.isNotBlank() }?.let { call.name = it }
+        event.argumentsDelta?.takeIf { it.isNotEmpty() }?.let { call.arguments.append(it) }
+        if (call.rawType.isBlank()) call.rawType = event.rawType
+    }
+
+    fun pendingToolCalls(): List<AiToolCall> {
+        return calls.values.filter { it.result == null }.mapNotNull { call ->
+            val name = call.name.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            AiToolCall(
+                id = call.id,
+                name = name,
+                arguments = call.arguments.toString().ifBlank { "{}" }
+            )
+        }
+    }
+}
+
+private data class ToolCallTrace(
+    val id: String,
+    var rawType: String,
+    var name: String = "",
+    val arguments: StringBuilder = StringBuilder(),
+    var result: String? = null,
+)
