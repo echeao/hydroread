@@ -41,12 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.R
 import io.legado.app.ui.main.Launcher0
-import io.legado.app.ui.main.Launcher1
-import io.legado.app.ui.main.Launcher2
-import io.legado.app.ui.main.Launcher3
-import io.legado.app.ui.main.Launcher4
-import io.legado.app.ui.main.Launcher5
-import io.legado.app.ui.main.Launcher6
 import io.legado.app.ui.main.LauncherW
 import io.legado.app.ui.main.MainActivity
 import io.legado.app.ui.theme.HyperHaptics
@@ -240,42 +234,6 @@ object LauncherIcons {
             label = "经典 1",
             resId = R.mipmap.launcher0,
             component = ComponentName(appCtx, Launcher0::class.java)
-        ),
-        LauncherIconItem(
-            value = "launcher1",
-            label = "经典 2",
-            resId = R.mipmap.launcher1,
-            component = ComponentName(appCtx, Launcher1::class.java)
-        ),
-        LauncherIconItem(
-            value = "launcher2",
-            label = "经典 3",
-            resId = R.mipmap.launcher2,
-            component = ComponentName(appCtx, Launcher2::class.java)
-        ),
-        LauncherIconItem(
-            value = "launcher3",
-            label = "经典 4",
-            resId = R.mipmap.launcher3,
-            component = ComponentName(appCtx, Launcher3::class.java)
-        ),
-        LauncherIconItem(
-            value = "launcher4",
-            label = "经典 5",
-            resId = R.mipmap.launcher4,
-            component = ComponentName(appCtx, Launcher4::class.java)
-        ),
-        LauncherIconItem(
-            value = "launcher5",
-            label = "经典 6",
-            resId = R.mipmap.launcher5,
-            component = ComponentName(appCtx, Launcher5::class.java)
-        ),
-        LauncherIconItem(
-            value = "launcher6",
-            label = "经典 7",
-            resId = R.mipmap.launcher6,
-            component = ComponentName(appCtx, Launcher6::class.java)
         ),
     )
 
