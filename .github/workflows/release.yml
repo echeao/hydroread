@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -67,14 +67,14 @@ jobs:
           echo "All 4 release signing secrets are present."
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
       # 只读复用 verify.yml 维护的 Gradle 缓存，发版不重复写入 ~1.5 GB 缓存以守住 10 GB Free 额度
       - name: Set up Gradle (read-only cache)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
 

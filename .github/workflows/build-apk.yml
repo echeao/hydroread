@@ -46,17 +46,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
       # 只读复用 verify.yml 维护的 Gradle 缓存，避免每次打包重复写入 ~1.5 GB 缓存占满 10 GB 免费额度。
       - name: Set up Gradle (read-only cache)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
 
@@ -280,7 +280,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/release.keystore" "$RUNNER_TEMP/ephemeral.keystore"
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hydroread-apk-${{ inputs.build_type }}-${{ inputs.abi }}-${{ steps.meta.outputs.short_sha }}
           path: ${{ runner.temp }}/dist/*
